@@ -54,6 +54,7 @@ internal static class NativeProfileSelector
         if (context.SnapshotId != null || context.LaneId != 0) return;
         NativeOptionsPace.Initialize(logger);
         NativeOptionsDifficulty.Initialize(logger);
+        NativeOptionsCustomFormat.Initialize(logger);
         harmony.Patch(AccessTools.Method(typeof(BnetBar), "HandleEscapeKey") ?? throw new MissingMethodException("BnetBar", "HandleEscapeKey"),
             prefix: new HarmonyMethod(typeof(NativeProfileSelector), nameof(BeforeEscape)));
         harmony.Patch(AccessTools.Method(typeof(GameMenu), "Awake") ?? throw new MissingMethodException("GameMenu", "Awake"),
@@ -212,6 +213,17 @@ internal static class NativeProfileSelector
             popup.OpenDifficulty();
         }
         catch (Exception error) { log?.LogError("SAVE_SELECTOR difficulty unavailable: " + error); ReturnToOptions(); ShowError(error.Message); }
+    }
+
+    // Options > SoloStone Options > Custom Format (#221): the Custom Formats page on its own, as Difficulty.
+    internal static void OpenCustomFormats()
+    {
+        try
+        {
+            if (popup == null) popup = new GameObject("SoloStoneProfileSelector").AddComponent<NativeProfileMenu>();
+            popup.OpenCustomFormats();
+        }
+        catch (Exception error) { log?.LogError("SAVE_SELECTOR custom formats unavailable: " + error); ReturnToOptions(); ShowError(error.Message); }
     }
 
     private static readonly Dictionary<string, string> slotDifficulties = new Dictionary<string, string>();
@@ -470,7 +482,8 @@ internal sealed class NativeProfileMenu : ButtonListMenu
     private Action fieldsLayout;
     private readonly Dictionary<PegUIElement, string> controls = new Dictionary<PegUIElement, string>();
     private readonly HashSet<PegUIElement> selectedControls = new HashSet<PegUIElement>();
-    private bool startup, wizard, pacePage, difficultyPage, paceFromOptions, ownsNativeDialog, loading, cheatsOpen, editing, manage;
+    private bool startup, wizard, pacePage, difficultyPage, formatPage, formatManage, paceFromOptions, ownsNativeDialog, loading, cheatsOpen, editing, manage;
+    private CustomFormatDraft formatDraft;   // the Custom Formats editor page is open
     private int page;
     private string saveName, pendingName;
     private ProfileOptions options;
@@ -502,7 +515,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
         {
             foreach (var control in controls) yield return control;
             // A click beside the menu (OnBlockerRelease): the startup picker and the form ignore it, so only the others list it.
-            if (IsShown() && !startup && !wizard && !loading && m_blocker != null)
+            if (IsShown() && !startup && !wizard && formatDraft == null && !loading && m_blocker != null)
                 yield return new KeyValuePair<PegUIElement, string>(m_blocker, NativeSaveDeleteText.DismissId);
         }
     }
@@ -512,20 +525,27 @@ internal sealed class NativeProfileMenu : ButtonListMenu
 
     internal void Open(bool fromStartup)
     {
-        startup = fromStartup; wizard = pacePage = difficultyPage = paceFromOptions = loading = manage = false; page = 0; Build(); Show();
+        startup = fromStartup; wizard = pacePage = difficultyPage = formatPage = formatManage = paceFromOptions = loading = manage = false; formatDraft = null; page = 0; Build(); Show();
         ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
     }
 
     internal void OpenPace()
     {
-        difficultyPage = false;
+        difficultyPage = formatPage = formatManage = false; formatDraft = null;
         startup = wizard = loading = manage = false; pacePage = paceFromOptions = true; page = 0; Build(); Show();
         ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
     }
 
     internal void OpenDifficulty()
     {
-        difficultyPage = true;
+        difficultyPage = true; formatPage = formatManage = false; formatDraft = null;
+        startup = wizard = loading = manage = false; pacePage = paceFromOptions = true; page = 0; Build(); Show();
+        ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
+    }
+
+    internal void OpenCustomFormats()
+    {
+        formatPage = true; difficultyPage = formatManage = false; formatDraft = null;
         startup = wizard = loading = manage = false; pacePage = paceFromOptions = true; page = 0; Build(); Show();
         ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
     }
@@ -535,7 +555,8 @@ internal sealed class NativeProfileMenu : ButtonListMenu
     {
         var action = ProfileMenuRules.Escape(IsShown(), startup, DialogManager.Get()?.ShowingDialog() == true, editing, loading, wizard, pacePage);
         if (action == ProfileEscape.Pass) return false;
-        if (action == ProfileEscape.LeavePace) LeavePace();
+        if (action == ProfileEscape.LeavePace && formatDraft != null) CloseFormatEditor();   // the editor goes back to the list
+        else if (action == ProfileEscape.LeavePace) LeavePace();
         else if (action == ProfileEscape.LeaveWizard) { wizard = false; Build(); }
         else if (action == ProfileEscape.Close) Hide();
         return true;
@@ -544,7 +565,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
     private void LeavePace()
     {
         bool toOptions = paceFromOptions;
-        pacePage = difficultyPage = paceFromOptions = false;
+        pacePage = difficultyPage = formatPage = formatManage = paceFromOptions = false; formatDraft = null;
         Hide();
         if (toOptions) NativeProfileSelector.ReturnToOptions();
     }
@@ -567,9 +588,11 @@ internal sealed class NativeProfileMenu : ButtonListMenu
         nameText = null; nameColor = null; unitPlank = null; cheatList = null; cheatRows = 0; cheatPitch = 0; unitWorld = 0; unitScale = 1; kitScale = 0;
         Header(wizard ? LocalUiText.Get("save.create", "Create save")
             : !pacePage ? LocalUiText.Get("save.choose", "Choose save")
+            : formatPage ? (formatDraft == null ? LocalUiText.Get("format.title", "Custom Formats")
+                : formatDraft.IsNew ? LocalUiText.Get("format.title.new", "New custom format") : LocalUiText.Get("format.title.edit", "Edit custom format"))
             : difficultyPage ? LocalUiText.Get("save.difficulty", "NPC Difficulty") : LocalUiText.Get("save.pace", "Pace"));
         Axes();
-        if (wizard) BuildWizard(ProfileFormKit.Ready); else if (pacePage) { if (difficultyPage) BuildDifficulty(ProfileFormKit.Ready); else BuildPace(ProfileFormKit.Ready); } else BuildSlots(ProfileFormKit.Ready);
+        if (wizard) BuildWizard(ProfileFormKit.Ready); else if (pacePage) { if (formatPage) { if (formatDraft != null) BuildFormatEditor(ProfileFormKit.Ready); else BuildFormats(ProfileFormKit.Ready); } else if (difficultyPage) BuildDifficulty(ProfileFormKit.Ready); else BuildPace(ProfileFormKit.Ready); } else BuildSlots(ProfileFormKit.Ready);
         if (shown) Show();
     }
 
@@ -704,6 +727,134 @@ internal sealed class NativeProfileMenu : ButtonListMenu
         });
         Label("SoloStoneDifficultyNote", LocalUiText.Get("save.next-match", "Applies from your next match."), LabelColor, .7f);
         slices.Add(new Slice { Object = back.gameObject });
+    }
+
+    // ---- Custom Formats (#221): the list (choose or manage) and the editor. CustomFormatMenu holds the rules and text. ----
+
+    private void BuildFormats(bool kit)
+    {
+        var back = Plank("SoloStoneFormatBack", "format.back", NativeStrings.Get("GLOBAL_BACK", "Back"), _ => LeavePace(), false);
+        if (kit) KitScale();
+        if (formatManage && CustomFormatMenu.Formats.Count == 0) formatManage = false;
+        int pages = formatManage ? CustomFormatMenu.ManagePages : CustomFormatMenu.Pages;
+        page = Math.Max(0, Math.Min(page, pages - 1));
+        if (formatManage)
+        {
+            // Manage mode: each format opens the editor (rename, change its sets, or delete it).
+            foreach (var format in CustomFormatMenu.ManageRows(page))
+            {
+                string id = format.Id;
+                Plank("SoloStoneFormatEdit-" + id, "format.edit:" + id, CustomFormatMenu.Title(format), _ => OpenFormatEditor(id));
+            }
+        }
+        else FormatRows(kit);
+        if (page > 0) Plank("SoloStoneFormatPrevious", "format.prev", LocalUiText.Get("save.previous", "Previous"), _ => { page--; Build(); });
+        if (page < pages - 1) Plank("SoloStoneFormatNext", "format.next", NativeStrings.Get("GLOBAL_BUTTON_NEXT", "Next"), _ => { page++; Build(); });
+        Label("SoloStoneFormatStatus", CustomFormatMenu.Status(), LabelColor, .7f);
+        Label("SoloStoneFormatNote", LocalUiText.Get("format.note", "Custom formats play in Wild Casual. Ranked Wild keeps the full Wild rules."), LabelColor, .6f);
+        // "+ New format" and "Manage formats" (or "Done") share a row, as on the saves page.
+        bool canAdd = !formatManage && CustomFormatMenu.CanAdd, canManage = CustomFormatMenu.Formats.Count > 0;
+        if (canAdd || canManage) Divider();
+        UIBButton add = canAdd ? Plank("SoloStoneFormatAdd", "format.add", LocalUiText.Get("format.add", "+ New format"), _ => OpenFormatEditor(null), !canManage) : null;
+        UIBButton toggle = canManage ? Plank("SoloStoneFormatManage", "format.manage",
+            formatManage ? NativeStrings.Get("GLOBAL_DONE", "Done") : LocalUiText.Get("format.manage", "Manage formats"),
+            _ => { formatManage = !formatManage; page = 0; Build(); }, add == null) : null;
+        if (add != null && toggle != null) Pair("SoloStoneFormatActions", add, toggle);
+        slices.Add(new Slice { Object = back.gameObject });
+    }
+
+    private void FormatRows(bool kit)
+    {
+        var group = Wrapper("SoloStoneFormatRows");
+        var body = SizedContent(group, out Mesh mesh);
+        var content = new List<GameObject>();
+        foreach (var format in CustomFormatMenu.PageRows(page))
+        {
+            string id = format?.Id;
+            var row = ChoiceRow(kit, id ?? "off", "format.set:" + (id ?? "off"), CustomFormatMenu.Title(format), null,
+                () => CustomFormatMenu.ActiveId == id, () => {
+                    try { CustomFormatMenu.Choose(id); }
+                    finally { NativeOptionsCustomFormat.Sync(); }
+                }, false);
+            row.transform.parent.SetParent(body.transform, true);
+            content.Add(row);
+        }
+        beforeLayout.Add(() => StackPaceRows(content, group, mesh));
+        afterLayout.Add(() => CenterPaceRows(content));
+    }
+
+    private void OpenFormatEditor(string id)
+    {
+        try { formatDraft = id == null ? new CustomFormatDraft() : CustomFormatDraft.Edit(id); }
+        catch (Exception error) { NativeProfileSelector.ShowError(error.Message); return; }
+        saveName = formatDraft.Name;
+        Build();
+    }
+
+    private void CloseFormatEditor()
+    {
+        formatDraft = null;
+        Build();
+    }
+
+    private void BuildFormatEditor(bool kit)
+    {
+        var draft = formatDraft;
+        // The action pair is made first: its plank is the size unit for every other row (as in the save form).
+        var save = Plank("SoloStoneFormatSave", "format.save", NativeStrings.Get("GLOBAL_OKAY", "Okay"), _ => SaveFormat(), false);
+        var cancel = Plank("SoloStoneFormatCancel", "format.cancel", NativeStrings.Get("GLOBAL_CANCEL", "Cancel"), _ => CloseFormatEditor(), false);
+        if (kit) KitScale();
+        PegUIElement name = Plate("SoloStoneFormatName", LocalUiText.Get("format.name", "Name"), saveName, out nameText);
+        if (name == null)
+        {
+            Label("SoloStoneFormatNameLabel", LocalUiText.Get("format.name", "Name"), LabelColor, 1);
+            var plank = Plank("SoloStoneFormatName", "format.name", saveName, _ => EditName()); name = plank; nameText = ProfileFormKit.Label(plank);
+        }
+        else { controls[name] = "format.name"; name.AddEventListener(UIEventType.RELEASE, _ => { if (!Locked()) EditName(); }); }
+        nameColor = ProfileFormKit.GetColor(nameText);
+        cheatList = null; cheatRows = 0; cheatPitch = 0;
+        foreach (var set in draft.PageSets)
+        {
+            int setId = set.SetId;
+            Toggle(kit, "SoloStoneFormatSet-" + setId, "format.set-id:" + setId, CustomFormatMenu.SetLabel(set),
+                () => draft.Has(setId), value => draft.Set(setId, value), true);
+        }
+        Label("SoloStoneFormatPage", LocalUiText.Format("format.page", "Page {0} of {1}", draft.Page + 1, draft.Pages), LabelColor, .6f);
+        UIBButton previous = draft.HasPrevious ? Plank("SoloStoneFormatSetsPrevious", "format.sets.prev", LocalUiText.Get("save.previous", "Previous"), _ => { draft.Previous(); Build(); }, false) : null;
+        UIBButton next = draft.HasNext ? Plank("SoloStoneFormatSetsNext", "format.sets.next", NativeStrings.Get("GLOBAL_BUTTON_NEXT", "Next"), _ => { draft.Next(); Build(); }, false) : null;
+        if (previous != null && next != null) Pair("SoloStoneFormatSetsPaging", previous, next);
+        else if (previous != null || next != null) slices.Add(new Slice { Object = (previous ?? next).gameObject });
+        var all = Plank("SoloStoneFormatAll", "format.all", LocalUiText.Get("format.all", "All sets"), _ => { draft.SelectAll(); Build(); }, false);
+        var none = Plank("SoloStoneFormatNone", "format.none", LocalUiText.Get("format.none", "No sets"), _ => { draft.Clear(); Build(); }, false);
+        Pair("SoloStoneFormatBulk", all, none);
+        Label("SoloStoneFormatPreview", draft.Preview(), LabelColor, .7f);
+        if (!draft.IsNew)
+        {
+            var delete = Plank("SoloStoneFormatDelete", "format.delete", LocalUiText.Get("format.delete", "Delete format"), _ => DeleteFormat(draft.Id));
+            MarkDeletable(delete);
+        }
+        Divider();
+        Pair("SoloStoneFormatActions", save, cancel);
+    }
+
+    private void SaveFormat()
+    {
+        if (formatDraft == null) return;
+        if (editing) FinishEdit(UniversalInputManager.Get()?.GetInputText());
+        formatDraft.Name = saveName;
+        try { formatDraft.Save(); }
+        catch (Exception error) { NativeOptionsCustomFormat.Sync(); NativeProfileSelector.ShowError(error.Message); return; }
+        NativeOptionsCustomFormat.Sync();
+        CloseFormatEditor();
+    }
+
+    private void DeleteFormat(string id)
+    {
+        try { CustomFormatMenu.Delete(id); }
+        catch (Exception error) { NativeOptionsCustomFormat.Sync(); NativeProfileSelector.ShowError(error.Message); return; }
+        NativeOptionsCustomFormat.Sync();
+        formatDraft = null; page = 0;
+        Build();
     }
 
     private void DifficultyRows(bool kit, string prefix, Func<string> current, Action<string> select)
@@ -1023,7 +1174,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
         var camera = CameraUtils.FindFirstByLayerMask(1 << m_menu.gameObject.layer);
         if (camera == null) return;
         try { CheckPace(camera); }
-        catch (Exception error) { NativeProfileSelector.Log("SAVE_FORM paceCheck page=" + (wizard ? "wizard" : difficultyPage ? "difficulty" : "pace")
+        catch (Exception error) { NativeProfileSelector.Log("SAVE_FORM paceCheck page=" + (wizard ? "wizard" : formatPage ? "formats" : difficultyPage ? "difficulty" : "pace")
             + " screen=" + Screen.width + "x" + Screen.height + " ok=false inner=unavailable issues=[diagnostic:" + error.Message + "]"); }
     }
 
@@ -1049,7 +1200,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
                 ? new DeckRect(rect.Value.x, rect.Value.y, rect.Value.width, rect.Value.height) : default));
         }
         var issues = ProfilePaceGeometry.Check(inner, elements);
-        string result = "SAVE_FORM paceCheck page=" + (wizard ? "wizard" : difficultyPage ? "difficulty" : "pace") + " screen=" + Screen.width + "x" + Screen.height
+        string result = "SAVE_FORM paceCheck page=" + (wizard ? "wizard" : formatPage ? "formats" : difficultyPage ? "difficulty" : "pace") + " screen=" + Screen.width + "x" + Screen.height
             + " ok=" + (issues.Count == 0 ? "true" : "false") + " inner=" + Rect.MinMaxRect(inner.X, inner.Y, inner.X + inner.Width, inner.Y + inner.Height)
             + " innerSource=background.middle+border.inner-edges elements=" + elements.Count
             + " issues=[" + string.Join(";", issues) + "]";
@@ -1707,7 +1858,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
     {
         var label = nameText;
         yield return new WaitForSecondsRealtime(.1f);
-        if (this != null && IsShown() && wizard && !loading && !editing && ReferenceEquals(label, nameText)) EditName();
+        if (this != null && IsShown() && (wizard || formatDraft != null) && !loading && !editing && ReferenceEquals(label, nameText)) EditName();
         else nameRetry.Reset();
     }
 
@@ -1756,6 +1907,8 @@ internal sealed class NativeProfileMenu : ButtonListMenu
     protected override void OnBlockerRelease(UIEvent e)
     {
         if (startup || wizard || loading) return;
+        // The format editor holds unsaved changes: a stray click beside it must not discard them.
+        if (formatDraft != null) return;
         if (pacePage) { LeavePace(); return; }
         base.OnBlockerRelease(e);
     }
