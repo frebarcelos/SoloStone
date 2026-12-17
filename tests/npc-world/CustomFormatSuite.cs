@@ -25,6 +25,7 @@ internal static class CustomFormatSuite
             StartRule();
             EnginePools();
             Opponents();
+            Menu();
             Matches();
         }
         finally
@@ -275,6 +276,99 @@ internal static class CustomFormatSuite
         NpcWorldRuntime.ApplyWildRestriction(null);
         Program.Require(NpcWorldRuntime.CustomCasual == null && NpcWorldRuntime.WildCasual != null && NpcWorldRuntime.WildRanked != null,
             "clearing the format leaves the Wild queues as they were");
+    }
+
+    // The in-game menu's model: list paging, the editor draft, refusals, and edits that are saved and applied together or not at all.
+    private static void Menu()
+    {
+        InstallWorld();
+        string dir = Path.Combine(Path.GetTempPath(), "solostone-custom-format-menu-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(dir);
+            string path = Path.Combine(dir, CustomFormatStore.FileName);
+            CustomFormats.Initialize(dir, Parse);
+            Program.Require(CustomFormatMenu.Formats.Count == 0 && CustomFormatMenu.Pages == 1 && CustomFormatMenu.PageRows(0).Count == 1
+                && CustomFormatMenu.PageRows(0)[0] == null && CustomFormatMenu.CanAdd, "an empty store lists only Off");
+            Program.Require(CustomFormatMenu.OptionsLabel() == "Custom Format: Off" && CustomFormatMenu.Status().Contains("No custom format"),
+                "the Options plank and the status say Off: " + CustomFormatMenu.Status());
+
+            var draft = new CustomFormatDraft();
+            Program.Require(draft.IsNew && draft.Name == "My format" && draft.Sets.Count == 0 && draft.Refusal() == "Choose at least one card set.",
+                "a new draft has a name and no sets");
+            Throws<InvalidOperationException>(() => draft.Save(), "a draft without sets is not saved");
+            Program.Require(CustomFormatMenu.Formats.Count == 0 && CustomFormatStore.Load(path, Parse).Formats.Count == 0, "a refused save changes nothing");
+            int sets = CustomFormatSets.Available.Count;
+            Program.Require(draft.Pages == (sets + CustomFormatDraft.SetsPerPage - 1) / CustomFormatDraft.SetsPerPage && draft.PageSets.Count == CustomFormatDraft.SetsPerPage
+                && !draft.HasPrevious && draft.HasNext, "the set list pages by " + CustomFormatDraft.SetsPerPage);
+            draft.Previous();
+            Program.Require(draft.Page == 0, "Previous stops at the first page");
+            for (int i = 0; i < draft.Pages + 3; i++) draft.Next();
+            Program.Require(draft.Page == draft.Pages - 1 && !draft.HasNext && draft.PageSets.Count > 0
+                && draft.PageSets.Count == sets - (draft.Pages - 1) * CustomFormatDraft.SetsPerPage, "Next stops at the last page");
+            draft.SelectAll();
+            Program.Require(draft.Sets.Count == sets, "All sets ticks every offered set");
+            draft.Clear();
+            int classic = (int)CardSet.EXPERT1, gvg = SetOf("GVG_001");
+            draft.Set(classic, true); draft.Set(gvg, true); draft.Set(gvg, true);
+            Program.Require(draft.Sets.SequenceEqual(new[] { classic, gvg }.OrderBy(x => x)) && draft.Has(gvg), "ticking a set twice keeps it once");
+            Program.Require(draft.Preview().StartsWith("2 sets chosen. 0 AI decks fit: too few", StringComparison.Ordinal), "the preview warns: " + draft.Preview());
+            draft.Name = "   ";
+            Program.Require(draft.Refusal() == "Give the format a name.", "a blank name is refused");
+            draft.Name = new string('x', CustomFormatDefinition.MaxNameLength + 1);
+            Program.Require(draft.Refusal() == "The name is too long.", "a long name is refused");
+            draft.Name = " Classic GvG ";
+            var saved = draft.Save();
+            Program.Require(saved.Name == "Classic GvG" && CustomFormatStore.Load(path, Parse).Find(saved.Id)?.SetIds.Count == 2
+                && CustomFormatMenu.ActiveId == null, "Save writes the new format and does not activate it");
+            Program.Require(CustomFormatMenu.Title(saved) == "Classic GvG — 2 sets", "a row names the format and its set count");
+
+            CustomFormatMenu.Choose(saved.Id);
+            Program.Require(CustomFormatMenu.ActiveId == saved.Id && LocalDecks.ActiveWildRestriction?.Id == saved.Id
+                && CustomFormatStore.Load(path, Parse).ActiveId == saved.Id, "choosing a format saves and applies it");
+            Program.Require(CustomFormatMenu.OptionsLabel() == "Custom Format: Classic GvG" && CustomFormatMenu.Status().Contains("No AI opponent"),
+                "a format without opponents says so: " + CustomFormatMenu.Status());
+            Throws<InvalidOperationException>(() => CustomFormatMenu.Choose("missing"), "an unknown format cannot be chosen");
+            Program.Require(CustomFormatMenu.ActiveId == saved.Id && LocalDecks.ActiveWildRestriction?.Id == saved.Id, "a refused choice keeps the active format");
+
+            var edit = CustomFormatDraft.Edit(saved.Id);
+            Program.Require(!edit.IsNew && edit.Name == "Classic GvG" && edit.Has(classic) && edit.Has(gvg), "editing starts from the saved format");
+            edit.SelectAll();
+            edit.Save();
+            Program.Require(CustomFormatMenu.Formats.Count == 1 && CustomFormats.Store.Active.SetIds.Count == sets && NpcWorldRuntime.CustomCasual != null
+                && CustomFormatMenu.Status().Contains("applies to Wild Casual"), "an edit of the active format is applied at once: " + CustomFormatMenu.Status());
+
+            // A set with no supported card: the whole edit is undone, in memory, on disk and in what is applied.
+            string fileBefore = File.ReadAllText(path);
+            var bad = CustomFormatDraft.Edit(saved.Id);
+            bad.Set((int)CardSet.VANILLA, true);
+            Throws<InvalidOperationException>(() => bad.Save(), "a set with no supported card is refused at save");
+            Program.Require(CustomFormats.Store.Active.SetIds.Count == sets && File.ReadAllText(path) == fileBefore && NpcWorldRuntime.CustomCasual != null
+                && LocalDecks.ActiveWildRestriction?.SetIds.Count == sets && CustomFormats.Problem == null, "a refused edit is rolled back");
+
+            for (int i = 0; i < 7; i++) CustomFormats.Change(store => store.Create("Format " + i, new[] { classic }));
+            Program.Require(CustomFormatMenu.Formats.Count == 8 && CustomFormatMenu.Pages == 2 && CustomFormatMenu.PageRows(1).Count == 4
+                && CustomFormatMenu.ClampPage(9) == 1 && CustomFormatMenu.ManagePages == 2 && CustomFormatMenu.ManageRows(1).Count == 3,
+                "Off and eight formats take two pages");
+            // A format the file already held with a set no longer offered stays deletable.
+            var stale = CustomFormats.Store.Copy();
+            string staleId = stale.Create("Stale", new[] { (int)CardSet.VANILLA }).Id;
+            CustomFormats.Use(stale);
+            CustomFormatMenu.Delete(staleId);
+            Program.Require(CustomFormats.Store.Find(staleId) == null, "a stale format can be deleted");
+
+            while (CustomFormatMenu.CanAdd) CustomFormats.Change(store => store.Create("More", new[] { classic }));
+            var over = new CustomFormatDraft();
+            over.Set(classic, true);
+            Throws<InvalidOperationException>(() => over.Save(), "the format limit holds");
+            Program.Require(CustomFormatMenu.Formats.Count == CustomFormatStore.MaxFormats, "a refused add leaves the list as it was");
+
+            CustomFormatMenu.Delete(saved.Id);
+            Program.Require(CustomFormatMenu.ActiveId == null && LocalDecks.ActiveWildRestriction == null && NpcWorldRuntime.CustomCasual == null
+                && CustomFormatStore.Load(path, Parse).Find(saved.Id) == null && CustomFormatMenu.OptionsLabel() == "Custom Format: Off",
+                "deleting the active format turns custom formats off");
+        }
+        finally { CustomFormats.Use(null); try { Directory.Delete(dir, true); } catch (IOException) { } }
     }
 
     private static void Matches()
