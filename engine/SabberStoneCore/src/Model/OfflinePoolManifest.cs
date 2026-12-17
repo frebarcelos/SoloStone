@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -29,6 +30,65 @@ namespace SabberStoneCore.Model
         public IReadOnlyList<OfflinePoolPolicy.Member> Past { get; }
         public string CatalogDigest { get; }
         public string Hash { get; }
+
+        // Custom formats (#221): a manifest restricted to chosen card sets. Its policy version names the base policy and
+        // the sets, so a snapshot rebuilds it from the header alone (ValidateInstalled). Both fields are NonSerialized:
+        // the manifest type sits in the snapshot schema's namespace, and a new serialized field would change its fingerprint.
+        public const string CustomSetsPolicyPrefix = "custom-sets/1|";
+        /// <summary>The card set IDs this manifest's format-scoped members are restricted to; null when unrestricted.</summary>
+        [field: NonSerialized] public IReadOnlyList<int> AllowedSetIds { get; }
+        /// <summary>The installed manifest a restricted one was derived from; null when unrestricted.</summary>
+        [field: NonSerialized] internal OfflinePoolManifest Unrestricted { get; }
+        private static readonly ConcurrentDictionary<string, OfflinePoolManifest> RestrictedCache =
+            new ConcurrentDictionary<string, OfflinePoolManifest>(StringComparer.Ordinal);
+
+        /// <summary>True when a card of this set may join the manifest's format-scoped pools.</summary>
+        public bool AllowsSet(int setId) => AllowedSetIds == null || AllowedSetIds.Contains(setId);
+
+        /// <summary>
+        /// The installed manifest restricted to these card sets (custom formats, #221). Standard-scoped members and the
+        /// admitted Wild extras keep only cards of these sets; Past-scoped members (effects that explicitly reach outside
+        /// the format, such as "from the past") are unchanged. One instance per set list, so per-manifest caches are shared.
+        /// </summary>
+        public static OfflinePoolManifest RestrictedToSets(IEnumerable<int> setIds)
+        {
+            if (setIds == null) throw new ArgumentNullException(nameof(setIds));
+            var ids = setIds.Distinct().OrderBy(id => id).ToArray();
+            if (ids.Length == 0 || ids.Any(id => id <= 0)) throw new ArgumentException("A custom format needs at least one valid card set.", nameof(setIds));
+            var parent = Installed;
+            string policy = CustomSetsPolicyPrefix + parent.PolicyVersion + "|" + string.Join(",", ids.Select(Number));
+            return RestrictedCache.GetOrAdd(policy, key => new OfflinePoolManifest(parent, ids, key));
+        }
+
+        private OfflinePoolManifest(OfflinePoolManifest parent, int[] setIds, string policyVersion)
+        {
+            PolicyVersion = policyVersion; SamplingVersion = parent.SamplingVersion;
+            Sets = parent.Sets; NewestSetId = parent.NewestSetId;
+            AllowedSetIds = Array.AsReadOnly(setIds); Unrestricted = parent;
+            var allowed = new HashSet<int>(setIds);
+            Standard = Array.AsReadOnly(parent.Standard.Where(m => allowed.Contains(SetIdOf(m))).ToArray());
+            Past = parent.Past;
+            CatalogDigest = parent.CatalogDigest;
+            Hash = Sha256(CanonicalText());
+        }
+
+        private static int SetIdOf(OfflinePoolPolicy.Member member) => (int)(Cards.FromId(member.CardId)?.Set ?? 0);
+
+        private static OfflinePoolManifest ParseRestricted(string policyVersion)
+        {
+            string[] parts = policyVersion.Substring(CustomSetsPolicyPrefix.Length).Split('|');
+            if (parts.Length != 2 || parts[0] != Installed.PolicyVersion)
+                throw new SerializationException("Snapshot custom-format pool policy names another base policy.");
+            var ids = new List<int>();
+            foreach (string field in parts[1].Split(','))
+            {
+                if (!int.TryParse(field, NumberStyles.None, CultureInfo.InvariantCulture, out int id) || id <= 0 ||
+                    Number(id) != field || (ids.Count != 0 && id <= ids[ids.Count - 1]))
+                    throw new SerializationException("Invalid snapshot custom-format set list.");
+                ids.Add(id);
+            }
+            return RestrictedToSets(ids);
+        }
 
         internal static Card Definition(OfflinePoolPolicy.Member member)
         {
@@ -123,7 +183,9 @@ namespace SabberStoneCore.Model
         {
             try
             {
-                var installed = policyVersion == "classic-v2" ? Classic : Installed;
+                var installed = policyVersion == "classic-v2" ? Classic
+                    : policyVersion != null && policyVersion.StartsWith(CustomSetsPolicyPrefix, StringComparison.Ordinal) ? ParseRestricted(policyVersion)
+                    : Installed;
                 if (policyVersion != installed.PolicyVersion || manifestHash != installed.Hash)
                     throw new SerializationException("Snapshot offline pool policy/hash missing or mismatched.");
                 return installed;

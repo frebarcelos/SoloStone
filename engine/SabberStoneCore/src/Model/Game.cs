@@ -840,7 +840,11 @@ namespace SabberStoneCore.Model
 		{
 			if (OfflinePools == null)
 			{
-				OfflinePools = _gameConfig.ReplayPools ?? (FormatType == FormatType.FT_CLASSIC ? OfflinePoolManifest.Classic : OfflinePoolManifest.Installed);
+				if (_gameConfig.AllowedCardSets != null && FormatType == FormatType.FT_CLASSIC)
+					throw new InvalidOperationException("Classic matches cannot take a custom card set list.");
+				OfflinePools = _gameConfig.ReplayPools ?? (FormatType == FormatType.FT_CLASSIC ? OfflinePoolManifest.Classic
+					: _gameConfig.AllowedCardSets != null ? OfflinePoolManifest.RestrictedToSets(_gameConfig.AllowedCardSets)
+					: OfflinePoolManifest.Installed);
 				// Filling consumes RNG; pin first, preserving player 1/player 2/start draw order.
 				if (_gameConfig.FillDecks)
 				{

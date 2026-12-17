@@ -78,6 +78,11 @@ namespace SabberStoneCore.Model
         // A set some meta lists but the active one does not yet (a future expansion such as BE): not Wild, just unreleased.
         public bool IsUnreleasedMetaSet(int setId) => inactiveSetIds.Contains(setId);
 
+        // Custom formats (#221): set names the installed metas know (name -> card set ID), for tools that show set names the
+        // engine's CardSet enum lacks. Computed, so it adds no field to the snapshot schema.
+        public IReadOnlyDictionary<string, int> MetaSetIds => new ReadOnlyDictionary<string, int>(Metas.SelectMany(m => m.SetIds)
+            .GroupBy(p => p.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Value, StringComparer.Ordinal));
+
         public bool IsPackEligible(Card card) => card != null && !Metas.Any(m => m.ExtraCards.Contains(card.Id))
             && (Metas.SingleOrDefault(m => m.Id == ActiveMetaId)?.SetIds.Any(p => p.Key != "CORE" && p.Value == (int)card.Set)
                 ?? Members.Any(m => m.CardId == card.Id && PackEligibleSets.Contains(m.Set)));
