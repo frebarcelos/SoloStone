@@ -147,8 +147,19 @@ public static class NpcWorldRuntime
                 throw new InvalidOperationException("Illegal Wild NPC deck: " + entry.Id);
             NpcDeckLibrary.ToLocalDeck(entry, entry.Name).Build();
         }
+        BuildWildWorld(library, out var ranked, out var casual);
+        WildRanked = ranked;
+        WildCasual = casual;
+        wildResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
+        wildLibrary = library;
+        CustomCasual = null; CustomFormatDecks = 0; CustomFormatOpponentsReason = null;
+    }
+
+    // Wild-derived world: every NPC identity plays two of the library's classes; Casual uses the "casual" decks, else all.
+    private static void BuildWildWorld(NpcDeckLibrary library, out LadderMatchmaker ranked, out CasualMatchmaker casual)
+    {
         var classes = library.Admitted.Select(d => d.Class).Distinct().OrderBy(c => c, StringComparer.Ordinal).ToArray();
-        if (classes.Length < 2) throw new InvalidOperationException("Expected at least two Wild NPC classes.");
+        if (classes.Length < 2) throw new InvalidOperationException("Expected at least two Wild NPC classes, found " + classes.Length + ".");
         var identities = World.All.Select((npc, index) => {
             var preferred = npc.FavoriteClasses.FirstOrDefault(classes.Contains) ?? classes[index % classes.Length];
             var second = classes[(Array.IndexOf(classes, preferred) + 1 + index % (classes.Length - 1)) % classes.Length];
@@ -159,20 +170,61 @@ public static class NpcWorldRuntime
         var original = World.Catalogs;
         var catalogs = new NpcWorldCatalogs(library, original.Skills, original.Personalities, identities.Where(n => n.Notable), original.Names, original.Cosmetics);
         var world = new NpcWorld(World.WorldVersion, World.WorldSeed, catalogs, identities);
-        var ranked = new LadderMatchmaker(world);
+        ranked = new LadderMatchmaker(world);
         var casualDecks = library.Decks.Where(d => d.Admission == "casual").ToArray();
         var casualLibrary = new NpcDeckLibrary(library.Schema, library.LibraryVersion, library.ActiveMeta,
             casualDecks.Length != 0 ? casualDecks : library.Admitted);
-        var casual = new CasualMatchmaker(world, new CasualDeckCatalog(casualLibrary, null), ranked.Legend);
-        WildRanked = ranked;
-        WildCasual = casual;
-        wildResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
+        casual = new CasualMatchmaker(world, new CasualDeckCatalog(casualLibrary, null), ranked.Legend);
+    }
+
+    // Custom formats (#221). The custom opponent pool is the Wild catalog's decks whose every card (sideboards too) the
+    // active format allows; no deck is ever adapted or padded. Custom-format matches are Wild Casual, so only a Casual queue
+    // is built. Null when no format is active or too few decks survive; CustomFormatOpponentsReason then says why.
+    public static CasualMatchmaker CustomCasual { get; private set; }
+    public static int CustomFormatDecks { get; private set; }
+    public static string CustomFormatOpponentsReason { get; private set; }
+    private static NpcDeckLibrary wildLibrary;
+
+    /// <summary>Rebuilds the custom opponent pool for a format (null clears it). Returns a one-line summary for the log.</summary>
+    public static string ApplyWildRestriction(WildFormatRestriction format)
+    {
+        CustomCasual = null; CustomFormatDecks = 0; CustomFormatOpponentsReason = null;
+        if (format == null) return "custom format: none (Wild plays as usual)";
+        var library = wildLibrary;
+        if (library == null)
+        {
+            CustomFormatOpponentsReason = "the Wild opponent catalog is not loaded";
+            return "custom format " + format.Id + ": no opponents (" + CustomFormatOpponentsReason + ")";
+        }
+        var kept = library.Decks.Where(deck => format.FirstViolation(deck.Cards.Select(card => card.Id),
+            deck.Sideboards.Select(board => board.Cards.Select(card => card.Id))) == null).ToArray();
+        int admitted = kept.Count(deck => deck.Admitted);
+        CustomFormatDecks = kept.Length;
+        int classes = kept.Where(deck => deck.Admitted).Select(deck => deck.Class).Distinct(StringComparer.Ordinal).Count();
+        if (admitted == 0 || classes < 2)
+        {
+            CustomFormatOpponentsReason = kept.Length + " of " + library.Decks.Count + " Wild opponent decks fit this format ("
+                + admitted + " admitted, " + classes + " classes); at least two classes of admitted decks are needed";
+            return "custom format " + format.Id + ": no opponents (" + CustomFormatOpponentsReason + ")";
+        }
+        try
+        {
+            BuildWildWorld(new NpcDeckLibrary(library.Schema, library.LibraryVersion, library.ActiveMeta, kept), out _, out var casual);
+            CustomCasual = casual;
+            return "custom format " + format.Id + ": " + kept.Length + " of " + library.Decks.Count + " Wild opponent decks (" + classes + " classes)";
+        }
+        catch (Exception failure) when (!(failure is OutOfMemoryException))
+        {
+            CustomFormatOpponentsReason = "the custom opponent pool could not be built: " + failure.Message;
+            return "custom format " + format.Id + ": no opponents (" + CustomFormatOpponentsReason + ")";
+        }
     }
 
     private static void ClearClassic()
     {
         ClassicRanked = null; ClassicCasual = null; classicResolver = null; classicPopulation = null; ClassicArena = null;
         WildRanked = null; WildCasual = null; wildResolver = null;
+        wildLibrary = null; CustomCasual = null; CustomFormatDecks = 0; CustomFormatOpponentsReason = null;
         NpcWorldHooks.ClassicPopulation = null;
     }
 
