@@ -315,7 +315,7 @@ These need no R7 case, because the client loses nothing there:
 | Opponent AI (`plugin/Npc/`, `plugin/Bot*.cs`, `plugin/LocalBot.cs`) | `ai`, `ai-audit`, `ai-golden`, `ai-golden-audit`, `npc-world`, `npc-world-distribution`, `native-match-logic`, `engine-proof` |
 | Other plugin code `engine-proof` and `standard-native` compile (`plugin/Local*.cs`, `NativeUIProjection.cs`, `StandardProofNative.cs`) | `engine-proof`, `standard-native`, and your own judgement for the rest |
 | Opponent decks, skills or personalities (`data/npc/`) | `npc-world`, `ai-golden`, `native-match-logic` |
-| Custom formats (`plugin/CustomFormats.cs`, `WildFormatRestriction`, `OfflinePoolManifest.RestrictedToSets`) | `npc-world`, `engine-proof`, `goldens`, `fuzz` |
+| Custom formats (`plugin/CustomFormats.cs`, `plugin/CustomFormatMenu.cs`, `WildFormatRestriction`, `OfflinePoolManifest.RestrictedToSets`) | `npc-world`, `engine-proof`, `goldens`, `fuzz`; the menu pages in `plugin/NativeProfileSelector.cs` also `deck-ui` |
 | Run modes (`plugin/Runs/`, `data/runs/`, `plugin/LocalProfileRuns.cs`) | `runs`, `progression`. For the mode's screen in the client (`plugin/NativeRunModes.cs`) also `native-bindings-logic`, and with a client `native-bindings` |
 | Shop, recipes or card mastery (`data/shop/`, `data/progression/`, `plugin/LocalShop.cs`) | `cards`, `recipes`, `shop`, `recipe-picker`, `progression` |
 | The profile, rewards or economy (`plugin/Local*.cs`) | `progression`, `progression-extended`, `shop`, `ladder`, `ladder-extended`, `native-match-logic`, `native-bindings-logic` |

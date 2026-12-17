@@ -4,9 +4,37 @@ A custom format allows only the card sets you choose (issue #221). For example, 
 newer expansions are left out. You play it as **Wild Casual** against AI opponents. Standard, Wild, Classic and ranked
 Wild do not change.
 
-This first version has no in-game menu. You set formats up in a small JSON file.
+You set formats up in the game's Options, or in a small JSON file.
 
-## Set up a format
+## The in-game menu
+
+Open **Options**, then **SoloStone Options**, then **Custom Format: <name>**. The plank appears when Wild is installed
+and the formats file could be read at startup. The menu has two pages.
+
+**Custom Formats** lists **Off** and your formats. Tick one to make it the active format. The choice is saved and applies
+from your next Wild Casual match, with no restart. The line under the list says which format applies and how many AI
+opponent decks fit it, or why it cannot be played. **+ New format** opens the editor for a new format. **Manage formats**
+turns the rows into edit buttons; **Done** turns them back.
+
+The **editor** has:
+
+- the name (tap it to type, up to 32 characters);
+- one tick box per card set, with its count of supported cards, eight to a page (**Previous** and **Next**);
+- **All sets** and **No sets**;
+- a line with the number of sets chosen and the AI decks that would fit, so you can see before saving whether the format
+  is playable;
+- **Delete format**, for a format that already exists;
+- **Okay** to save and **Cancel** to leave without saving. A click beside the menu does not close the editor.
+
+Saving refuses a blank name, a format with no set, or a set with no supported cards, and says why. A refused save
+changes nothing: the file, the formats and the active format stay as they were. Editing or deleting the active format
+applies at once. Deleting it turns custom formats off.
+
+The menu's rules and text are in `plugin/CustomFormatMenu.cs`, which the `npc-world` suite tests. The pages themselves are
+drawn by `NativeProfileMenu` in `plugin/NativeProfileSelector.cs`, and the Options plank is
+`plugin/NativeOptionsCustomFormat.cs`.
+
+## The formats file
 
 SoloStone reads `custom-formats.json` from the folder that holds `profiles.xml` (your `saves` folder). If the file is
 missing, SoloStone writes an empty one when it starts. It also writes `custom-formats.sets.txt`, which lists the sets you
@@ -36,15 +64,16 @@ can choose. That list is regenerated at every start and is never read back.
 | `balance` | Which version of the card rules the format uses. Only `"current"` exists (see below). |
 | `sets` | The allowed card sets, by name or by number, as listed in `custom-formats.sets.txt`. A set that has no name there must be given by number. |
 
-To create, edit or delete a format, change the file and restart the game. A file SoloStone cannot use leaves Wild as
+The menu writes this file. You can also edit it by hand and restart the game. A file SoloStone cannot use leaves Wild as
 usual and logs the reason (`custom formats file not used ...`) in the BepInEx log. That happens with malformed JSON, an
 unknown set, a set with no supported cards, or an unknown balance.
 
 A set counts by the card's **own** set. A Core reprint such as `CORE_CS2_029` belongs to `CORE_MODERN`, not to the set it
 was first printed in. Allow `CORE_MODERN` if you want the Core cards.
 
-Code can also manage formats: `CustomFormats.Store` has `Create`, `Update`, `Delete` and `SetActive`, followed by
-`CustomFormats.SaveAndApply()` or `CustomFormats.Activate(id)`. A future menu can use these.
+Code can also manage formats: `CustomFormats.Change(store => ...)` runs `Create`, `Update`, `Delete` or `SetActive` on
+the store, then checks, saves and applies the result. If any step fails, the store goes back to what it was and the
+error reaches the caller. `CustomFormats.Activate(id)` switches the active format the same way.
 
 ## What the format controls
 
@@ -104,15 +133,17 @@ every format automatically.
 
 ## Limitations
 
-- No in-game menu: formats are edited in the JSON file, and changes need a restart.
+- Changes made to the JSON file by hand need a restart. Changes made in the menu do not.
+- A deck list or collection page that is already open may still show cards under the old format until it is reopened.
+- The menu has not been checked in a live client yet; see the last point.
 - About 20 modern sets have no name in the engine. Use their numbers. `custom-formats.sets.txt` lists sample card ids so
   you can tell which set is which.
 - Wild support is uneven. Some recent sets have only a few supported cards: `custom-formats.sets.txt` shows the count.
 - Match history shows custom matches as Wild Casual. The format's name is not stored on the match record.
 - Opponents come from the Wild catalog only. Standard opponent decks are not considered yet, even when a format allows
   all their sets.
-- The client-side parts (collection filter, deck editor and import, start refusal message) were written against the
-  client hooks but have not been checked in a live client.
+- The client-side parts (the menu, collection filter, deck editor and import, start refusal message) were written
+  against the client hooks but have not been compiled or checked in a live client.
 
 ## Tests
 
@@ -124,6 +155,8 @@ dotnet run -c Release --project tests/npc-world/NpcWorldTests.csproj -- --custom
 The suite is part of `npc-world` (`python3 tests/run.py --suite npc-world`). It covers:
 
 - the store: create, edit, delete, the active format, malformed files, and a JSON and file round trip;
+- the menu's model: list paging, the editor's set pages, tick boxes and preview, refusals, saving, the format limit,
+  rollback of a refused edit, and deleting a format whose set is no longer offered;
 - set names and numbers;
 - card and deck legality, sideboards included;
 - the match-start rule;
