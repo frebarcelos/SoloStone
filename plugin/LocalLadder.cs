@@ -202,6 +202,14 @@ internal static class LocalLadder
                 : !classic && !arena && (wild || resolved?.IsWild == true);
             if (rematch && (isWild != wild || classic != (resolved?.IsClassic == true)))
                 throw new InvalidOperationException("Rematch unavailable: a different format is selected.");
+            // Custom formats (#221): a Wild match under an active custom format is Wild Casual with a deck the format allows,
+            // against an opponent from the format's own pool. It never falls back to another opponent.
+            var customFormat = isWild ? LocalDecks.ActiveWildRestriction : null;
+            if (customFormat != null)
+            {
+                string refusal = CustomFormats.StartRefusal(customFormat, resolved, casual && !rematch, NpcWorldRuntime.CustomCasual != null, NpcWorldRuntime.CustomFormatOpponentsReason);
+                if (refusal != null) throw new InvalidOperationException(refusal);
+            }
             if (selected == LocalDecks.ClassicProofId) casual = true;
             if (rematch && casual) throw new InvalidOperationException("Rematch unavailable: " + LocalRematch.CasualRefusal);
             if (arena && (rematch || casual || personal)) throw new InvalidOperationException("Arena has no rematch, Casual or saved-deck start.");
@@ -217,7 +225,7 @@ internal static class LocalLadder
                 ? NativeMatch.PremiumEntries(resolved.CardIds, entries, message => Debug.LogWarning(message))
                 : arena ? NativeMatch.PremiumEntries(resolved.CardIds, ArenaService.PremiumEntries(arenaRun), message => Debug.LogWarning(message)) : null;
             // A rematch names its opponent: the playtest knob stays queued for the next normal start.
-            playtest = rematch || arena || classic ? null : PlaytestQueue.Read(log: message => Debug.LogWarning(message));
+            playtest = rematch || arena || classic || customFormat != null ? null : PlaytestQueue.Read(log: message => Debug.LogWarning(message));
 #if STANDARD_PROOF
             bool proof = StandardProofNative.IsProof(selected);
             LocalDeck opponent = proof ? LocalDecks.Get(StandardProofNative.Opponent(selected))
@@ -259,6 +267,8 @@ internal static class LocalLadder
 #endif
                     encounter = casual ? TryCasualEncounter(selected, out worldDeck, classic, isWild) : TryWorldEncounter(selected, out worldDeck, classic, isWild);
                 if (classic && encounter == null) throw new InvalidOperationException("Classic opponents are unavailable.");
+                if (customFormat != null && (encounter == null || customFormat.FirstViolation(worldDeck) != null))
+                    throw new InvalidOperationException("No AI opponent fitting the custom format \"" + customFormat.Name + "\" could be matched.");
             }
             if (encounter != null)
             {
@@ -269,6 +279,7 @@ internal static class LocalLadder
             int starIndex = classic ? profile.ClassicLadder.StarIndex : isWild ? profile.WildLadder.StarIndex : profile.Stars;
             var prepared = ClientBridge.PrepareLocalMatch(selected, opponent.Id, seed, starIndex, personal ? resolved : null, premiumEntries);   // arena: the deck is served by key
             if (isWild) prepared.Match.IsWild = true;
+            if (customFormat != null) prepared.Match.CustomSetIds = customFormat.SetIds;
             // Rivals-lite: the NPC's memory from SETTLED history only (no Pending exists yet: refused above). Every world
             // encounter, ladder or a playtest knob naming a world NPC id; fixed-deck playtests have no encounter and no memory.
             // Presentation only (name plate, emote choice), set before the match starts.
@@ -506,7 +517,9 @@ internal static class LocalLadder
     private static NpcEncounter TryCasualEncounter(string selected, out LocalDeck deck, bool classic = false, bool wild = false)
     {
         deck = null;
-        var matchmaker = classic ? NpcWorldRuntime.ClassicCasual : wild ? (NpcWorldRuntime.WildCasual ?? NpcWorldRuntime.Casual) : NpcWorldRuntime.Casual;
+        var matchmaker = classic ? NpcWorldRuntime.ClassicCasual
+            : wild ? (LocalDecks.ActiveWildRestriction != null ? NpcWorldRuntime.CustomCasual : NpcWorldRuntime.WildCasual ?? NpcWorldRuntime.Casual)
+            : NpcWorldRuntime.Casual;
         if (matchmaker == null || !IsWorldSelection(selected)) return null;
         try
         {

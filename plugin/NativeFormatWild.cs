@@ -52,7 +52,8 @@ internal static partial class NativeUIProbe
         if (__0 == FormatType.FT_WILD)
         {
             if (!active || __1 == null) return true;
-            __result = LocalDecks.IsLegalWildCard(__1.GetCardId());
+            // An active custom format (#221) narrows Wild to its card sets in the collection and the deck editor.
+            __result = LocalDecks.IsLegalInWildFormat(__1.GetCardId());
             return false;
         }
         return true;

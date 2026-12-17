@@ -43,7 +43,8 @@ internal static class NativeDeckCodeImport
     // A Wild code takes an admitted Wild card, or what a Standard code takes (Usable). IsLegalWildCard alone also passes every
     // card of a Standard set, uncollectible tokens included (MEND_046t): such a card is saved, but has no ledger entry, so the
     // deck holding it is hidden while it keeps a deck slot (LocalProfile.VisibleDrafts). Fabled companions still ride with their primary.
-    internal static bool WildUsable(string id) => LocalDecks.IsLegalWildCard(id) && (LocalDecks.IsAdmittedWildCard(id) || Usable(id));
+    // An active custom format (#221) also refuses cards outside its card sets.
+    internal static bool WildUsable(string id) => LocalDecks.IsLegalInWildFormat(id) && (LocalDecks.IsAdmittedWildCard(id) || Usable(id));
 
     private static bool Known(string id)
     {

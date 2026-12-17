@@ -730,6 +730,8 @@ public sealed class NativeMatch
     internal bool IsClassic => playerDeck?.IsClassic == true;
     internal bool IsWild { get; set; }
     private bool WildMatch => !IsClassic && (IsWild || playerDeck?.IsWild == true);
+    // Custom formats (#221): the card sets of the custom format this Wild match plays under, set by LocalLadder at start; null otherwise.
+    internal IReadOnlyList<int> CustomSetIds { get; set; }
     public int EngineStartCount { get; private set; }
     public int Seed => seed;
     // The pending record supplies this on launch/replay; null rolls only for a new standalone match.
@@ -990,6 +992,8 @@ public sealed class NativeMatch
                 // The live match is FT_WILD (the client shows the format), but Standard matches play the Standard pool;
                 // Wild matches and encounters (a run's boss fight, a debug scenario's boss keys) play the Wild pool.
                 PoolFormat = classic ? SabberStoneCore.Config.GenerationFormat.Classic : (setup != null || WildMatch) ? SabberStoneCore.Config.GenerationFormat.Wild : SabberStoneCore.Config.GenerationFormat.Standard,
+                // A custom-format match (#221) keeps its random cards and Discover offers inside the format's card sets.
+                AllowedCardSets = !classic && setup == null && WildMatch ? CustomSetIds : null,
                 Player1Sideboards = setup != null && setup.ReplacesPlayerDeck ? null : playerDeck?.Sideboards,
                 Player2Sideboards = setup != null && setup.ReplacesNpcDeck ? null : opponentDeck?.Sideboards,
                 Player1StartingHealth = setup?.PlayerStartingHealth ?? 0,
