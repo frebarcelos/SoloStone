@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
 
@@ -89,6 +90,14 @@ public sealed class CustomFormatStore
         ActiveId = id;
     }
 
+    // An independent copy (formats are immutable), so an edit can be rolled back.
+    public CustomFormatStore Copy()
+    {
+        var copy = new CustomFormatStore { ActiveId = ActiveId };
+        copy.formats.AddRange(formats);
+        return copy;
+    }
+
     private string UniqueId(string name)
     {
         var slug = new StringBuilder();
@@ -167,9 +176,22 @@ public sealed class CustomFormatStore
     {
         string temp = path + ".tmp";
         File.WriteAllText(temp, ToJson(), new UTF8Encoding(false));
-        if (File.Exists(path)) File.Replace(temp, path, null);
-        else File.Move(temp, path);
+        // A scanner or sync client can hold the old file for a moment right after it was written (the menu saves on every
+        // click): a short retry, then the error, with the temp file removed.
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                if (File.Exists(path)) File.Replace(temp, path, null);
+                else File.Move(temp, path);
+                return;
+            }
+            catch (IOException) when (attempt < SaveAttempts) { Thread.Sleep(50 * attempt); }
+            catch { try { File.Delete(temp); } catch (IOException) { } catch (UnauthorizedAccessException) { } throw; }
+        }
     }
+
+    private const int SaveAttempts = 5;
 
     private static object Field(IDictionary<string, object> row, string key) => row.TryGetValue(key, out object value) ? value : null;
     private static string Text(IDictionary<string, object> row, string key)
@@ -274,6 +296,8 @@ public static class CustomFormats
     public static Func<string, object> Parser { get; set; }
     // Why the configured active format is not applied (bad file, unsupported set), else null.
     public static string Problem { get; private set; }
+    // The line the last apply produced (which format, how many opponents, or why none): the menu shows it.
+    public static string Status { get; private set; }
     public static WildFormatRestriction Active => LocalDecks.ActiveWildRestriction;
 
     // Startup: reads <directory>/custom-formats.json (an empty template is written when missing), writes the set reference
@@ -312,12 +336,8 @@ public static class CustomFormats
     {
         lock (gate)
         {
-            var format = Store.Find(id);
-            if (id != null && format == null) throw new InvalidOperationException("No custom format " + id + ".");
-            if (format != null) Check(format);
-            Store.SetActive(id);
-            if (StorePath != null) Store.Save(StorePath);
-            return ApplyLocked();
+            Change(store => { store.SetActive(id); return 0; });
+            return Status;
         }
     }
 
@@ -329,6 +349,36 @@ public static class CustomFormats
             if (Store.Active != null) Check(Store.Active);
             if (StorePath != null) Store.Save(StorePath);
             return ApplyLocked();
+        }
+    }
+
+    // One edit from the menu: applied to the store, checked, saved and applied together. If any step fails, the store goes back
+    // to what it was (the file is written last, so it still holds the old formats) and the error reaches the caller.
+    public static T Change<T>(Func<CustomFormatStore, T> edit)
+    {
+        lock (gate)
+        {
+            var before = Store.Copy();
+            try
+            {
+                T result = edit(Store);
+                // Only what this edit made or changed, and the active format, are checked: a format the file already held with a set
+                // no longer offered must stay deletable from the menu.
+                foreach (var format in Store.Formats)
+                {
+                    var old = before.Find(format.Id);
+                    if (old == null || !old.SetIds.SequenceEqual(format.SetIds) || format.Id == Store.ActiveId) Check(format);
+                }
+                if (StorePath != null) Store.Save(StorePath);
+                ApplyLocked();
+                return result;
+            }
+            catch
+            {
+                Store = before;
+                ApplyLocked();
+                throw;
+            }
         }
     }
 
@@ -383,12 +433,12 @@ public static class CustomFormats
         Problem = null;
         var restriction = format?.ToRestriction();
         LocalDecks.ActiveWildRestriction = restriction;
-        return NpcWorldRuntime.ApplyWildRestriction(restriction);
+        return Status = NpcWorldRuntime.ApplyWildRestriction(restriction);
     }
 
     private static string Fail(string message)
     {
-        Problem = message;
+        Problem = Status = message;
         LocalDecks.ActiveWildRestriction = null;
         NpcWorldRuntime.ApplyWildRestriction(null);
         return message;

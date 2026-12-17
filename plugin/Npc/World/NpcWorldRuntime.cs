@@ -185,6 +185,17 @@ public static class NpcWorldRuntime
     public static string CustomFormatOpponentsReason { get; private set; }
     private static NpcDeckLibrary wildLibrary;
 
+    /// <summary>How many Wild opponent decks a format would keep, and in how many classes of admitted decks (the editor's preview;
+    /// builds nothing). Null when the Wild catalog is not loaded.</summary>
+    public static (int Decks, int Classes)? CountFitting(WildFormatRestriction format)
+    {
+        var library = wildLibrary;
+        if (library == null || format == null) return null;
+        var kept = library.Decks.Where(deck => format.FirstViolation(deck.Cards.Select(card => card.Id),
+            deck.Sideboards.Select(board => board.Cards.Select(card => card.Id))) == null).ToArray();
+        return (kept.Length, kept.Where(deck => deck.Admitted).Select(deck => deck.Class).Distinct(StringComparer.Ordinal).Count());
+    }
+
     /// <summary>Rebuilds the custom opponent pool for a format (null clears it). Returns a one-line summary for the log.</summary>
     public static string ApplyWildRestriction(WildFormatRestriction format)
     {
