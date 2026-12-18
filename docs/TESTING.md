@@ -43,6 +43,9 @@ The collection shows the August 2015 cost, stats, tribe and text while an era de
 English comes from the engine's era cards. The four rewritten effects (AT_019, AT_046, AT_051, GVG_072) have their own
 Brazilian Portuguese text in `plugin/NativeClassicEra.cs`; other languages show the era's English for those four.
 
+The client gates an era card must pass (collection filter, deck rules, league lock, deck validity), with the symptom
+of each one missed, are in [CLASSIC-ERA.md](CLASSIC-ERA.md). Read it before changing the era's cards.
+
 ### Testing the default Classic facts overlay
 
 The game verifies the installed Classic gameplay definitions against HearthSim build `254477`, then stores a sparse
