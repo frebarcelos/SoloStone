@@ -75,8 +75,9 @@ namespace SabberStoneCore.Model.Snapshots
         };
         private static readonly ConcurrentDictionary<Type, FieldInfo[]> FieldCache = new ConcurrentDictionary<Type, FieldInfo[]>();
         private static readonly Type[] Types = typeof(Game).Assembly.GetTypes()
-            // Installed meta metadata is not game state; preserve historical definition type IDs.
-            .Where(t => t != typeof(OfflinePoolPolicy.Meta) && !Extensions.Contains(t) && Namespaces.Contains(t.Namespace) && !t.IsDefined(typeof(CompilerGeneratedAttribute), false) &&
+            // Installed meta metadata is not game state; preserve historical definition type IDs. Nor is the Classic era: a
+            // match keeps it in its pinned pool policy, and the config field that chooses it is not serialized.
+            .Where(t => t != typeof(OfflinePoolPolicy.Meta) && t != typeof(Config.ClassicEra) && !Extensions.Contains(t) && Namespaces.Contains(t.Namespace) && !t.IsDefined(typeof(CompilerGeneratedAttribute), false) &&
                 !t.Name.Contains("<") && !typeof(Delegate).IsAssignableFrom(t))
             .Concat(RegisteredDefinitionTypes())
             // Deliberately admitted cost state, outside the namespace-discovered schema.

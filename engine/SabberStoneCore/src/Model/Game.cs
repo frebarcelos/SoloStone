@@ -153,6 +153,12 @@ namespace SabberStoneCore.Model
 		/// <summary>The match's random pool policy (see <see cref="GameConfig.PoolFormat"/>).</summary>
 		public GenerationFormat PoolFormat => _gameConfig.EffectivePoolFormat;
 
+		/// <summary>The era a Classic match plays (<see cref="GameConfig.ClassicEra"/>); Launch outside Classic. Once the
+		/// match's pools are pinned, the pool manifest decides, so a restored snapshot keeps its era.</summary>
+		public ClassicEra ClassicEra => FormatType != FormatType.FT_CLASSIC ? ClassicEra.Launch
+			: OfflinePools != null ? (OfflinePools.PolicyVersion == Loader.TgtEraCatalog.Policy ? ClassicEra.GrandTournament : ClassicEra.Launch)
+			: _gameConfig.ClassicEra;
+
 		internal Util.DeepCloneableRandom Random { get; set; }
 
 		/// <summary>
@@ -326,6 +332,8 @@ namespace SabberStoneCore.Model
 			Random = new Util.DeepCloneableRandom(Seed);
 			IdEntityDic = new EntityList(75);
 			_gameConfig = gameConfig;
+			if (gameConfig.ClassicEra != ClassicEra.Launch && gameConfig.FormatType != FormatType.FT_CLASSIC)
+				throw new ArgumentException("A Classic era needs a Classic match.");
 			EnableCorpses = gameConfig.EnableCorpses;
 			Game = this;
 			Auras = new List<IAura>();
@@ -841,7 +849,7 @@ namespace SabberStoneCore.Model
 		{
 			if (OfflinePools == null)
 			{
-				OfflinePools = _gameConfig.ReplayPools ?? (FormatType == FormatType.FT_CLASSIC ? OfflinePoolManifest.Classic : OfflinePoolManifest.Installed);
+				OfflinePools = _gameConfig.ReplayPools ?? (FormatType == FormatType.FT_CLASSIC ? OfflinePoolManifest.ForClassic(ClassicEra) : OfflinePoolManifest.Installed);
 				// Filling consumes RNG; pin first, preserving player 1/player 2/start draw order.
 				if (_gameConfig.FillDecks)
 				{

@@ -448,6 +448,16 @@ namespace SabberStoneCore.Model
             Tags[GameTag.DEATHRATTLE] = 1;
         }
 
+        // A historical printing without the Deathrattle a later patch gave it (Loader/TgtEraRules).
+        internal void ClearPrintedDeathrattle()
+        {
+            Deathrattle = false;
+            Tags.Remove(GameTag.DEATHRATTLE);
+        }
+
+        // A historical printing whose targets a later patch narrowed (Loader/TgtEraRules).
+        internal void SetTargetingPredicate(TargetingPredicate predicate) => TargetingPredicate = predicate;
+
 		internal void UseBehaviourFrom(Card original)
 		{
 			Power = original.Power;

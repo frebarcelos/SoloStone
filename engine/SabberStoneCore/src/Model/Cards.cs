@@ -257,6 +257,12 @@ namespace SabberStoneCore.Model
 				? formatType == FormatType.FT_CLASSIC && card.Set == CardSet.VANILLA
 				: formatType == FormatType.FT_WILD || formatType == FormatType.FT_STANDARD && StandardSets.Contains(card.Set));
 
+		/// <summary>As <see cref="IsFormatLegal(Card, FormatType)"/>, for a Classic era: the TGT era also plays the collectible
+		/// Naxx, GvG, BRM and TGT cards it supports (Loader/TgtEraCatalog).</summary>
+		public static bool IsFormatLegal(Card card, FormatType formatType, Config.ClassicEra era) =>
+			IsFormatLegal(card, formatType) || formatType == FormatType.FT_CLASSIC && era == Config.ClassicEra.GrandTournament
+				&& Loader.TgtEraCatalog.IsExpansionCard(card);
+
 		/// <summary>
 		/// Returns the default hero class card.
 		/// ex; Returns Grommash for the WARRIOR class.

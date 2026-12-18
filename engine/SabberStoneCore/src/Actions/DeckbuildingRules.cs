@@ -25,9 +25,16 @@ namespace SabberStoneCore.Actions
                 && card.MultiClassGroup == 0 && (mask == 0 || (mask & (mask - 1)) == 0);
         }
         public static void Validate(IEnumerable<string> main, IReadOnlyDictionary<string, string[]> sideboards,
-            FormatType format, bool complete = true, bool drafted = false)
+            FormatType format, bool complete = true, bool drafted = false) =>
+            Validate(main, sideboards, format, Config.ClassicEra.Launch, complete, drafted);
+
+        /// <summary>As Validate, for a Classic era: the TGT era also takes the Naxx, GvG, BRM and TGT cards it plays.</summary>
+        public static void Validate(IEnumerable<string> main, IReadOnlyDictionary<string, string[]> sideboards,
+            FormatType format, Config.ClassicEra era, bool complete = true, bool drafted = false)
         {
             var ids = main.ToArray();
+            if (format != FormatType.FT_CLASSIC && era != Config.ClassicEra.Launch)
+                throw new InvalidOperationException("A Classic era needs a Classic deck.");
             if (format == FormatType.FT_CLASSIC)
             {
                 if (ids.Length > 30 || (complete && ids.Length != 30))
@@ -36,10 +43,11 @@ namespace SabberStoneCore.Actions
                     throw new InvalidOperationException("Classic decks cannot have sideboards.");
                 foreach (var copies in ids.GroupBy(id => id, StringComparer.Ordinal))
                 {
-                    if (copies.Key == null || !copies.Key.StartsWith("VAN_", StringComparison.Ordinal))
+                    var card = copies.Key == null ? null : Cards.FromId(copies.Key);
+                    if (card == null || !copies.Key.StartsWith("VAN_", StringComparison.Ordinal)
+                        && !(era == Config.ClassicEra.GrandTournament && Loader.TgtEraCatalog.IsExpansionCard(card)))
                         throw new InvalidOperationException("Invalid Classic card: " + copies.Key);
-                    var card = Cards.FromId(copies.Key);
-                    if (!Cards.IsFormatLegal(card, format) || (!drafted && copies.Count() > card.MaxAllowedInDeck))
+                    if (!Cards.IsFormatLegal(card, format, era) || (!drafted && copies.Count() > card.MaxAllowedInDeck))
                         throw new InvalidOperationException("Invalid Classic deck entry: " + copies.Key);
                 }
                 return;
@@ -61,7 +69,7 @@ namespace SabberStoneCore.Actions
         }
         internal static void Bind(Controller owner, IReadOnlyDictionary<string, string[]> sideboards, FormatType format, bool drafted)
         {
-            Validate(owner.DeckCards.Select(c => c.Id), sideboards, format, drafted: drafted);
+            Validate(owner.DeckCards.Select(c => c.Id), sideboards, format, owner.Game.ClassicEra, drafted: drafted);
             if (format == FormatType.FT_CLASSIC &&
                 (!Cards.HeroClasses.Contains(owner.BaseClass) ||
                  owner.DeckCards.Any(card => !CardClassRules.IsAllowedInDeck(card, owner.BaseClass))))

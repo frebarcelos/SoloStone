@@ -76,6 +76,7 @@ namespace SabberStoneCore.Loader
             CardSets.Client.RebalancedCore2026.Apply(Cards);
             CardSets.LegacyPoweredUpCards.Apply(Cards);
             ClassicMatchCatalog.Bind(Cards);
+            TgtEraCatalog.Bind(Cards);
             CardIdentity.Build(Cards.Values, Cards);
 		}
 

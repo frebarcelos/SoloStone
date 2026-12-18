@@ -6,6 +6,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Runtime.Serialization;
 using System.Text;
+using SabberStoneCore.Config;
 using SabberStoneCore.Enums;
 
 namespace SabberStoneCore.Model
@@ -42,19 +43,40 @@ namespace SabberStoneCore.Model
             return qualified;
         }
 
+        /// <summary>The card a pool member plays in this manifest's matches: the TGT era plays its own printings.</summary>
+        internal Card MemberCard(OfflinePoolPolicy.Member member)
+        {
+            var card = Definition(member);
+            return PolicyVersion == Loader.TgtEraCatalog.Policy ? Loader.TgtEraCatalog.Variant(card) : card;
+        }
+
         private static readonly Lazy<OfflinePoolManifest> ClassicCache = new Lazy<OfflinePoolManifest>(() =>
-            new OfflinePoolManifest(Cards.All.Where(c => Cards.IsFormatLegal(c, FormatType.FT_CLASSIC)).OrderBy(c => c.AssetId).ToArray()));
+            new OfflinePoolManifest(Cards.All.Where(c => Cards.IsFormatLegal(c, FormatType.FT_CLASSIC)).OrderBy(c => c.AssetId).ToArray(),
+                "classic-v2", new[] { "VANILLA" }, (int)CardSet.VANILLA,
+                Cards.All.Where(c => Loader.ClassicMatchCatalog.Contains(c.Id)).OrderBy(c => c.AssetId)));
         internal static OfflinePoolManifest Classic => ClassicCache.Value;
 
-        private OfflinePoolManifest(Card[] cards)
+        // Classic through The Grand Tournament: the Classic printings plus Naxx, GvG, BRM and TGT, each member as the era
+        // plays it, so cost buckets and the catalog digest follow the August 2015 values.
+        private static readonly Lazy<OfflinePoolManifest> ClassicTgtCache = new Lazy<OfflinePoolManifest>(() =>
+            new OfflinePoolManifest(Cards.All.Where(c => Cards.IsFormatLegal(c, FormatType.FT_CLASSIC, ClassicEra.GrandTournament))
+                    .Select(Loader.TgtEraCatalog.Variant).OrderBy(c => c.AssetId).ToArray(),
+                Loader.TgtEraCatalog.Policy, Loader.TgtEraCatalog.ManifestSets.ToArray(), (int)CardSet.TGT,
+                Cards.All.Where(c => Loader.ClassicMatchCatalog.Contains(c.Id) || Loader.TgtEraCatalog.IsExpansionCard(c))
+                    .Select(Loader.TgtEraCatalog.Variant).OrderBy(c => c.AssetId)));
+        internal static OfflinePoolManifest ClassicTgt => ClassicTgtCache.Value;
+
+        internal static OfflinePoolManifest ForClassic(ClassicEra era) => era == ClassicEra.GrandTournament ? ClassicTgt : Classic;
+
+        private OfflinePoolManifest(Card[] cards, string policy, string[] sets, int newestSetId, IEnumerable<Card> catalog)
         {
             if (cards.Length == 0) throw new InvalidDataException("Classic match catalog is missing.");
-            PolicyVersion = "classic-v2"; SamplingVersion = CurrentSamplingVersion;
-            NewestSetId = (int)CardSet.VANILLA; Sets = Array.AsReadOnly(new[] { "VANILLA" });
+            PolicyVersion = policy; SamplingVersion = CurrentSamplingVersion;
+            NewestSetId = newestSetId; Sets = Array.AsReadOnly(sets);
             Standard = Array.AsReadOnly(cards.Select(c => new OfflinePoolPolicy.Member(c)).ToArray());
             Past = Array.Empty<OfflinePoolPolicy.Member>();
             var metadata = new StringBuilder();
-            foreach (var card in Cards.All.Where(c => Loader.ClassicMatchCatalog.Contains(c.Id)).OrderBy(c => c.AssetId))
+            foreach (var card in catalog)
             {
                 Record(metadata, "card", card.Id, Number(card.AssetId));
                 foreach (var tag in card.Tags.OrderBy(t => t.Key))
@@ -123,7 +145,7 @@ namespace SabberStoneCore.Model
         {
             try
             {
-                var installed = policyVersion == "classic-v2" ? Classic : Installed;
+                var installed = policyVersion == "classic-v2" ? Classic : policyVersion == Loader.TgtEraCatalog.Policy ? ClassicTgt : Installed;
                 if (policyVersion != installed.PolicyVersion || manifestHash != installed.Hash)
                     throw new SerializationException("Snapshot offline pool policy/hash missing or mismatched.");
                 return installed;

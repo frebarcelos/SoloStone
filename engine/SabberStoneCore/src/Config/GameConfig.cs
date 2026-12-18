@@ -22,6 +22,11 @@ namespace SabberStoneCore.Config
 	/// <summary>Pool policy of a match for random generation.</summary>
 	public enum GenerationFormat { Standard, Wild, Classic }
 
+	/// <summary>Which point in Hearthstone's history a Classic (FT_CLASSIC) match plays. Launch is the June 2014
+	/// Classic cards alone. GrandTournament adds Curse of Naxxramas, Goblins vs Gnomes, Blackrock Mountain and The Grand
+	/// Tournament, with every card as it played on 24 August 2015 (Loader/TgtEraRules).</summary>
+	public enum ClassicEra { Launch = 0, GrandTournament = 1 }
+
 	/// <summary>
 	/// Holds all configuration values to create a new <see cref="Game"/> instance.
 	/// </summary>
@@ -216,6 +221,11 @@ namespace SabberStoneCore.Config
 		/// </summary>
 		public GenerationFormat PoolFormat { get; set; } = GenerationFormat.Standard;
 		internal GenerationFormat EffectivePoolFormat => FormatType == FormatType.FT_CLASSIC ? GenerationFormat.Classic : PoolFormat;
+
+		/// <summary>The era of a Classic match (FT_CLASSIC only). It is not serialized: the match's pool manifest records it
+		/// (policy classic-tgt-v1), so snapshots, rewinds and clones keep the era they started with.</summary>
+		[field: NonSerialized]
+		public ClassicEra ClassicEra { get; set; }
 
 		// Replay hosts set this for records written before the random pool policy was recorded: they keep the
 		// frozen legacy lists, like UnversionedDarkGiftReplay does for gifts. MemberwiseClone preserves it.
