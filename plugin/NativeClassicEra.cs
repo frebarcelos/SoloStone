@@ -25,6 +25,20 @@ internal static partial class NativeUIProbe
         return EditingClassicTgt;
     }
 
+    // Postfix of the client's format, set and subset deck rules: an era expansion card passes them in an era deck.
+    private static readonly HashSet<string> classicTgtRulesLogged = new HashSet<string>(StringComparer.Ordinal);
+    private static void ClassicTgtDeckRule(DeckRule __instance, EntityDef __0, CollectionDeck __1, ref bool __result)
+    {
+        try
+        {
+            if (__result || !active || __0 == null || !LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !IsClassicTgtDeck(__1)) return;
+            __result = true;
+            string rule = __instance.GetType().Name;
+            if (classicTgtRulesLogged.Add(rule)) log.LogInfo("NATIVE_CLASSIC_ERA admitted " + __0.GetCardId() + " past " + rule);
+        }
+        catch (Exception error) { log.LogWarning("NATIVE_CLASSIC_ERA deck rule unchanged: " + error.Message); }
+    }
+
     internal static string ClassicEraHeader => LocalUiText.Get("classic-era.header", "Classic era");
     internal static string ClassicEraBody => LocalUiText.Get("classic-era.body",
         "Launch: the Classic set as it was in 2014.\nThrough The Grand Tournament: Classic with Naxxramas, Goblins vs Gnomes, Blackrock Mountain and The Grand Tournament, every card as it played in August 2015.\nThe deck keeps its era. Each era has its own ladder.");

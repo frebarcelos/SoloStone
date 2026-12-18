@@ -16,6 +16,11 @@ internal static partial class NativeUIProbe
         Hook(harmony, typeof(GameUtils), "IsWildCard", nameof(LocalWildCard), new[] { typeof(EntityDef) });
         Hook(harmony, typeof(GameUtils), "IsStandardCard", nameof(LocalStandardCard), new[] { typeof(EntityDef) });
         Hook(harmony, typeof(GameUtils), "IsCardValidForFormat", nameof(LocalCardValidForFormat), new[] { typeof(FormatType), typeof(EntityDef) });
+        // A deck of the era through The Grand Tournament admits the era's expansion cards past the client's Classic deck
+        // rules (format, set and card subset), which know only the Classic set.
+        foreach (var rule in new[] { typeof(DeckRule_IsInFormat), typeof(DeckRule_IsInAnySubset), typeof(DeckRule_IsInCardset) })
+            harmony.Patch(Required(rule, "Filter", new[] { typeof(EntityDef), typeof(CollectionDeck), typeof(System.Collections.Generic.List<DeckRule.RuleType>) }),
+                postfix: new HarmonyMethod(typeof(NativeUIProbe), nameof(ClassicTgtDeckRule)));
         harmony.Patch(Required(typeof(EntityBase), "GetCardSet", Type.EmptyTypes),
             postfix: new HarmonyMethod(typeof(NativeUIProbe), nameof(LocalFallbackCardSet)));
     }
