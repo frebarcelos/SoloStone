@@ -98,7 +98,7 @@ internal static class TgtEraScenarios
             throw new InvalidDataException("A Launch Classic match took the TGT era.");
     }
 
-    private static Game Fresh(CardClass? both = null)
+    internal static Game Fresh(CardClass? both = null)
     {
         var config = Config();
         if (both.HasValue) { config.Player1HeroClass = both.Value; config.Player2HeroClass = both.Value; }
@@ -111,16 +111,16 @@ internal static class TgtEraScenarios
         return game;
     }
 
-    private static Minion Summon(Controller owner, string id) =>
+    internal static Minion Summon(Controller owner, string id) =>
         (Minion)Entity.FromCard(owner, Cards.FromId(id), zone: owner.BoardZone);
 
-    private static void Kill(Game game, Minion minion)
+    internal static void Kill(Game game, Minion minion)
     {
         minion.Damage = minion.Health;
         game.DeathProcessingAndAuraUpdate();
     }
 
-    private static void Play(Game game, IPlayable card, ICharacter target = null)
+    internal static void Play(Game game, IPlayable card, ICharacter target = null)
     {
         game.CurrentPlayer.UsedMana = 0;
         if (!game.Process(PlayCardTask.Any(game.CurrentPlayer, card, target)))
@@ -275,7 +275,7 @@ internal static class TgtEraScenarios
         Console.WriteLine("PASS era Justicar Trueheart upgrade and Ballista Shot");
     }
 
-    private static void HeroPowerTargets(Controller me, out bool untargeted, out List<int> targets)
+    internal static void HeroPowerTargets(Controller me, out bool untargeted, out List<int> targets)
     {
         me.UsedMana = 0; me.Hero.HeroPower.IsExhausted = false;
         var options = me.Options().OfType<HeroPowerTask>().ToList();
@@ -283,7 +283,7 @@ internal static class TgtEraScenarios
         targets = options.Where(o => o.Target != null).Select(o => o.Target.Id).ToList();
     }
 
-    private static void UsePower(Game game, ICharacter target)
+    internal static void UsePower(Game game, ICharacter target)
     {
         var me = game.CurrentPlayer;
         me.UsedMana = 0; me.Hero.HeroPower.IsExhausted = false;
