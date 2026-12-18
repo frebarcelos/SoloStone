@@ -142,6 +142,7 @@ internal static partial class Program
         ClassicTgtProfileProof(Path.GetDirectoryName(path));
         ClassicJaraxxusHistory();
         NpcWorldIntegrationTests.ClassicQueues();
+        NpcWorldIntegrationTests.ClassicTgtQueues();
         ClassicPilotPositions();
         var starters = LocalDecks.ClassicStarters;
         Check(starters.Count == 9 && starters.Select(d => d.Hero).Distinct().Count() == 9, "nine Classic starters");

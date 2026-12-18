@@ -70,6 +70,8 @@ public sealed class NpcDeckEntry
       PlanId = planId; Tags = tags; Source = source; Cards = GoldenData.Copy(cards); Sideboards = GoldenData.Copy(sideboards); }
     public bool IsClassic => Id.StartsWith("npc-classic-", StringComparison.Ordinal)
         || Id.StartsWith("npc-arena-classic-", StringComparison.Ordinal);   // the Classic Arena catalog's VAN_ drafts
+    // The era through The Grand Tournament's decks (also Classic decks: npc-classic-tgt-*).
+    public bool IsClassicTgt => Id.StartsWith("npc-classic-tgt-", StringComparison.Ordinal);
     public bool IsWild => Id.StartsWith("npc-wild-", StringComparison.Ordinal);
     public bool Admitted => Admission == "admitted";
     // Plan id the pilot resolves through DeckPlans.ForId: hand-written overlay if present, else the derived plan.
@@ -137,7 +139,8 @@ public sealed class NpcDeckLibrary
         if (entry == null) throw new ArgumentNullException(nameof(entry));
         var deck = new LocalDeck(entry.Id, entry.Name, entry.Hero, string.IsNullOrEmpty(opponentName) ? entry.Name : opponentName,
             "NPC library deck " + entry.Id + " v" + entry.Version, StyleFor(entry.Tags.Archetype), new string[0],
-            entry.ExpandedCardIds().ToArray(), entry.Source?.Url, classic: entry.IsClassic, wild: entry.IsWild, drafted: entry.Admission == "arena");
+            entry.ExpandedCardIds().ToArray(), entry.Source?.Url, classic: entry.IsClassic, wild: entry.IsWild, drafted: entry.Admission == "arena",
+            classicTgt: entry.IsClassicTgt);
         if (entry.Sideboards.Count != 0)
             deck.WithSideboards(entry.Sideboards.Select(board => new LocalSideboard { Source = board.Owner,
                 Cards = board.Cards.SelectMany(card => Enumerable.Repeat(card.Id, card.Count)).ToList() }), true, allowInactive: entry.IsWild);

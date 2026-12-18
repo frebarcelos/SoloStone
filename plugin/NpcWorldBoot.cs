@@ -57,6 +57,14 @@ internal static class NpcWorldBoot
             catch (Exception failure) when (!(failure is OutOfMemoryException)) {
                 limited?.Invoke("npc-world Classic catalog unavailable: " + failure.Message);
             }
+            // The era through The Grand Tournament's meta decks; without them its matches meet the Launch Classic opponents.
+            if (NpcWorldRuntime.HasClassicOpponents && LocalDecks.ClassicTgtEnabled)
+            {
+                try { NpcWorldRuntime.InstallClassicTgt(NpcDeckLibrary.Parse(Read("SoloStone.Npc.classic-tgt-decks-v1.json"))); }
+                catch (Exception failure) when (!(failure is OutOfMemoryException)) {
+                    limited?.Invoke("npc-world TGT-era catalog unavailable: " + failure.Message);
+                }
+            }
         }
         if (installed && LocalDecks.WildEnabled)
         {

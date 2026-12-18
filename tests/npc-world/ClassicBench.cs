@@ -35,14 +35,18 @@ internal static class ClassicBench
             throw new InvalidOperationException("Set SOLOSTONE_CLASSIC_MATCH_CACHE to the installed Classic catalog before benchmarking.");
         var library = NpcDeckLibrary.Parse(Program.Data("classic-decks-v1.json"));
         var decks = library.Decks.ToDictionary(d => d.Id);
+        // The era through The Grand Tournament's lists (npc-classic-tgt-*) play their games in that era.
+        foreach (var era in NpcDeckLibrary.Parse(Program.Data("classic-tgt-decks-v1.json")).Decks) decks.Add(era.Id, era);
         foreach (var line in File.ReadLines(recipes)) {
             var fields = line.Split('\t');
             var adapted = NpcDeckLibrary.BudgetRecipe(decks[fields[0]], fields[1].Split(' '));
             decks.Add(adapted.Id, adapted);
         }
-        var population = decks.Values.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
-            .Concat(LocalDecks.ClassicStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds))).ToArray();
-        NpcWorldHooks.ClassicPopulation = () => population;
+        var starters = LocalDecks.ClassicStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds)).ToArray();
+        var population = decks.Values.Where(d => !d.IsClassicTgt).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
+            .Concat(starters).ToArray();
+        var eraPopulation = decks.Values.Where(d => d.IsClassicTgt).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
+            .Concat(starters).ToArray();
         var tiers = SkillCatalog.Parse(Program.Data("skills-v1.json")).Tiers.ToDictionary(s => s.Id);
         using (var trace = new StreamWriter(log + ".actions"))
         using (var output = new StreamWriter(log)) {
@@ -57,10 +61,13 @@ internal static class ClassicBench
                     int seed = int.Parse(fields[3]);
                     var skill = tiers[fields[4]];
                     var lists = pair.Select(d => NpcDeckLibrary.ToLocalDeck(d, d.Name).Build()).ToArray();
+                    bool tgt = pair.Any(d => d.IsClassicTgt);
+                    NpcWorldHooks.ClassicPopulation = tgt ? (Func<IReadOnlyList<PopulationDeck>>)(() => eraPopulation) : () => population;
                     var game = new Game(new GameConfig { FormatType = FormatType.FT_CLASSIC, PoolFormat = GenerationFormat.Classic,
                         Player1HeroClass = LocalDecks.HeroClass(pair[0].Hero), Player2HeroClass = LocalDecks.HeroClass(pair[1].Hero),
                         Player1Deck = lists[0], Player2Deck = lists[1], StartPlayer = 1, Shuffle = true, RandomSeed = seed,
-                        SkipMulligan = false, History = true, Logging = false, EnableCorpses = false });
+                        SkipMulligan = false, History = true, Logging = false, EnableCorpses = false,
+                        ClassicEra = tgt ? ClassicEra.GrandTournament : ClassicEra.Launch });
                     var plans = pair.Select(AutoDeckPlan.Derive).ToArray();
                     var profiles = pair.Select(d => new NpcProfile(d.Id, 1, d.Name, d.Id, null, 0,
                         NpcCatalog.All[0].Personality, skill.Budget, d.EffectivePlanId, fixes: new AiFixes().ForSoftmax(skill.Temperature))).ToArray();

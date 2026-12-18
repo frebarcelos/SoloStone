@@ -24,10 +24,15 @@ public static class NpcWorldRuntime
     private static readonly Dictionary<string, DeckPlan> plans = new Dictionary<string, DeckPlan>(StringComparer.Ordinal);
     public static LadderMatchmaker ClassicRanked { get; private set; }
     public static CasualMatchmaker ClassicCasual { get; private set; }
+    // The Classic era through The Grand Tournament (LocalProfile.ClassicTgtFormat): its own meta decks (npc-classic-tgt-*).
+    public static LadderMatchmaker ClassicTgtRanked { get; private set; }
+    public static CasualMatchmaker ClassicTgtCasual { get; private set; }
     public static LadderMatchmaker WildRanked { get; private set; }
     public static CasualMatchmaker WildCasual { get; private set; }
     private static Func<string, LocalDeck> classicResolver;
     private static Func<IReadOnlyList<PopulationDeck>> classicPopulation;
+    private static Func<string, LocalDeck> classicTgtResolver;
+    private static Func<IReadOnlyList<PopulationDeck>> classicTgtPopulation;
     private static Func<string, LocalDeck> wildResolver;
     private static Func<string, LocalDeck> deckResolver;
     private static bool clientSeams;
@@ -37,6 +42,7 @@ public static class NpcWorldRuntime
     public static Func<string, string> PendingNpcForDeck { get; private set; }
 
     internal static bool HasClassicOpponents => ClassicRanked != null && ClassicCasual != null;
+    internal static bool HasClassicTgtOpponents => ClassicTgtRanked != null && ClassicTgtCasual != null;
     internal static bool HasWildOpponents => WildRanked != null && WildCasual != null;
 
     public static bool Installed { get { return World != null; } }
@@ -85,15 +91,53 @@ public static class NpcWorldRuntime
     public static void InstallClassic(NpcDeckLibrary library, ArenaDeckCatalog arenaClassic = null)
     {
         if (World == null || library.ActiveMeta != "classic") throw new InvalidOperationException("Classic world requires a Classic library.");
+        var (ranked, casual, population) = ClassicWorld(library, false);
+        ClassicRanked = ranked;
+        ClassicCasual = casual;
+        classicPopulation = () => population;
+        // Drafts allow repeated cards. Keep them out of constructed validation, ladder, Casual and inference.
+        ClassicArena = null;
+        if (arenaClassic != null) {
+            try {
+                var playable = arenaClassic.Keep(deck => {
+                    if (!deck.IsClassic || library.Find(deck.Id) != null || deck.Sideboards.Count != 0
+                        || deck.Cards.Any(card => !LocalDecks.IsLegalClassicCard(card.Id))) return false;
+                    try { NpcDeckLibrary.ToLocalDeck(deck, deck.Name).Build(); return true; }
+                    catch (InvalidOperationException) { return false; }
+                });
+                var combined = playable.MergeInto(library);
+                ClassicArena = new ArenaMatchmaker(ranked.World, playable);
+                library = combined;
+            } catch (Exception failure) when (!(failure is OutOfMemoryException)) {
+                Say(DecorationLog, "Classic Arena unavailable: " + failure.Message);
+            }
+        }
+        classicResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
+    }
+
+    // The era through The Grand Tournament: its decks play only the era's cards (Classic and the Naxxramas, Goblins vs Gnomes,
+    // Blackrock Mountain and The Grand Tournament cards), with the same NPC identities as the Launch Classic world.
+    public static void InstallClassicTgt(NpcDeckLibrary library)
+    {
+        if (World == null || library.ActiveMeta != "classic-tgt") throw new InvalidOperationException("The TGT-era world requires a TGT-era library.");
+        var (ranked, casual, population) = ClassicWorld(library, true);
+        ClassicTgtRanked = ranked;
+        ClassicTgtCasual = casual;
+        classicTgtPopulation = () => population;
+        classicTgtResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
+    }
+
+    private static (LadderMatchmaker, CasualMatchmaker, IReadOnlyList<PopulationDeck>) ClassicWorld(NpcDeckLibrary library, bool tgt)
+    {
         var errors = library.Validate();
         if (errors.Count != 0) throw new InvalidOperationException(string.Join("; ", errors));
         foreach (var entry in library.Decks)
         {
-            if (!entry.IsClassic || entry.Sideboards.Count != 0 || !entry.Cards.All(c => LocalDecks.IsLegalClassicCard(c.Id)))
+            if (!entry.IsClassic || entry.IsClassicTgt != tgt || entry.Sideboards.Count != 0
+                || !entry.Cards.All(c => tgt ? LocalDecks.IsLegalClassicTgtCard(c.Id) : LocalDecks.IsLegalClassicCard(c.Id)))
                 throw new InvalidOperationException("Illegal Classic NPC deck: " + entry.Id);
             NpcDeckLibrary.ToLocalDeck(entry, entry.Name).Build();
         }
-
         // Stable identities and ratings keep saved head-to-head and Legend numbers meaningful across formats.
         // Each identity has a budget and competitive list in each of two classes, independent of the player's deck.
         var classes = library.Admitted.Select(d => d.Class).Distinct().OrderBy(c => c, StringComparer.Ordinal).ToArray();
@@ -113,27 +157,7 @@ public static class NpcWorldRuntime
         var casual = new CasualMatchmaker(world, new CasualDeckCatalog(casualLibrary, null), ranked.Legend);
         var population = GoldenData.Copy(library.Decks.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
             .Concat(LocalDecks.ClassicStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds))));
-        ClassicRanked = ranked;
-        ClassicCasual = casual;
-        classicPopulation = () => population;
-        // Drafts allow repeated cards. Keep them out of constructed validation, ladder, Casual and inference.
-        ClassicArena = null;
-        if (arenaClassic != null) {
-            try {
-                var playable = arenaClassic.Keep(deck => {
-                    if (!deck.IsClassic || library.Find(deck.Id) != null || deck.Sideboards.Count != 0
-                        || deck.Cards.Any(card => !LocalDecks.IsLegalClassicCard(card.Id))) return false;
-                    try { NpcDeckLibrary.ToLocalDeck(deck, deck.Name).Build(); return true; }
-                    catch (InvalidOperationException) { return false; }
-                });
-                var combined = playable.MergeInto(library);
-                ClassicArena = new ArenaMatchmaker(world, playable);
-                library = combined;
-            } catch (Exception failure) when (!(failure is OutOfMemoryException)) {
-                Say(DecorationLog, "Classic Arena unavailable: " + failure.Message);
-            }
-        }
-        classicResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
+        return (ranked, casual, population);
     }
 
     public static void InstallWild(NpcDeckLibrary library)
@@ -172,6 +196,7 @@ public static class NpcWorldRuntime
     private static void ClearClassic()
     {
         ClassicRanked = null; ClassicCasual = null; classicResolver = null; classicPopulation = null; ClassicArena = null;
+        ClassicTgtRanked = null; ClassicTgtCasual = null; classicTgtResolver = null; classicTgtPopulation = null;
         WildRanked = null; WildCasual = null; wildResolver = null;
         NpcWorldHooks.ClassicPopulation = null;
     }
@@ -314,7 +339,8 @@ public static class NpcWorldRuntime
     public static void Begin(NpcEncounter encounter)
     {
         if (encounter == null) throw new ArgumentNullException(nameof(encounter));
-        NpcWorldHooks.ClassicPopulation = encounter.Deck?.IsClassic == true ? classicPopulation : null;
+        NpcWorldHooks.ClassicPopulation = encounter.Deck?.IsClassicTgt == true ? classicTgtPopulation
+            : encounter.Deck?.IsClassic == true ? classicPopulation : null;
         bool inferred = InferredReplyPrior?.Invoke() == true;
         // Broken inference lists must not refuse the match: it runs the shipping prior, and NPC_REPLY_PRIOR says so.
         try { if (InferredReplyPrior != null) DeckInference.NewMatch(inferred); }
@@ -368,6 +394,7 @@ public static class NpcWorldRuntime
             if (auto) {
                 var id = planId.Substring(AutoDeckPlan.Prefix.Length);
                 deck = world.Catalogs.Decks.Find(id) ?? ClassicRanked?.World.Catalogs.Decks.Find(id)
+                    ?? ClassicTgtRanked?.World.Catalogs.Decks.Find(id)
                     ?? WildRanked?.World.Catalogs.Decks.Find(id) ?? ClassicArena?.Catalog.Library.Find(id);
             }
             else deck = world.Catalogs.Decks.Decks.FirstOrDefault(d => d.PlanId == planId);
@@ -445,7 +472,8 @@ public static class NpcWorldRuntime
     public static LocalDeck DeckForId(string deckId)
     {
         var resolver = deckResolver;
-        return deckId == null ? null : resolver?.Invoke(deckId) ?? classicResolver?.Invoke(deckId) ?? wildResolver?.Invoke(deckId);
+        return deckId == null ? null : resolver?.Invoke(deckId) ?? classicResolver?.Invoke(deckId) ?? classicTgtResolver?.Invoke(deckId)
+            ?? wildResolver?.Invoke(deckId);
     }
 
     private static bool IsReferencedDeck(string deckId)

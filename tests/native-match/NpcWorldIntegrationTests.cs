@@ -94,6 +94,60 @@ internal static class NpcWorldIntegrationTests
         } finally { NpcWorldRuntime.Uninstall(); }
     }
 
+    // The era through The Grand Tournament meets its own meta decks (npc-classic-tgt-*), installed beside the Launch ones.
+    internal static void ClassicTgtQueues()
+    {
+        var world = Generate();
+        try {
+            NpcWorldRuntime.Install(world, new LadderMatchmaker(world));
+            NpcWorldRuntime.InstallClientSeams(null);
+            NpcWorldRuntime.InstallClassic(NpcDeckLibrary.Parse(Data("classic-decks-v1.json")));
+            var tgt = NpcDeckLibrary.Parse(Data("classic-tgt-decks-v1.json"));
+            NpcWorldRuntime.InstallClassicTgt(tgt);
+            Check(NpcWorldRuntime.HasClassicTgtOpponents && tgt.Decks.Count == 36
+                && tgt.Decks.GroupBy(d => d.Class).Count() == 9 && tgt.Decks.GroupBy(d => d.Class).All(g => g.Count() == 4)
+                && tgt.Decks.Count(d => d.Admission == "casual") == 9, "TGT-era library covers nine classes, one Casual list each");
+            Check(tgt.Decks.All(d => d.Cards.Any(c => LocalDecks.IsClassicTgtExpansionCard(c.Id))),
+                "every TGT-era list plays the era's expansion cards");
+            foreach (var deck in tgt.Decks) {
+                var built = NpcDeckLibrary.ToLocalDeck(deck, deck.Name);
+                Check(deck.IsClassic && deck.IsClassicTgt && built.IsClassic && built.IsClassicTgt && built.Build().Count == 30
+                    && deck.Cards.All(c => LocalDecks.IsLegalClassicTgtCard(c.Id)), "full legal TGT-era list: " + deck.Id);
+                var plan = DeckPlans.ForId(deck.EffectivePlanId);
+                Check(plan?.DeckId == deck.Id && plan.MulliganRules.Count > 0, "TGT-era pilot plan: " + deck.Id);
+            }
+            var ranked = NpcWorldRuntime.ClassicTgtRanked;
+            foreach (int stars in new[] { 0, 30, 60, 90, 120, 150 }) {
+                double rating = LadderRules.RatingForIndex(stars);
+                for (int seed = 0; seed < 12; seed++) {
+                    var request = new MatchRequest(12345, seed, stars, rating, null, null);
+                    var npc = ranked.Next(request);
+                    var casual = NpcWorldRuntime.ClassicTgtCasual.Next(new CasualRequest(12345, seed, seed, rating, null));
+                    Check(npc.Deck.IsClassicTgt && npc.Deck.Admitted && npc.Deck.Tags.Allows(NpcWorld.BandForStarIndex(stars))
+                        && casual.Deck.IsClassicTgt && ranked.Next(request).Deck.Id == npc.Deck.Id, "TGT-era queues at " + stars);
+                    Check(NpcWorldRuntime.ClassicRanked.Next(request).Deck.IsClassicTgt == false, "the Launch queue keeps its own decks at " + stars);
+                }
+            }
+            var pick = ranked.Next(new MatchRequest(123, 0, 120, 1500, null, null));
+            NpcWorldRuntime.Begin(pick);
+            try {
+                var opponent = LocalDecks.Get(pick.Deck.Id);
+                Check(opponent.IsClassicTgt && DeckInference.Candidates().All(d => d.Cards.All(LocalDecks.IsLegalClassicTgtCard))
+                    && DeckInference.Candidates().Any(d => d.Cards.Any(LocalDecks.IsClassicTgtExpansionCard))
+                    && CardFrequencies.For(LocalDecks.HeroClass(opponent.Hero)).All(f => LocalDecks.IsLegalClassicTgtCard(f.CardId)),
+                    "TGT-era candidate population and class prior");
+                var mine = tgt.Decks.First(d => d.Id != pick.Deck.Id);
+                var match = new NativeMatch((id, packet) => { }, NpcDeckLibrary.ToLocalDeck(mine, mine.Name), opponent.Id, 112);
+                match.Start();
+                try {
+                    Check(match.IsClassicTgt && match.Game.ClassicEra == SabberStoneCore.Config.ClassicEra.GrandTournament
+                        && ((NpcProfile)NpcProfileField.GetValue(match))?.DeckId == pick.Deck.Id, "TGT-era native match uses the world pilot");
+                } finally { match.StopNpc(); }
+            } finally { NpcWorldRuntime.End(); }
+            Console.WriteLine("PASS TGT-era NPC queues: 36 meta lists, ranked bands, Casual, plans, population and a world-piloted era match");
+        } finally { NpcWorldRuntime.Uninstall(); }
+    }
+
     private static NpcWorld Generate()
     {
         NpcWorldJson.Parser = EmbeddedJson.Parse;

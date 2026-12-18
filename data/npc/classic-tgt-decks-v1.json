@@ -1,0 +1,3388 @@
+{
+ "schema": 1,
+ "libraryVersion": 1,
+ "activeMeta": "classic-tgt",
+ "_source": "Lists of the Classic era through The Grand Tournament (Naxxramas, Goblins vs Gnomes, Blackrock Mountain, The Grand Tournament; August 2014 to August 2015), written from the period's known archetypes, with a budget list per class for the lower bands and one Casual list per class.",
+ "decks": [
+  {
+   "id": "npc-classic-tgt-shield-wall",
+   "version": 1,
+   "name": "Shield Wall",
+   "hero": "HERO_01",
+   "class": "WARRIOR",
+   "origin": "candidate:classic-tgt-shield-wall",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 1,
+    "annoyance": 1,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_106",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_108",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_606",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_391",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_603",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_604",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_402",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_011",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_398",
+     "count": 2
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "GVG_085",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_182",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_179",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_200",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-face-warrior",
+   "version": 1,
+   "name": "Face Warrior",
+   "hero": "HERO_01",
+   "class": "WARRIOR",
+   "origin": "candidate:classic-tgt-face-warrior",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "aggro",
+    "powerTier": 3,
+    "pilotDifficulty": 2,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_029",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_010",
+     "count": 2
+    },
+    {
+     "id": "AT_065",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_106",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_105",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_018",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_604",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_124",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_011",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_408",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_112",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_398",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_022",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_409",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_116",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_008",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-control-warrior",
+   "version": 1,
+   "name": "Control Warrior",
+   "hero": "HERO_01",
+   "class": "WARRIOR",
+   "origin": "candidate:classic-tgt-control-warrior",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "control",
+    "powerTier": 1,
+    "pilotDifficulty": 4,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_108",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_410",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_106",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_606",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_407",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_391",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_402",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_603",
+     "count": 1
+    },
+    {
+     "id": "FP1_021",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_007",
+     "count": 2
+    },
+    {
+     "id": "GVG_053",
+     "count": 2
+    },
+    {
+     "id": "FP1_012",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_005",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_558",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_016",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_414",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_561",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_298",
+     "count": 1
+    },
+    {
+     "id": "AT_132",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-grim-patron",
+   "version": 1,
+   "name": "Grim Patron",
+   "hero": "HERO_01",
+   "class": "WARRIOR",
+   "origin": "candidate:classic-tgt-grim-patron",
+   "admission": "casual",
+   "tags": {
+    "archetype": "combo",
+    "powerTier": 2,
+    "pilotDifficulty": 5,
+    "annoyance": 3,
+    "fun": 4,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_607",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_108",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_400",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_106",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_392",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_391",
+     "count": 2
+    },
+    {
+     "id": "FP1_021",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_402",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_007",
+     "count": 2
+    },
+    {
+     "id": "FP1_024",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_604",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_084",
+     "count": 2
+    },
+    {
+     "id": "BRM_019",
+     "count": 2
+    },
+    {
+     "id": "BRM_028",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_147",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-totem-circle",
+   "version": 1,
+   "name": "Totem Circle",
+   "hero": "HERO_02",
+   "class": "SHAMAN",
+   "origin": "candidate:classic-tgt-totem-circle",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 2,
+    "annoyance": 1,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_045",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_238",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_565",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_248",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_246",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_259",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_042",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_245",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_258",
+     "count": 2
+    },
+    {
+     "id": "AT_052",
+     "count": 2
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_182",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_179",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_200",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-mech-shaman",
+   "version": 1,
+   "name": "Mech Shaman",
+   "hero": "HERO_02",
+   "class": "SHAMAN",
+   "origin": "candidate:classic-tgt-mech-shaman",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "aggro",
+    "powerTier": 2,
+    "pilotDifficulty": 2,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "GVG_006",
+     "count": 2
+    },
+    {
+     "id": "GVG_013",
+     "count": 2
+    },
+    {
+     "id": "GVG_085",
+     "count": 2
+    },
+    {
+     "id": "GVG_037",
+     "count": 2
+    },
+    {
+     "id": "GVG_044",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_045",
+     "count": 2
+    },
+    {
+     "id": "GVG_038",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_241",
+     "count": 2
+    },
+    {
+     "id": "GVG_016",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_238",
+     "count": 2
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "GVG_036",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_245",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_567",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_046",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-midrange-shaman",
+   "version": 1,
+   "name": "Midrange Shaman",
+   "hero": "HERO_02",
+   "class": "SHAMAN",
+   "origin": "candidate:classic-tgt-midrange-shaman",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 2,
+    "pilotDifficulty": 4,
+    "annoyance": 1,
+    "fun": 3,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_045",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_245",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_238",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_565",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_248",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_246",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_259",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_241",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_042",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_575",
+     "count": 1
+    },
+    {
+     "id": "AT_052",
+     "count": 2
+    },
+    {
+     "id": "AT_046",
+     "count": 2
+    },
+    {
+     "id": "AT_049",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_010",
+     "count": 1
+    },
+    {
+     "id": "GVG_042",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_284",
+     "count": 2
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-totem-overload",
+   "version": 1,
+   "name": "Totem Overload",
+   "hero": "HERO_02",
+   "class": "SHAMAN",
+   "origin": "candidate:classic-tgt-totem-overload",
+   "admission": "casual",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 2,
+    "annoyance": 2,
+    "fun": 4,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "AT_052",
+     "count": 2
+    },
+    {
+     "id": "AT_046",
+     "count": 2
+    },
+    {
+     "id": "AT_049",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_565",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_575",
+     "count": 1
+    },
+    {
+     "id": "AT_047",
+     "count": 2
+    },
+    {
+     "id": "AT_048",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_259",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_246",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_248",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_045",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_238",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_042",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_245",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_258",
+     "count": 2
+    },
+    {
+     "id": "AT_050",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_038",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-cutthroat-crew",
+   "version": 1,
+   "name": "Cutthroat Crew",
+   "hero": "HERO_03",
+   "class": "ROGUE",
+   "origin": "candidate:classic-tgt-cutthroat-crew",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "tempo",
+    "powerTier": 4,
+    "pilotDifficulty": 2,
+    "annoyance": 1,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_072",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_074",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_134",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_124",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_581",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_131",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_129",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_278",
+     "count": 1
+    },
+    {
+     "id": "BRM_008",
+     "count": 1
+    },
+    {
+     "id": "GVG_023",
+     "count": 2
+    },
+    {
+     "id": "AT_030",
+     "count": 2
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_182",
+     "count": 2
+    },
+    {
+     "id": "GVG_044",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_076",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-oil-rogue",
+   "version": 1,
+   "name": "Oil Rogue",
+   "hero": "HERO_03",
+   "class": "ROGUE",
+   "origin": "candidate:classic-tgt-oil-rogue",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "tempo",
+    "powerTier": 2,
+    "pilotDifficulty": 4,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "GVG_022",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_233",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_072",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_074",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_124",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_581",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_129",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_134",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_284",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_026",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_096",
+     "count": 2
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "GVG_069",
+     "count": 1
+    },
+    {
+     "id": "GVG_023",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_077",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_278",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_131",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-miracle-rogue",
+   "version": 1,
+   "name": "Miracle Rogue",
+   "hero": "HERO_03",
+   "class": "ROGUE",
+   "origin": "candidate:classic-tgt-miracle-rogue",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "combo",
+    "powerTier": 1,
+    "pilotDifficulty": 5,
+    "annoyance": 2,
+    "fun": 4,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_072",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_145",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_073",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_128",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_124",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_581",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_129",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_278",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_077",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_134",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_095",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_613",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_116",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_284",
+     "count": 2
+    },
+    {
+     "id": "GVG_069",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_233",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_012",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-deathrattle-rogue",
+   "version": 1,
+   "name": "Deathrattle Rogue",
+   "hero": "HERO_03",
+   "class": "ROGUE",
+   "origin": "candidate:classic-tgt-deathrattle-rogue",
+   "admission": "casual",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 3,
+    "annoyance": 1,
+    "fun": 4,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "FP1_028",
+     "count": 2
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "FP1_004",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_096",
+     "count": 2
+    },
+    {
+     "id": "FP1_026",
+     "count": 2
+    },
+    {
+     "id": "FP1_012",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_072",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_074",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_124",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_581",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_134",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_016",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_129",
+     "count": 1
+    },
+    {
+     "id": "FP1_024",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-silver-recruits",
+   "version": 1,
+   "name": "Silver Recruits",
+   "hero": "HERO_04",
+   "class": "PALADIN",
+   "origin": "candidate:classic-tgt-silver-recruits",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 1,
+    "annoyance": 1,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_619",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_093",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_094",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_097",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_382",
+     "count": 2
+    },
+    {
+     "id": "GVG_061",
+     "count": 2
+    },
+    {
+     "id": "GVG_058",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_362",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_092",
+     "count": 2
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_182",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_179",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_088",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_008",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_354",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-midrange-paladin",
+   "version": 1,
+   "name": "Midrange Paladin",
+   "hero": "HERO_04",
+   "class": "PALADIN",
+   "origin": "candidate:classic-tgt-midrange-paladin",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 2,
+    "pilotDifficulty": 3,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "GVG_061",
+     "count": 2
+    },
+    {
+     "id": "GVG_058",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_619",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_093",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_097",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_382",
+     "count": 2
+    },
+    {
+     "id": "GVG_060",
+     "count": 1
+    },
+    {
+     "id": "GVG_059",
+     "count": 1
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "GVG_069",
+     "count": 1
+    },
+    {
+     "id": "FP1_012",
+     "count": 2
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_005",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_383",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_016",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_298",
+     "count": 1
+    },
+    {
+     "id": "FP1_030",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_354",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_093",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-secret-paladin",
+   "version": 1,
+   "name": "Secret Paladin",
+   "hero": "HERO_04",
+   "class": "PALADIN",
+   "origin": "candidate:classic-tgt-secret-paladin",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 1,
+    "pilotDifficulty": 3,
+    "annoyance": 3,
+    "fun": 2,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "GVG_058",
+     "count": 2
+    },
+    {
+     "id": "GVG_061",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_349",
+     "count": 1
+    },
+    {
+     "id": "FP1_020",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_130",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_379",
+     "count": 1
+    },
+    {
+     "id": "AT_073",
+     "count": 1
+    },
+    {
+     "id": "GVG_059",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_097",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_093",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "AT_079",
+     "count": 2
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_383",
+     "count": 1
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_382",
+     "count": 2
+    },
+    {
+     "id": "FP1_030",
+     "count": 1
+    },
+    {
+     "id": "FP1_012",
+     "count": 2
+    },
+    {
+     "id": "GVG_069",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-tournament-knights",
+   "version": 1,
+   "name": "Tournament Knights",
+   "hero": "HERO_04",
+   "class": "PALADIN",
+   "origin": "candidate:classic-tgt-tournament-knights",
+   "admission": "casual",
+   "tags": {
+    "archetype": "tempo",
+    "powerTier": 4,
+    "pilotDifficulty": 2,
+    "annoyance": 1,
+    "fun": 4,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "AT_076",
+     "count": 2
+    },
+    {
+     "id": "AT_075",
+     "count": 2
+    },
+    {
+     "id": "AT_074",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_008",
+     "count": 2
+    },
+    {
+     "id": "AT_091",
+     "count": 2
+    },
+    {
+     "id": "AT_100",
+     "count": 2
+    },
+    {
+     "id": "AT_087",
+     "count": 2
+    },
+    {
+     "id": "GVG_061",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_097",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_093",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_092",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_382",
+     "count": 2
+    },
+    {
+     "id": "AT_084",
+     "count": 2
+    },
+    {
+     "id": "AT_089",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_383",
+     "count": 1
+    },
+    {
+     "id": "AT_081",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-beast-trackers",
+   "version": 1,
+   "name": "Beast Trackers",
+   "hero": "HERO_05",
+   "class": "HUNTER",
+   "origin": "candidate:classic-tgt-beast-trackers",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "aggro",
+    "powerTier": 4,
+    "pilotDifficulty": 1,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_DS1_185",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_084",
+     "count": 1
+    },
+    {
+     "id": "VAN_NEW1_031",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_539",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_538",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_536",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_610",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_611",
+     "count": 1
+    },
+    {
+     "id": "FP1_011",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_029",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_531",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_203",
+     "count": 1
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 2
+    },
+    {
+     "id": "VAN_DS1_070",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_188",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_008",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_124",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-face-hunter",
+   "version": 1,
+   "name": "Face Hunter",
+   "hero": "HERO_05",
+   "class": "HUNTER",
+   "origin": "candidate:classic-tgt-face-hunter",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "aggro",
+    "powerTier": 2,
+    "pilotDifficulty": 1,
+    "annoyance": 3,
+    "fun": 2,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_188",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_029",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_010",
+     "count": 2
+    },
+    {
+     "id": "FP1_004",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_203",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_089",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_124",
+     "count": 2
+    },
+    {
+     "id": "BRM_013",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_536",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_610",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_611",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_539",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_538",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_031",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_116",
+     "count": 1
+    },
+    {
+     "id": "VAN_DS1_185",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-midrange-hunter",
+   "version": 1,
+   "name": "Midrange Hunter",
+   "hero": "HERO_05",
+   "class": "HUNTER",
+   "origin": "candidate:classic-tgt-midrange-hunter",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 1,
+    "pilotDifficulty": 3,
+    "annoyance": 3,
+    "fun": 3,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "FP1_011",
+     "count": 2
+    },
+    {
+     "id": "FP1_004",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_611",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_610",
+     "count": 1
+    },
+    {
+     "id": "BRM_013",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_536",
+     "count": 1
+    },
+    {
+     "id": "VAN_NEW1_031",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_539",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_538",
+     "count": 1
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_DS1_070",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_534",
+     "count": 2
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "FP1_030",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_084",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_203",
+     "count": 1
+    },
+    {
+     "id": "GVG_043",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_016",
+     "count": 1
+    },
+    {
+     "id": "AT_060",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-beast-masters",
+   "version": 1,
+   "name": "Beast Masters",
+   "hero": "HERO_05",
+   "class": "HUNTER",
+   "origin": "candidate:classic-tgt-beast-masters",
+   "admission": "casual",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 2,
+    "annoyance": 1,
+    "fun": 4,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_DS1_178",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_237",
+     "count": 2
+    },
+    {
+     "id": "VAN_DS1_175",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_531",
+     "count": 2
+    },
+    {
+     "id": "VAN_DS1_070",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_534",
+     "count": 2
+    },
+    {
+     "id": "AT_010",
+     "count": 2
+    },
+    {
+     "id": "AT_058",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_031",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_539",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_538",
+     "count": 2
+    },
+    {
+     "id": "FP1_011",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_543",
+     "count": 1
+    },
+    {
+     "id": "AT_063t",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-grove-wardens",
+   "version": 1,
+   "name": "Grove Wardens",
+   "hero": "HERO_06",
+   "class": "DRUID",
+   "origin": "candidate:classic-tgt-grove-wardens",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 2,
+    "annoyance": 1,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_169",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_013",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_154",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_012",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_011",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_166",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_165",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_009",
+     "count": 1
+    },
+    {
+     "id": "AT_037",
+     "count": 2
+    },
+    {
+     "id": "AT_038",
+     "count": 2
+    },
+    {
+     "id": "AT_039",
+     "count": 1
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_182",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_179",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_200",
+     "count": 1
+    },
+    {
+     "id": "GVG_078",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-ramp-druid",
+   "version": 1,
+   "name": "Ramp Druid",
+   "hero": "HERO_06",
+   "class": "DRUID",
+   "origin": "candidate:classic-tgt-ramp-druid",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "control",
+    "powerTier": 2,
+    "pilotDifficulty": 3,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_169",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_013",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_154",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_012",
+     "count": 2
+    },
+    {
+     "id": "AT_038",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_166",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_008",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_178",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_165",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_284",
+     "count": 2
+    },
+    {
+     "id": "FP1_012",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_005",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_573",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_298",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_016",
+     "count": 1
+    },
+    {
+     "id": "BRM_028",
+     "count": 1
+    },
+    {
+     "id": "FP1_001",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-combo-druid",
+   "version": 1,
+   "name": "Combo Druid",
+   "hero": "HERO_06",
+   "class": "DRUID",
+   "origin": "candidate:classic-tgt-combo-druid",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "combo",
+    "powerTier": 1,
+    "pilotDifficulty": 4,
+    "annoyance": 3,
+    "fun": 3,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_169",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_013",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_154",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_012",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_571",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_011",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_166",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_165",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_008",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "FP1_005",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_284",
+     "count": 1
+    },
+    {
+     "id": "FP1_012",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "BRM_028",
+     "count": 1
+    },
+    {
+     "id": "FP1_030",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_005",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_178",
+     "count": 1
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-token-grove",
+   "version": 1,
+   "name": "Token Grove",
+   "hero": "HERO_06",
+   "class": "DRUID",
+   "origin": "candidate:classic-tgt-token-grove",
+   "admission": "casual",
+   "tags": {
+    "archetype": "tempo",
+    "powerTier": 4,
+    "pilotDifficulty": 3,
+    "annoyance": 2,
+    "fun": 4,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "AT_037",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_160",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_026",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_158",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_011",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_169",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_013",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_154",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_012",
+     "count": 2
+    },
+    {
+     "id": "AT_038",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_597",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_093",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_573",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_571",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-imp-swarm",
+   "version": 1,
+   "name": "Imp Swarm",
+   "hero": "HERO_07",
+   "class": "WARLOCK",
+   "origin": "candidate:classic-tgt-imp-swarm",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "aggro",
+    "powerTier": 4,
+    "pilotDifficulty": 1,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_319",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_065",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_308",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_316",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_302",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_162",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 2
+    },
+    {
+     "id": "FP1_007",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_046",
+     "count": 2
+    },
+    {
+     "id": "BRM_006",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_093",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_188",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_008",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_310",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_019",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-zoolock",
+   "version": 1,
+   "name": "Zoolock",
+   "hero": "HERO_07",
+   "class": "WARLOCK",
+   "origin": "candidate:classic-tgt-zoolock",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "aggro",
+    "powerTier": 1,
+    "pilotDifficulty": 3,
+    "annoyance": 3,
+    "fun": 3,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_319",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_065",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_188",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_316",
+     "count": 1
+    },
+    {
+     "id": "FP1_002",
+     "count": 2
+    },
+    {
+     "id": "FP1_007",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_046",
+     "count": 2
+    },
+    {
+     "id": "BRM_006",
+     "count": 2
+    },
+    {
+     "id": "GVG_045",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_093",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_310",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_162",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_008",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_586",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_203",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_302",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_308",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-handlock",
+   "version": 1,
+   "name": "Handlock",
+   "hero": "HERO_07",
+   "class": "WARLOCK",
+   "origin": "candidate:classic-tgt-handlock",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "control",
+    "powerTier": 1,
+    "pilotDifficulty": 4,
+    "annoyance": 3,
+    "fun": 3,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_302",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_303",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_062",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_309",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_045",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_058",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_093",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_043",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_620",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_105",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_323",
+     "count": 1
+    },
+    {
+     "id": "GVG_069",
+     "count": 1
+    },
+    {
+     "id": "BRM_028",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_016",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_005",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_117",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_203",
+     "count": 1
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "FP1_012",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_316",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_116",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-demonlock",
+   "version": 1,
+   "name": "Demonlock",
+   "hero": "HERO_07",
+   "class": "WARLOCK",
+   "origin": "candidate:classic-tgt-demonlock",
+   "admission": "casual",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 3,
+    "pilotDifficulty": 3,
+    "annoyance": 2,
+    "fun": 4,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "FP1_022",
+     "count": 2
+    },
+    {
+     "id": "GVG_021",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_323",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_310",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_064",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_313",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_304",
+     "count": 1
+    },
+    {
+     "id": "GVG_045",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_302",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_062",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_303",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_309",
+     "count": 1
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "GVG_069",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "FP1_012",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_045",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_058",
+     "count": 2
+    },
+    {
+     "id": "GVG_100",
+     "count": 2
+    },
+    {
+     "id": "BRM_006",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-apprentice-flames",
+   "version": 1,
+   "name": "Apprentice Flames",
+   "hero": "HERO_08",
+   "class": "MAGE",
+   "origin": "candidate:classic-tgt-apprentice-flames",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "tempo",
+    "powerTier": 4,
+    "pilotDifficulty": 2,
+    "annoyance": 1,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_277",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_027",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_024",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_023",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_029",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_032",
+     "count": 1
+    },
+    {
+     "id": "VAN_NEW1_012",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_608",
+     "count": 2
+    },
+    {
+     "id": "BRM_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_022",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_033",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_082",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_182",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_142",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_200",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_026",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-mech-mage",
+   "version": 1,
+   "name": "Mech Mage",
+   "hero": "HERO_08",
+   "class": "MAGE",
+   "origin": "candidate:classic-tgt-mech-mage",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "aggro",
+    "powerTier": 2,
+    "pilotDifficulty": 2,
+    "annoyance": 2,
+    "fun": 3,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "GVG_006",
+     "count": 2
+    },
+    {
+     "id": "GVG_082",
+     "count": 2
+    },
+    {
+     "id": "GVG_085",
+     "count": 2
+    },
+    {
+     "id": "GVG_013",
+     "count": 2
+    },
+    {
+     "id": "GVG_002",
+     "count": 2
+    },
+    {
+     "id": "GVG_044",
+     "count": 2
+    },
+    {
+     "id": "GVG_102",
+     "count": 2
+    },
+    {
+     "id": "GVG_004",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_029",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_024",
+     "count": 2
+    },
+    {
+     "id": "GVG_003",
+     "count": 2
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "GVG_016",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_277",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_027",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-tempo-mage",
+   "version": 1,
+   "name": "Tempo Mage",
+   "hero": "HERO_08",
+   "class": "MAGE",
+   "origin": "candidate:classic-tgt-tempo-mage",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "tempo",
+    "powerTier": 1,
+    "pilotDifficulty": 4,
+    "annoyance": 3,
+    "fun": 4,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_NEW1_012",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_277",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_027",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_024",
+     "count": 2
+    },
+    {
+     "id": "GVG_003",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_023",
+     "count": 2
+    },
+    {
+     "id": "GVG_001",
+     "count": 1
+    },
+    {
+     "id": "BRM_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_029",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_284",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_559",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "BRM_028",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_096",
+     "count": 2
+    },
+    {
+     "id": "FP1_004",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_608",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_033",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_012",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-freeze-mage",
+   "version": 1,
+   "name": "Freeze Mage",
+   "hero": "HERO_08",
+   "class": "MAGE",
+   "origin": "candidate:classic-tgt-freeze-mage",
+   "admission": "casual",
+   "tags": {
+    "archetype": "combo",
+    "powerTier": 1,
+    "pilotDifficulty": 5,
+    "annoyance": 3,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_031",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_024",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_023",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_289",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_295",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_027",
+     "count": 1
+    },
+    {
+     "id": "VAN_NEW1_021",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_026",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_028",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_029",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_032",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_007",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_012",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_559",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_561",
+     "count": 1
+    },
+    {
+     "id": "GVG_069",
+     "count": 2
+    },
+    {
+     "id": "BRM_028",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-cleric-circle",
+   "version": 1,
+   "name": "Cleric Circle",
+   "hero": "HERO_09",
+   "class": "PRIEST",
+   "origin": "candidate:classic-tgt-cleric-circle",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 2,
+    "annoyance": 1,
+    "fun": 3,
+    "bands": [
+     "bronze",
+     "gold"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_235",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_004",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS1_130",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_234",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_622",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS1_112",
+     "count": 2
+    },
+    {
+     "id": "FP1_023",
+     "count": 2
+    },
+    {
+     "id": "GVG_010",
+     "count": 2
+    },
+    {
+     "id": "VAN_DS1_233",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_181",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_117",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_556",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_182",
+     "count": 2
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_179",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_200",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_339",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-dragon-priest",
+   "version": 1,
+   "name": "Dragon Priest",
+   "hero": "HERO_09",
+   "class": "PRIEST",
+   "origin": "candidate:classic-tgt-dragon-priest",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 2,
+    "pilotDifficulty": 3,
+    "annoyance": 2,
+    "fun": 4,
+    "bands": [
+     "silver",
+     "diamond"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_CS2_235",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_004",
+     "count": 2
+    },
+    {
+     "id": "GVG_010",
+     "count": 2
+    },
+    {
+     "id": "AT_116",
+     "count": 2
+    },
+    {
+     "id": "BRM_004",
+     "count": 2
+    },
+    {
+     "id": "BRM_033",
+     "count": 2
+    },
+    {
+     "id": "BRM_034",
+     "count": 2
+    },
+    {
+     "id": "AT_017",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_284",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS1_112",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_234",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_622",
+     "count": 1
+    },
+    {
+     "id": "GVG_008",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "AT_123",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_572",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_091",
+     "count": 1
+    },
+    {
+     "id": "VAN_NEW1_020",
+     "count": 1
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_016",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-control-priest",
+   "version": 1,
+   "name": "Control Priest",
+   "hero": "HERO_09",
+   "class": "PRIEST",
+   "origin": "candidate:classic-tgt-control-priest",
+   "admission": "admitted",
+   "tags": {
+    "archetype": "control",
+    "powerTier": 1,
+    "pilotDifficulty": 5,
+    "annoyance": 3,
+    "fun": 3,
+    "bands": [
+     "platinum",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_621",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_004",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_235",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_234",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_622",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS1_112",
+     "count": 2
+    },
+    {
+     "id": "GVG_008",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_591",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_020",
+     "count": 1
+    },
+    {
+     "id": "FP1_009",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_181",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_334",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_339",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_091",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_016",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_572",
+     "count": 1
+    },
+    {
+     "id": "AT_132",
+     "count": 1
+    },
+    {
+     "id": "GVG_014",
+     "count": 1
+    },
+    {
+     "id": "FP1_001",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS1_113",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "npc-classic-tgt-light-wardens",
+   "version": 1,
+   "name": "Light Wardens",
+   "hero": "HERO_09",
+   "class": "PRIEST",
+   "origin": "candidate:classic-tgt-light-wardens",
+   "admission": "casual",
+   "tags": {
+    "archetype": "midrange",
+    "powerTier": 4,
+    "pilotDifficulty": 3,
+    "annoyance": 1,
+    "fun": 4,
+    "bands": [
+     "bronze",
+     "legend"
+    ]
+   },
+   "cards": [
+    {
+     "id": "VAN_EX1_001",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_341",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_621",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_181",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_591",
+     "count": 2
+    },
+    {
+     "id": "AT_011",
+     "count": 2
+    },
+    {
+     "id": "AT_055",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_235",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_004",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_234",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS1_112",
+     "count": 2
+    },
+    {
+     "id": "VAN_DS1_055",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_117",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_011",
+     "count": 2
+    },
+    {
+     "id": "AT_018",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_350",
+     "count": 1
+    }
+   ]
+  }
+ ]
+}
