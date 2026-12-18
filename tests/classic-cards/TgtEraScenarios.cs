@@ -36,7 +36,7 @@ internal static class TgtEraScenarios
         if (!Cards.IsFormatLegal(anubarak, FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
             || Cards.IsFormatLegal(anubarak, FormatType.FT_CLASSIC, ClassicEra.Launch)
             || Cards.IsFormatLegal(anubarak, FormatType.FT_CLASSIC)
-            || Cards.IsFormatLegal(Cards.FromId("GVG_087"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
+            || !Cards.IsFormatLegal(Cards.FromId("GVG_087"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
             || Cards.IsFormatLegal(Cards.FromId("AT_036t"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
             || Cards.IsFormatLegal(Cards.FromId("LOE_011"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
             || Cards.IsFormatLegal(Cards.FromId("CS2_120"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
@@ -46,8 +46,8 @@ internal static class TgtEraScenarios
         DeckbuildingRules.Validate(ids, null, FormatType.FT_CLASSIC, ClassicEra.GrandTournament);
         Throws(() => DeckbuildingRules.Validate(ids, null, FormatType.FT_CLASSIC), "a Launch Classic deck took expansion cards");
         Throws(() => DeckbuildingRules.Validate(ids, null, FormatType.FT_WILD, ClassicEra.GrandTournament), "a Wild deck took an era");
-        var mixed = ids.Take(28).Concat(new[] { "GVG_087", "GVG_087" }).ToArray();
-        Throws(() => DeckbuildingRules.Validate(mixed, null, FormatType.FT_CLASSIC, ClassicEra.GrandTournament), "the era took an excluded card");
+        var mixed = ids.Take(28).Concat(new[] { "LOE_011", "LOE_011" }).ToArray();
+        Throws(() => DeckbuildingRules.Validate(mixed, null, FormatType.FT_CLASSIC, ClassicEra.GrandTournament), "the era took a card from a later set");
         Throws(() => new Game(new GameConfig { FormatType = FormatType.FT_WILD, ClassicEra = ClassicEra.GrandTournament }),
             "a Wild match took a Classic era");
         Throws(() => new Game(Config(ClassicEra.Launch)), "a Launch Classic match took expansion cards");
@@ -74,7 +74,7 @@ internal static class TgtEraScenarios
             || ClassicMatchCatalog.Resolve(game, Cards.FromId("GVG_048")).IsRace(Race.BEAST))
             throw new InvalidDataException("Era minion types were not restored.");
         var pool = Cards.RandomPool(game).All;
-        if (!pool.Contains(variant) || pool.Contains(global) || pool.Any(c => c.Id == "GVG_087" || c.Set == CardSet.LOE)
+        if (!pool.Contains(variant) || pool.Contains(global) || !pool.Any(c => c.Id == "GVG_087") || pool.Any(c => c.Set == CardSet.LOE)
             || !pool.Any(c => c.Id.StartsWith("VAN_", StringComparison.Ordinal)))
             throw new InvalidDataException("The era random pool has the wrong members.");
         var bucket = Cards.RandomPool(game).All.Where(c => c.Cost == 9).ToArray();
@@ -98,9 +98,11 @@ internal static class TgtEraScenarios
             throw new InvalidDataException("A Launch Classic match took the TGT era.");
     }
 
-    private static Game Fresh()
+    private static Game Fresh(CardClass? both = null)
     {
-        var game = new Game(Config());
+        var config = Config();
+        if (both.HasValue) { config.Player1HeroClass = both.Value; config.Player2HeroClass = both.Value; }
+        var game = new Game(config);
         game.StartGame();
         foreach (var p in new[] { game.Player1, game.Player2 }) {
             p.BaseMana = 10; p.UsedMana = 0;
@@ -226,6 +228,66 @@ internal static class TgtEraScenarios
                 throw new InvalidDataException("Era Tuskarr Totemic summoned a non-Totem: " + totem.Card.Id);
         }
         Console.WriteLine("PASS era Tuskarr Totemic");
+
+        SniperAndJusticar();
+    }
+
+    // Steady Shot hits the enemy hero; with an unsilenced Steamwheedle Sniper it takes a target (any minion or the enemy
+    // hero). Justicar Trueheart upgrades the era's Hero Power to Ballista Shot, which the Sniper retargets too.
+    private static void SniperAndJusticar()
+    {
+        var game = Fresh(CardClass.HUNTER); var me = game.CurrentPlayer; var op = me.Opponent;
+        var enemy = Summon(op, "CS2_182");
+        var mine = Summon(me, "CS2_120");
+        HeroPowerTargets(me, out bool untargeted, out var targets);
+        if (!untargeted || targets.Count != 0) throw new InvalidDataException("Steady Shot took a target without the Sniper.");
+        int health = op.Hero.Health;
+        UsePower(game, null);
+        if (op.Hero.Health != health - 2) throw new InvalidDataException("Era Steady Shot did not hit the enemy hero for 2.");
+
+        var sniper = Summon(me, "GVG_087");
+        HeroPowerTargets(me, out untargeted, out targets);
+        if (untargeted || !targets.Contains(enemy.Id) || !targets.Contains(mine.Id) || !targets.Contains(sniper.Id)
+            || !targets.Contains(op.Hero.Id) || targets.Contains(me.Hero.Id))
+            throw new InvalidDataException("With the Sniper, Steady Shot did not target any minion or the enemy hero only.");
+        health = op.Hero.Health;
+        UsePower(game, enemy);
+        if (enemy.Damage != 2 || op.Hero.Health != health) throw new InvalidDataException("Sniper Steady Shot did not hit the chosen minion.");
+
+        sniper.Silence();
+        HeroPowerTargets(me, out untargeted, out targets);
+        if (!untargeted || targets.Count != 0) throw new InvalidDataException("A silenced Sniper still let Steady Shot take a target.");
+        Console.WriteLine("PASS era Steamwheedle Sniper");
+
+        game = Fresh(CardClass.HUNTER); me = game.CurrentPlayer; op = me.Opponent;
+        var before = me.Hero.HeroPower.Card;
+        Play(game, Generic.DrawCard(me, Cards.FromId("AT_132")));
+        var upgraded = me.Hero.HeroPower.Card;
+        if (ReferenceEquals(upgraded, before) || upgraded.Id != "AT_132_HUNTER" && upgraded.Id != "VAN_HERO_05bp2")
+            throw new InvalidDataException("Era Justicar Trueheart did not upgrade the Hunter Hero Power: " + upgraded.Id);
+        health = op.Hero.Health;
+        UsePower(game, null);
+        if (op.Hero.Health != health - 3) throw new InvalidDataException("Era Ballista Shot did not hit the enemy hero for 3.");
+        Summon(me, "GVG_087");
+        var target = Summon(op, "CS2_182");
+        UsePower(game, target);
+        if (target.Damage != 3) throw new InvalidDataException("Sniper Ballista Shot did not hit the chosen minion for 3.");
+        Console.WriteLine("PASS era Justicar Trueheart upgrade and Ballista Shot");
+    }
+
+    private static void HeroPowerTargets(Controller me, out bool untargeted, out List<int> targets)
+    {
+        me.UsedMana = 0; me.Hero.HeroPower.IsExhausted = false;
+        var options = me.Options().OfType<HeroPowerTask>().ToList();
+        untargeted = options.Any(o => o.Target == null);
+        targets = options.Where(o => o.Target != null).Select(o => o.Target.Id).ToList();
+    }
+
+    private static void UsePower(Game game, ICharacter target)
+    {
+        var me = game.CurrentPlayer;
+        me.UsedMana = 0; me.Hero.HeroPower.IsExhausted = false;
+        if (!game.Process(HeroPowerTask.Any(me, target))) throw new InvalidDataException("Could not use the Hero Power on " + target);
     }
 
     private static void Throws(Action action, string what)

@@ -458,6 +458,9 @@ namespace SabberStoneCore.Model
         // A historical printing whose targets a later patch narrowed (Loader/TgtEraRules).
         internal void SetTargetingPredicate(TargetingPredicate predicate) => TargetingPredicate = predicate;
 
+        // A target that only some board states offer (Loader/TgtEraRules: Steady Shot with Steamwheedle Sniper).
+        internal void SetTargetingAvailability(AvailabilityPredicate availability) => TargetingAvailabilityPredicate = availability;
+
 		internal void UseBehaviourFrom(Card original)
 		{
 			Power = original.Power;

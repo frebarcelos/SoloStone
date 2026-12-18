@@ -5,6 +5,7 @@ using SabberStoneCore.Actions;
 using SabberStoneCore.Conditions;
 using SabberStoneCore.Enchants;
 using SabberStoneCore.Enums;
+using SabberStoneCore.Loader;
 using SabberStoneCore.Model;
 using SabberStoneCore.Model.Entities;
 using SabberStoneCore.Tasks;
@@ -22,9 +23,7 @@ namespace SabberStoneCore.CardSets
     internal static class TgtEraRules
     {
         // Cards of those sets the era leaves out, each with the reason.
-        internal static readonly HashSet<string> Excluded = new HashSet<string>(StringComparer.Ordinal) {
-            "GVG_087",   // Steamwheedle Sniper: a Hero Power that can target minions has no engine or client support yet.
-        };
+        internal static readonly HashSet<string> Excluded = new HashSet<string>(StringComparer.Ordinal);
 
         // Minion types added after August 2015 (Undead 2022, Draenei 2024, Elemental 2017, and the Beast halves of Mechs).
         private static readonly Dictionary<string, Race[]> EraRaces = new Dictionary<string, Race[]>(StringComparer.Ordinal) {
@@ -83,8 +82,29 @@ namespace SabberStoneCore.CardSets
         // Cards whose behaviour is rewritten below (the rest change by data alone).
         private static readonly string[] Scripted = {
             "VAN_EX1_536", "VAN_EX1_549", "AT_019", "AT_036", "AT_036t", "AT_041", "AT_046", "AT_051", "BRM_034", "FP1_025",
-            "FP1_028e", "GVG_035", "GVG_056", "GVG_066", "GVG_072",
+            "FP1_028e", "GVG_035", "GVG_056", "GVG_066", "GVG_072", "GVG_087",
+            "VAN_HERO_05bp", "VAN_HERO_05bp2", "DS1h_292", "AT_132_HUNTER",
         };
+
+        // Steamwheedle Sniper: "Your Hero Power can target minions." Only the Hunter's Hero Powers (Steady Shot, Justicar's
+        // Ballista Shot) hit the enemy hero, so these are the ones that take a target while an unsilenced Sniper is in play:
+        // any minion or the enemy hero (the Hero Power is used on its owner's turn). Without one, they hit the enemy hero.
+        private static readonly AvailabilityPredicate SniperInPlay =
+            (controller, card) => controller.BoardZone.Any(m => m.Card.Id == "GVG_087" && !m.IsSilenced);
+        private static readonly TargetingPredicate MinionOrEnemyHero =
+            target => target is Minion || target is Hero hero && hero.Controller != hero.Game.CurrentPlayer;
+
+        private static void SteadyShot(Card card, int damage)
+        {
+            card.SetPlayRequirements(new Dictionary<PlayReq, int> {
+                [PlayReq.REQ_TARGET_IF_AVAILABLE] = 0, [PlayReq.REQ_STEADY_SHOT] = 0, [PlayReq.REQ_MINION_OR_ENEMY_HERO] = 0 });
+            card.SetTargetingPredicate(MinionOrEnemyHero);
+            card.SetTargetingAvailability(SniperInPlay);
+            var atTarget = new DamageTask(damage, EntityType.TARGET);
+            var atHero = new DamageTask(damage, EntityType.OP_HERO);
+            card.Power = new Power { PowerTask = new CustomTask((g, c, s, t, stack) =>
+                (t == null ? atHero : atTarget).Process(g, c, s, t, stack)) };
+        }
 
         internal static IEnumerable<string> Changed =>
             EraRaces.Keys.Concat(EraStats.Keys).Concat(EraText.Keys).Concat(Scripted).Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal);
@@ -176,6 +196,16 @@ namespace SabberStoneCore.CardSets
                 // Dunemaul Shaman: Windfury, Overload (1), and a 50% chance to attack the wrong enemy (as the Ogres).
                 case "GVG_066":
                     card.Power = new Power { Trigger = ForgetfulRules.Trigger(TriggerSource.SELF) };
+                    break;
+                case "GVG_087":
+                    break;
+                case "VAN_HERO_05bp":
+                case "DS1h_292":
+                    SteadyShot(card, 2);
+                    break;
+                case "VAN_HERO_05bp2":
+                case "AT_132_HUNTER":
+                    SteadyShot(card, 3);
                     break;
                 // Shadowboxer reacted to any character being healed, heroes included.
                 case "GVG_072":

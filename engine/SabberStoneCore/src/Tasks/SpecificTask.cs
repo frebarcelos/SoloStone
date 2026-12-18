@@ -116,7 +116,10 @@ namespace SabberStoneCore.Tasks
 				new FuncPlayablesTask(p =>
 				{
 					Controller controller = p[0].Controller;
-					switch (controller.Hero.HeroPower.Card.Id)
+					// A Classic match's Hero Powers are the VAN_ printings of the basic ones (the TGT era plays Justicar with them).
+					string power = controller.Hero.HeroPower.Card.Id;
+					if (power.StartsWith("VAN_", StringComparison.Ordinal)) power = Loader.ClassicMatchCatalog.BaseId(power);
+					switch (power)
 					{
 						case "CS1h_001":
 							return new List<IPlayable> { Entity.FromCard(controller, Cards.FromId("AT_132_PRIEST")) };
@@ -137,7 +140,7 @@ namespace SabberStoneCore.Tasks
 						case "DS1h_292":
 							return new List<IPlayable> { Entity.FromCard(controller, Cards.FromId("AT_132_HUNTER")) };
 						default:
-							if (ExtraUpgradedHeroPowers.TryGetValue(controller.Hero.HeroPower.Card.Id, out var upgradedId))
+							if (ExtraUpgradedHeroPowers.TryGetValue(power, out var upgradedId))
 								return new List<IPlayable> { Entity.FromCard(controller, Cards.FromId(upgradedId)) };
 							break;
 					}
