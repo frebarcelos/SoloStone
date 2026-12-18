@@ -39,6 +39,52 @@ internal static partial class NativeUIProbe
         catch (Exception error) { log.LogWarning("NATIVE_CLASSIC_ERA deck rule unchanged: " + error.Message); }
     }
 
+    // Postfix of the same rules' CanAddToDeck: the editor adds an era expansion card to an era deck.
+    private static void ClassicTgtCanAdd(DeckRule __instance, EntityDef __0, CollectionDeck __3, ref RuleInvalidReason __5, ref bool __result)
+    {
+        bool admitted = __result;
+        ClassicTgtDeckRule(__instance, __0, __3, ref admitted);
+        if (admitted == __result) return;
+        __result = true;
+        __5 = null;
+    }
+
+    // Postfix of the same rules' IsDeckValid: an era deck is valid when every card the rule rejected is one the era admits.
+    private static readonly Dictionary<Type, System.Reflection.MethodInfo> classicTgtFilters = new Dictionary<Type, System.Reflection.MethodInfo>();
+    private static void ClassicTgtDeckValid(DeckRule __instance, CollectionDeck __0, List<DeckRule.RuleType> __1, ref RuleInvalidReason __2, ref bool __result)
+    {
+        try
+        {
+            if (__result || !IsClassicTgtDeck(__0)) return;
+            Type type = __instance.GetType();
+            if (!classicTgtFilters.TryGetValue(type, out var filter))
+                classicTgtFilters[type] = filter = HarmonyLib.AccessTools.Method(type, "Filter", new[] { typeof(EntityDef), typeof(CollectionDeck), typeof(List<DeckRule.RuleType>) });
+            if (filter == null) return;
+            var defs = DefLoader.Get();
+            foreach (var slot in __0.GetSlots())
+            {
+                EntityDef def = defs?.GetEntityDef(slot.CardID);
+                if (def == null || !(bool)filter.Invoke(__instance, new object[] { def, __0, __1 })) return;
+            }
+            __result = true;
+            __2 = null;
+        }
+        catch (Exception error) { log.LogWarning("NATIVE_CLASSIC_ERA deck validity unchanged: " + error.Message); }
+    }
+
+    // Postfix of RankMgr.IsCardLockedInCurrentLeague: the client's league lock (the "Banned" ribbon, and a tile that
+    // cannot be added) knows only today's formats, so an era expansion card is never locked while an era deck is edited.
+    private static void ClassicTgtLeagueLock(EntityDef __0, ref bool __result)
+    {
+        try
+        {
+            if (!__result || !active || __0 == null || !LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !EditingClassicTgt) return;
+            __result = false;
+            if (classicTgtRulesLogged.Add("league")) log.LogInfo("NATIVE_CLASSIC_ERA unlocked " + __0.GetCardId() + " past the league lock");
+        }
+        catch (Exception error) { log.LogWarning("NATIVE_CLASSIC_ERA league lock unchanged: " + error.Message); }
+    }
+
     internal static string ClassicEraHeader => LocalUiText.Get("classic-era.header", "Classic era");
     internal static string ClassicEraBody => LocalUiText.Get("classic-era.body",
         "Launch: the Classic set as it was in 2014.\nThrough The Grand Tournament: Classic with Naxxramas, Goblins vs Gnomes, Blackrock Mountain and The Grand Tournament, every card as it played in August 2015.\nThe deck keeps its era. Each era has its own ladder.");
