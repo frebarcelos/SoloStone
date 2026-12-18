@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PegasusShared;
+
+// The Classic era through The Grand Tournament (LocalProfile.ClassicTgtFormat) inside the client's one Classic format.
+// A Classic deck carries its era: the player picks it when the deck is created, and while an era deck is edited the
+// client's Classic format queries also admit the era's Naxxramas, GvG, Blackrock and TGT cards.
+internal static partial class NativeUIProbe
+{
+    // Client sets of the era's expansions (37.2: FP1 Naxxramas, PE1 Goblins vs Gnomes, BRM, TGT) beside Classic itself.
+    internal static readonly List<TAG_CARD_SET> ClassicTgtSets = new List<TAG_CARD_SET> {
+        TAG_CARD_SET.VANILLA, TAG_CARD_SET.FP1, TAG_CARD_SET.PE1, TAG_CARD_SET.BRM, TAG_CARD_SET.TGT };
+
+    internal static bool IsClassicTgtDeck(CollectionDeck deck) =>
+        active && deck != null && deck.FormatType == FormatType.FT_CLASSIC && decks.TryGetValue(deck.ID, out LocalDeck local) && local.IsClassicTgt;
+
+    // The deck the collection is editing is a deck of the era.
+    internal static bool EditingClassicTgt => active && IsClassicTgtDeck(CollectionManager.Get()?.GetEditedDeck());
+
+    // GameUtils.IsCardValidForFormat(FT_CLASSIC, card) for an era expansion card: valid only while an era deck is edited.
+    internal static bool? ClassicTgtCardValid(FormatType format, EntityDef def)
+    {
+        if (!active || format != FormatType.FT_CLASSIC || def == null || !LocalDecks.IsClassicTgtExpansionCard(def.GetCardId())) return null;
+        return EditingClassicTgt;
+    }
+
+    internal static string ClassicEraHeader => LocalUiText.Get("classic-era.header", "Classic era");
+    internal static string ClassicEraBody => LocalUiText.Get("classic-era.body",
+        "Launch: the Classic set as it was in 2014.\nThrough The Grand Tournament: Classic with Naxxramas, Goblins vs Gnomes, Blackrock Mountain and The Grand Tournament, every card as it played in August 2015.\nThe deck keeps its era. Each era has its own ladder.");
+    internal static string ClassicEraLaunch => LocalUiText.Get("classic-era.launch", "LAUNCH");
+    internal static string ClassicEraTgt => LocalUiText.Get("classic-era.tgt", "THROUGH TGT");
+
+    // Asks once per new Classic deck. Confirm is the era through The Grand Tournament; Cancel (and Escape) is Launch.
+    private static void AskClassicEra(Action<bool> choose)
+    {
+        var dialogs = DialogManager.Get();
+        if (dialogs == null) { choose(false); return; }
+        dialogs.ShowPopup(new AlertPopup.PopupInfo {
+            m_headerText = ClassicEraHeader, m_text = ClassicEraBody, m_showAlertIcon = false,
+            m_responseDisplay = AlertPopup.ResponseDisplay.CONFIRM_CANCEL,
+            m_confirmText = ClassicEraTgt, m_cancelText = ClassicEraLaunch, m_keyboardEscIsCancel = true,
+            m_responseCallback = (response, _) => {
+                try { choose(response == AlertPopup.Response.CONFIRM); }
+                catch (Exception error) { log.LogError("NATIVE_DECK Classic era create failed: " + error); }
+            }
+        });
+    }
+    // 2015 display. While an era deck is edited or an era match is played, the cards whose cost, stats, tribe or text
+    // changed after August 2015 show their era version: the engine's era variant gives the numbers, tribes and English,
+    // and the four rewritten effects have their own Brazilian Portuguese text here (written for SoloStone).
+    private static readonly Dictionary<string, string> ClassicTgtPortuguese = new Dictionary<string, string>(StringComparer.Ordinal) {
+        ["AT_019"] = "<b>Último Suspiro:</b> Evoque um Corcel Medonho.",
+        ["AT_046"] = "<b>Grito de Guerra:</b> Evoque QUALQUER Totem aleatório.",
+        ["AT_051"] = "Cause $4-$5 de dano a todos os lacaios. <b>Sobrecarga:</b> (5)",
+        ["GVG_072"] = "Sempre que um personagem for curado, cause 1 de dano a um inimigo aleatório.",
+    };
+
+#if ENGINE_SOURCE
+    // Card id -> its era version, for the cards the era changes; built once.
+    private static readonly Lazy<Dictionary<string, SabberStoneCore.Model.Card>> classicTgtVariants =
+        new Lazy<Dictionary<string, SabberStoneCore.Model.Card>>(() => {
+            var variants = new Dictionary<string, SabberStoneCore.Model.Card>(StringComparer.Ordinal);
+            foreach (var card in SabberStoneCore.Model.Cards.All.Concat(LocalDecks.ClassicLedger.Value.Values))
+            {
+                if (card == null || variants.ContainsKey(card.Id)) continue;
+                var era = SabberStoneCore.Model.Cards.ForClassicEra(card, SabberStoneCore.Config.ClassicEra.GrandTournament);
+                if (era != null && !ReferenceEquals(era, card)) variants.Add(card.Id, era);
+            }
+            return variants;
+        });
+    private static readonly Lazy<HashSet<int>> classicTgtTags = new Lazy<HashSet<int>>(() => new HashSet<int>(new[] {
+            (int)SabberStoneCore.Enums.GameTag.COST, (int)SabberStoneCore.Enums.GameTag.ATK, (int)SabberStoneCore.Enums.GameTag.HEALTH,
+            (int)SabberStoneCore.Enums.GameTag.DURABILITY, (int)SabberStoneCore.Enums.GameTag.CARDRACE }
+        .Concat(SabberStoneCore.Model.Card.AdditionalRaceTags.Keys.Select(tag => (int)tag))));
+#endif
+
+    private static int classicTgtContextFrame = -1;
+    private static bool classicTgtContext;
+    // Asked per tag read, so settled once a frame.
+    internal static bool ClassicTgtDisplayContext
+    {
+        get
+        {
+            if (!active) return false;
+            int frame = UnityEngine.Time.frameCount;
+            if (frame != classicTgtContextFrame)
+            {
+                classicTgtContextFrame = frame;
+                try { classicTgtContext = LocalDecks.ClassicTgtEnabled && (ClientBridge.OwnsClassicTgtMatch || EditingClassicTgt); }
+                catch (Exception) { classicTgtContext = false; }
+            }
+            return classicTgtContext;
+        }
+    }
+
+    // A printed tag of a card definition in the era context: its era value when the era changed the card.
+    internal static bool TryClassicTgtTag(EntityBase entity, int tag, out int value)
+    {
+        value = 0;
+#if ENGINE_SOURCE
+        if (!(entity is EntityDef definition) || !classicTgtTags.Value.Contains(tag)) return false;
+        if (!ClassicTgtDisplayContext) return false;
+        string id = definition.GetCardId();
+        if (id == null || !classicTgtVariants.Value.TryGetValue(id, out var era)) return false;
+        var engineTag = (SabberStoneCore.Enums.GameTag)tag;
+        if (engineTag == SabberStoneCore.Enums.GameTag.HEALTH && era.Type == SabberStoneCore.Enums.CardType.WEAPON)
+            engineTag = SabberStoneCore.Enums.GameTag.DURABILITY;
+        value = era[engineTag];
+        return true;
+#else
+        return false;
+#endif
+    }
+
+    // The raw text of a card in the era context when the era changed it: our Brazilian Portuguese text, the era's English
+    // in English, and also in the other languages for the rewritten effects (their current translation describes another card).
+    internal static bool TryClassicTgtText(string cardId, Func<string, string> defaultVariant, out string text)
+    {
+        text = null;
+#if ENGINE_SOURCE
+        if (cardId == null || defaultVariant == null || !ClassicTgtDisplayContext
+            || !classicTgtVariants.Value.TryGetValue(cardId, out var era)) return false;
+        var current = SabberStoneCore.Model.Cards.FromId(cardId);
+        if (current == null || string.Equals(current.Text, era.Text, StringComparison.Ordinal)) return false;
+        string locale = LocalNativeText.ClientLocale();
+        string raw;
+        if (locale == null) raw = era.Text;
+        else if (!ClassicTgtPortuguese.TryGetValue(cardId, out string portuguese)) return false;
+        else raw = locale == "ptBR" ? portuguese : era.Text;
+        text = LocalNativeText.NormalizeRawText(defaultVariant(raw ?? ""));
+        return true;
+#else
+        return false;
+#endif
+    }
+}

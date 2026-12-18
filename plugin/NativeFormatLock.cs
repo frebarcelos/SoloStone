@@ -179,7 +179,7 @@ internal static class NativeFormatLock
             {
                 var profile = LocalLadder.Profile;
                 string format = casual ? LocalProfile.StandardFormat
-                    : target == FormatType.FT_CLASSIC ? LocalProfile.ClassicFormat
+                    : target == FormatType.FT_CLASSIC ? (profile.IsClassicTgtPreferred ? LocalProfile.ClassicTgtFormat : LocalProfile.ClassicFormat)
                     : target == FormatType.FT_WILD ? LocalProfile.WildFormat
                     : LocalProfile.StandardFormat;
                 profile.SetPreferredPlayMode(casual, format);

@@ -112,6 +112,21 @@ internal static class CasualModeChecks
             Check(settledClassic.Classic && settledClassic.HasRank && settledClassic.SeasonGamesBefore == 0
                 && settledClassic.SeasonGamesAfter == 1 && !rankedReceipt.Classic,
                 "settled Classic and Standard receipts select their own medals and season counts");
+            var era = new LocalMatchRecord { Id = "classic-tgt-receipt", Mode = CasualRules.ClassicTgtRanked,
+                Result = "Won", DeckHero = history.Last().DeckHero, Ladder = history.Last().Ladder };
+            var eraHistory = mixed.Concat(new[] { era }).ToArray();
+            var settledEra = LocalResultsReceipt.FromHistory(eraHistory, era);
+            Check(settledEra.Classic && settledEra.ClassicTgt && settledEra.LadderFormat == LocalProfile.ClassicTgtFormat
+                && settledEra.SeasonGamesBefore == 0 && settledEra.SeasonGamesAfter == 1
+                && !settledClassic.ClassicTgt && settledClassic.LadderFormat == LocalProfile.ClassicFormat,
+                "a TGT-era receipt shows the Classic medal with the era's own ladder and season count");
+            Check(CasualRules.IsClassic(CasualRules.ClassicTgtRanked) && CasualRules.IsClassic(CasualRules.ClassicTgtMode)
+                && CasualRules.IsCasual(CasualRules.ClassicTgtMode) && !CasualRules.IsCasual(CasualRules.ClassicTgtRanked)
+                && CasualRules.RankedMode(CasualRules.ClassicTgtMode) == CasualRules.ClassicTgtRanked
+                && CasualRules.RankedMode(CasualRules.ClassicMode) == CasualRules.ClassicRanked
+                && LocalProfile.LadderFormat(CasualRules.ClassicTgtMode) == LocalProfile.ClassicTgtFormat
+                && LocalProfile.LadderFormat(null) == LocalProfile.StandardFormat,
+                "TGT-era modes are Classic modes with their own ladder format");
 
             // Mode preference per save.
             Check(!p.PrefersCasual, "Standard is the default play mode");

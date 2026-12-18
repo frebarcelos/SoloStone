@@ -27,6 +27,9 @@ internal static class CraftingChecks
             && LocalCrafting.TryGetPrice("CATA_190h", out int heroBuy, out int heroSell) && heroBuy == 1600 && heroSell == 800
             && LocalCrafting.CraftableCardIds.Contains("CATA_190h"), "playable Hero card is craftable: CATA_190h");
         WildCrafting();
+        // The Classic era through The Grand Tournament (classic-tgt) sells its GvG/BRM/TGT/Naxx cards through the ledger too.
+        Check(LocalCrafting.GetIneligibility("GVG_054") == CraftIneligibility.None
+            && LocalCrafting.CraftableCardIds.Contains("GVG_054"), "Classic TGT era card is craftable: GVG_054");
         foreach (var reason in new[] {
             ("NO_SUCH_CARD", CraftIneligibility.UnknownCard),
             ("CS2_boar", CraftIneligibility.NotCollectible),
@@ -34,7 +37,6 @@ internal static class CraftingChecks
             ("CS3_038", CraftIneligibility.CoreCard),
             ("CS2_029", CraftIneligibility.FreeCard),
             ("EX1_007", CraftIneligibility.FreeCard),
-            ("GVG_054", CraftIneligibility.NotInCraftableSets),
             ("DRG_226", CraftIneligibility.NotInCraftableSets),
             ("HERO_08", CraftIneligibility.HeroOrNonCard),
             ("CS2_034", CraftIneligibility.HeroOrNonCard),
@@ -112,7 +114,7 @@ internal static class CraftingChecks
 
         view = new CraftLedgerView { Dust = 17,
             Counts = new Dictionary<string, int> { ["CATA_452"] = 5, ["CATA_458"] = 3, ["EDR_001"] = 2,
-                ["CS2_029"] = 8, ["CORE_EX1_012"] = 9, ["GVG_054"] = 7, ["NO_SUCH_CARD"] = 5, ["CATA_EVENT_000"] = 5, ["BE_036"] = 5 },
+                ["CS2_029"] = 8, ["CORE_EX1_012"] = 9, ["DRG_226"] = 7, ["NO_SUCH_CARD"] = 5, ["CATA_EVENT_000"] = 5, ["BE_036"] = 5 },
             Acquired = new Dictionary<string, int> { ["CATA_452"] = 2, ["CATA_458"] = 1 } };
         plan = LocalCrafting.PlanMassDisenchant(view);
         Check(plan.Ok && plan.DustDelta == 1660 && plan.Cards.Count == 2, "mass credits eligible extras once");

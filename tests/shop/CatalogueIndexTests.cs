@@ -12,6 +12,8 @@ internal static class CatalogueIndexTests
         bool IsStandard(SabberStoneCore.Model.Card card) => card.Collectible && card.Implemented && LocalCardCatalog.IsStandard(card);
         var ledger = LocalCardCatalog.Current.Concat(standard)
             .Concat(all.Where(card => Cards.IsFormatLegal(card, SabberStoneCore.Enums.FormatType.FT_CLASSIC)))
+            .Concat(all.Where(card => card.Collectible
+                && Cards.IsFormatLegal(card, SabberStoneCore.Enums.FormatType.FT_CLASSIC, SabberStoneCore.Config.ClassicEra.GrandTournament)))
             .Concat(FairPackRules.WildAdmittedIds.Select(Cards.FromId))
             .Concat(OfflinePoolPolicy.Load().Members.Where(row => row.Scope == "Standard").Select(row => row.CardId)
                 .Concat(SabberStoneCore.CardSets.Client.StandardSets.CollectibleIds).Select(Cards.FromId).Where(IsStandard))

@@ -255,9 +255,18 @@ public static class CasualRules
     public const string ClassicMode = "classic-casual";
     public const string WildRanked = "wild";
     public const string WildMode = "wild-casual";
+    // The Classic era through The Grand Tournament: Classic in the client, with its own ladder and Casual rating (V23).
+    public const string ClassicTgtRanked = "classic-tgt";
+    public const string ClassicTgtMode = "classic-tgt-casual";
     public static bool IsStandardCasual(string mode) => mode == Mode || mode == "casual";
-    public static bool IsCasual(string mode) => IsStandardCasual(mode) || mode == ClassicMode || mode == WildMode;
-    public static bool IsClassic(string mode) => mode == ClassicRanked || mode == ClassicMode;
+    public static bool IsCasual(string mode) => IsStandardCasual(mode) || mode == ClassicMode || mode == WildMode || mode == ClassicTgtMode;
+    // Both Classic eras: the client plays either as FT_CLASSIC.
+    public static bool IsClassic(string mode) => mode == ClassicRanked || mode == ClassicMode || IsClassicTgt(mode);
+    public static bool IsClassicTgt(string mode) => mode == ClassicTgtRanked || mode == ClassicTgtMode;
+    // The ranked modes with a ladder of their own beside Standard's (whose ranked mode is null).
+    public static bool IsSideRanked(string mode) => mode == ClassicRanked || mode == WildRanked || mode == ClassicTgtRanked;
+    public static string RankedMode(string mode) => IsClassicTgt(mode) ? ClassicTgtRanked : IsClassic(mode) ? ClassicRanked
+        : IsWild(mode) ? WildRanked : null;
     public static bool IsWild(string mode) => mode == WildRanked || mode == WildMode;
     public static bool ValidRating(double rating) => !double.IsNaN(rating) && rating >= MinRating && rating <= MaxRating;
     public static double Seed(double rankedRating) => Clamp(Math.Round(rankedRating, 3));

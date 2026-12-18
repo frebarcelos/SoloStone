@@ -82,9 +82,12 @@ internal static partial class NativeUIProbe
             ?? throw new InvalidOperationException("Unknown local deck: " + working.ID);
         if (hero != persisted.Hero) throw new InvalidOperationException("The deck hero class changed.");
         var boards = ReadSideboards(working);
-        string targetFormat = working.FormatType == FormatType.FT_CLASSIC ? LocalProfile.ClassicFormat
+        // The client knows one Classic format: a Classic deck keeps the era it was created in.
+        bool classicTgt = working.FormatType == FormatType.FT_CLASSIC && persisted.Format == LocalProfile.ClassicTgtFormat;
+        string targetFormat = classicTgt ? LocalProfile.ClassicTgtFormat : working.FormatType == FormatType.FT_CLASSIC ? LocalProfile.ClassicFormat
             : working.FormatType == FormatType.FT_WILD ? LocalProfile.WildFormat : LocalProfile.StandardFormat;
-        if (working.FormatType == FormatType.FT_CLASSIC) LocalDecks.ClassicDraft(working.Name, hero, ids, boards, false);
+        if (classicTgt) LocalDecks.ClassicTgtDraft(working.Name, hero, ids, boards, false);
+        else if (working.FormatType == FormatType.FT_CLASSIC) LocalDecks.ClassicDraft(working.Name, hero, ids, boards, false);
         else if (working.FormatType == FormatType.FT_WILD) LocalDecks.WildDraft(working.Name, hero, ids, boards, false);
         // The deck tray's card back and hero skin are per-deck cosmetics, saved with the cards. Cards untouched since
         // the projected baseline (rename, card back, hero skin, pet, format convert) keep the saved cards and versions exactly: the

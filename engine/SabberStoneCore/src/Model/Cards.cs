@@ -263,6 +263,11 @@ namespace SabberStoneCore.Model
 			IsFormatLegal(card, formatType) || formatType == FormatType.FT_CLASSIC && era == Config.ClassicEra.GrandTournament
 				&& Loader.TgtEraCatalog.IsExpansionCard(card);
 
+		/// <summary>The definition a Classic era plays for this card: in the TGT era its 2015 version (cost, stats, text and
+		/// tribe), otherwise the card itself. For display; a match resolves its own cards.</summary>
+		public static Card ForClassicEra(Card card, Config.ClassicEra era) =>
+			era == Config.ClassicEra.GrandTournament ? Loader.TgtEraCatalog.Variant(card) : card;
+
 		/// <summary>
 		/// Returns the default hero class card.
 		/// ex; Returns Grommash for the WARRIOR class.

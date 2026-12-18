@@ -1069,6 +1069,7 @@ public sealed partial class LocalProfile
     internal static LocalDeck LedgerDeck(string name, string hero, IEnumerable<string> ids, IEnumerable<LocalSideboard> sideboards, bool complete, string format = null) {
         var cards = ids?.ToArray() ?? throw new ArgumentNullException(nameof(ids));
         if (format == ClassicFormat) return LocalDecks.ClassicDraft(name, hero, cards, sideboards, complete);
+        if (format == ClassicTgtFormat) return LocalDecks.ClassicTgtDraft(name, hero, cards, sideboards, complete);
         if (format == WildFormat) return LocalDecks.WildDraft(name, hero, cards, sideboards, complete);
         if (cards.Any(LocalDecks.StoredClassicCard)) throw new InvalidOperationException("Classic cards require a Classic deck.");
         if (!NeedsExpandedDeckCatalog(cards)) return (complete ? LocalDecks.Custom(name, hero, cards) : LocalDecks.Draft(name, hero, cards)).WithSideboards(sideboards, complete);
@@ -1084,6 +1085,7 @@ public sealed partial class LocalProfile
     }
     private static readonly Lazy<EngineCard[]> ledgerCards = new Lazy<EngineCard[]>(() => LocalCardCatalog.Current
         .Concat(LocalShop.StandardCollectionCards).Concat(LocalDecks.ClassicLedger.Value.Values).Concat(LocalDecks.WildCards.Value)
+        .Concat(LocalDecks.ClassicTgtExpansionCards.Value)
 #if ENGINE_SOURCE
         // Fabled companions are deck cards outside the collectible pack pool.
         .Concat(SabberStoneCore.CardSets.Client.StandardSets.CollectibleIds

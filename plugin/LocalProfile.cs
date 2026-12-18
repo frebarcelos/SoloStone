@@ -367,6 +367,14 @@ public sealed class LocalProfileData
     public LocalLegendDeck WildLegendDeck;
     public double? WildCasualRating;
     [XmlIgnore] public bool WildCasualRatingSpecified { get => WildCasualRating.HasValue; set { } }
+    // V23: the Classic era through The Grand Tournament has its own ladder, Legend deck and Casual rating.
+    public LocalLadderState ClassicTgtLadderState;
+    public int ClassicTgtLadderRuleVersion;
+    public bool ShouldSerializeClassicTgtLadderRuleVersion() => ClassicTgtLadderRuleVersion != 0;
+    public LocalLadderCalibration ClassicTgtLadderCalibration;
+    public LocalLegendDeck ClassicTgtLegendDeck;
+    public double? ClassicTgtCasualRating;
+    [XmlIgnore] public bool ClassicTgtCasualRatingSpecified { get => ClassicTgtCasualRating.HasValue; set { } }
     public double? CasualRating;
     [XmlIgnore] public bool CasualRatingSpecified { get => CasualRating.HasValue; set { } }
     // Last play mode picked in the native format picker: "Casual", or absent for Standard ranked.
@@ -661,11 +669,22 @@ public sealed partial class LocalProfile : IDisposable
     // V22: Wild play preferences, ladder state, match modes and pack pools, plus per-mode Arena runs, ratings and feats.
     // Includes Underground Arena and its redrafts.
     // Every V21 save upgrades with a .v21.bak backup, and the launcher will not roll back to V21 over a V22 save.
-    private const int CurrentVersion = 22;
+    // V23: Classic decks of the era through The Grand Tournament (ClassicTgtFormat), their match modes and their ladder,
+    // which the V22 release cannot read. Every V22 save upgrades with a .v22.bak backup.
+    private const int CurrentVersion = 23;
     internal const int SaveVersion = CurrentVersion;
     internal const string ClassicFormat = "Classic";
     internal const string StandardFormat = "Standard";
     internal const string WildFormat = "Wild";
+    // A Classic deck of the era through The Grand Tournament: shown as Classic by the client, with its own ladder.
+    internal const string ClassicTgtFormat = "ClassicTgt";
+    internal static bool IsDeckFormat(string format) =>
+        format == ClassicFormat || format == StandardFormat || format == WildFormat || format == ClassicTgtFormat;
+    internal static bool IsClassicFormat(string format) => format == ClassicFormat || format == ClassicTgtFormat;
+    // The format a ranked or Casual match mode's ladder belongs to; null for Arena and other modes without one.
+    internal static string LadderFormat(string mode) => mode == null || CasualRules.IsStandardCasual(mode) ? StandardFormat
+        : CasualRules.IsClassicTgt(mode) ? ClassicTgtFormat : CasualRules.IsClassic(mode) ? ClassicFormat
+        : CasualRules.IsWild(mode) ? WildFormat : null;
     // Personal decks only; loaners (NativeUIProjection.PlayerLoanerCapacity) sit above this cap. Raising it never
     // invalidates a save: load accepts any library size up to MaximumRecords and only shows the first drafts.
     public const int MaximumCustomDecks = 150;
@@ -851,7 +870,7 @@ public sealed partial class LocalProfile : IDisposable
 
     // Versions the constructor loads (older ones are upgraded in place). The startup preflight shares this so the two cannot drift.
     internal static bool IsSupportedVersion(int version) =>
-        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == CurrentVersion;
+        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == CurrentVersion;
 
     public LocalProfile(string path) : this(path, false) { }
 
@@ -934,7 +953,7 @@ public sealed partial class LocalProfile : IDisposable
                 var reward = PendingRewardPresentation;
                 // A missing Classic catalog cannot render the Arena pack preview. Clear only the match
                 // presentation, leaving the paid run and its chest intact until Classic returns.
-                if (reward != null && (reward.Mode == CasualRules.ClassicRanked || reward.Mode == CasualRules.ClassicMode
+                if (reward != null && (CasualRules.IsClassic(reward.Mode)
                     || reward.ArenaMode == ArenaMode.Classic) && !FairPackRules.IsKnown(FairPackRules.Classic))
                     AcknowledgeRewardPresentation(reward.Id);
                 if (reward != null && CasualRules.IsWild(reward.Mode) && !FairPackRules.IsKnown(FairPackRules.Wild))
@@ -1003,7 +1022,7 @@ public sealed partial class LocalProfile : IDisposable
         if (npcDifficulty == NpcDifficultyIds.Hard || npcId == null) npcDifficulty = null;
         if (npcDifficulty != null && !NpcDifficultyIds.IsSelectable(npcDifficulty)) throw new ArgumentException("Invalid NPC difficulty.");
         if (!ValidNpcFields(npcId, npcDeckId, npcRating)) throw new ArgumentException("Invalid NPC encounter.");
-        if (mode != null && mode != CasualRules.ClassicRanked && mode != CasualRules.WildRanked && !CasualRules.IsCasual(mode) && !ArenaRules.IsArena(mode)) throw new ArgumentException("Unknown match mode.");
+        if (mode != null && !CasualRules.IsSideRanked(mode) && !CasualRules.IsCasual(mode) && !ArenaRules.IsArena(mode)) throw new ArgumentException("Unknown match mode.");
         if (data.Pending != null) throw new InvalidOperationException("A local match is already pending.");
         if (RunFightUnderway(data)) throw new InvalidOperationException("A run fight is under way.");
         if (data.PendingRewardPresentationId != null)
@@ -1022,13 +1041,15 @@ public sealed partial class LocalProfile : IDisposable
             if (saved == null || !IsDeckComplete(saved.Id))
                 throw new InvalidOperationException(saved == null ? "The saved deck is incomplete." : NotPlayableReason(saved.Id));
         }
-        bool classicDeck = deck == LocalDecks.ClassicProofId || LocalDecks.ClassicStarters.Any(d => d.Id == deck)
+        bool classicTgtDeck = data.CustomDecks.Any(d => d.Format == ClassicTgtFormat && ("custom:" + d.Id == deck || deck == "custom" && d.Id == CustomDeck?.Id));
+        bool classicDeck = classicTgtDeck || deck == LocalDecks.ClassicProofId || LocalDecks.ClassicStarters.Any(d => d.Id == deck)
             || data.CustomDecks.Any(d => d.Format == ClassicFormat && ("custom:" + d.Id == deck || deck == "custom" && d.Id == CustomDeck?.Id));
         bool wildDeck = data.CustomDecks.Any(d => d.Format == WildFormat && ("custom:" + d.Id == deck || deck == "custom" && d.Id == CustomDeck?.Id));
         if (classicDeck && LocalDecks.ClassicStarters.Count == 0) throw new InvalidOperationException("Classic is unavailable on this client.");
         if (wildDeck && !LocalDecks.WildEnabled) throw new InvalidOperationException("Wild is unavailable on this client.");
-        if (classicDeck != CasualRules.IsClassic(mode))
+        if (classicDeck != CasualRules.IsClassic(mode) || classicTgtDeck != CasualRules.IsClassicTgt(mode))
             throw new InvalidOperationException("Match mode must agree with the deck format.");
+        if (classicTgtDeck && !LocalDecks.ClassicTgtEnabled) throw new InvalidOperationException("The Grand Tournament era is unavailable on this client.");
         if (wildDeck && !CasualRules.IsWild(mode))
             throw new InvalidOperationException("Wild decks require Wild mode.");
         var chosenPet = DeckPet(deck, seed);
@@ -1469,7 +1490,7 @@ public sealed partial class LocalProfile : IDisposable
 
     public LocalCustomDeck CreateDraft(string name, string hero, string format = StandardFormat)
     {
-        if (format != ClassicFormat && format != StandardFormat && format != WildFormat) throw new ArgumentException("Unknown deck format.");
+        if (!IsDeckFormat(format)) throw new ArgumentException("Unknown deck format.");
         LocalDeck draft = LedgerDeck(name, hero, Array.Empty<string>(), null, false, format);
         if (CustomDecks.Count >= MaximumCustomDecks)
             throw new InvalidOperationException(PersonalDeckLimitMessage);
@@ -1519,7 +1540,7 @@ public sealed partial class LocalProfile : IDisposable
         if (sortOrder < 0) throw new ArgumentOutOfRangeException(nameof(sortOrder));
         var existing = GetDraft(id);
         string targetFormat = format ?? existing?.Format ?? StandardFormat;
-        if (targetFormat != ClassicFormat && targetFormat != StandardFormat && targetFormat != WildFormat)
+        if (!IsDeckFormat(targetFormat))
             throw new ArgumentException("Unknown deck format.");
         var boards = (sideboards ?? existing?.Sideboards ?? Enumerable.Empty<LocalSideboard>()).Select(Copy).ToList();
         LocalDeck draft = LedgerDeck(name, hero, ids, boards, false, targetFormat);
@@ -1542,7 +1563,7 @@ public sealed partial class LocalProfile : IDisposable
         LocalCustomDeck saved = next.CustomDecks.SingleOrDefault(deck => deck.Id == id)
             ?? throw new InvalidOperationException("Saved draft does not exist.");
         string targetFormat = format ?? saved.Format ?? StandardFormat;
-        if (targetFormat != ClassicFormat && targetFormat != StandardFormat && targetFormat != WildFormat)
+        if (!IsDeckFormat(targetFormat))
             throw new ArgumentException("Unknown deck format.");
         LocalDeck draft = LedgerDeck(name, saved.Hero, saved.Cards, saved.Sideboards, false, targetFormat);
         if (cosmetics != null) ApplyCosmetics(saved, ValidDeckCosmetics(next, draft.Hero, cosmetics, profileOptions.AllCosmetics));
@@ -1685,7 +1706,7 @@ public sealed partial class LocalProfile : IDisposable
     public IReadOnlyList<string> WildCards(long id)
     {
         var deck = GetDraft(id);
-        if (deck == null || deck.Format == ClassicFormat || deck.Format == WildFormat) return Array.Empty<string>();
+        if (deck == null || IsClassicFormat(deck.Format) || deck.Format == WildFormat) return Array.Empty<string>();
         return LocalCardCatalog.NonStandardIds((deck.Cards ?? new LocalDeckCards()).Concat((deck.Sideboards ?? new List<LocalSideboard>())
             .SelectMany(board => (IEnumerable<string>)board?.Cards ?? Array.Empty<string>())));
     }
@@ -1696,7 +1717,7 @@ public sealed partial class LocalProfile : IDisposable
         var deck = GetDraft(id);
         if (deck == null) return "The saved deck no longer exists.";
         string format = deck.Format ?? StandardFormat;
-        if (format == ClassicFormat) return "The Classic deck is incomplete or contains unowned cards.";
+        if (IsClassicFormat(format)) return "The Classic deck is incomplete or contains unowned cards.";
         if (format == WildFormat) return "The Wild deck is incomplete or contains unowned or unadmitted cards.";
         if (format != StandardFormat) return "The saved deck is a " + format + " deck; only Standard, Wild and Classic decks can be played.";
         var wild = WildCards(id);
@@ -1709,7 +1730,7 @@ public sealed partial class LocalProfile : IDisposable
         var deck = GetDraft(id);
         if (deck == null) return false;
         string format = deck.Format ?? StandardFormat;
-        if (format != StandardFormat && format != ClassicFormat && format != WildFormat || WildCards(id).Count != 0) return false;
+        if (!IsDeckFormat(format) || WildCards(id).Count != 0) return false;
         try {
             PlayableDeck(deck.Name, deck.Hero, deck.Cards, deck.Sideboards, deck.Format);
             // Retail CollectionDeck.CanCardBeAddedAsOwned (254477): a sideboard copy is owned only beyond the main deck's
@@ -1784,7 +1805,7 @@ public sealed partial class LocalProfile : IDisposable
         ValidateDeckEntries(entries, CurrentVersion);
         var existing = GetDraft(id);
         string targetFormat = format ?? existing?.Format ?? StandardFormat;
-        if (targetFormat != ClassicFormat && targetFormat != StandardFormat && targetFormat != WildFormat)
+        if (!IsDeckFormat(targetFormat))
             throw new ArgumentException("Unknown deck format.");
         var boards = (sideboards ?? existing?.Sideboards ?? new List<LocalSideboard>()).Select(Copy).ToList();
         foreach (var board in boards) ValidateDeckEntries(board?.CardEntries, CurrentVersion);
@@ -1821,7 +1842,7 @@ public sealed partial class LocalProfile : IDisposable
         var decks = profile.CustomDecks.AsEnumerable();
         if (profile.CustomDeck != null && !profile.CustomDecks.Contains(profile.CustomDeck)) decks = decks.Append(profile.CustomDeck);
         foreach (var deck in decks) {
-            if (deck.Format == ClassicFormat && LocalDecks.ClassicStarters.Count == 0) continue;
+            if (IsClassicFormat(deck.Format) && LocalDecks.ClassicStarters.Count == 0) continue;
             var changes = LocalCrafting.AssignOwnedPremiums(deck, owned);
             if (changes.Count > 0) logs.Add("DECK_PREMIUM_REPAIR id=" + deck.Id + " name=" + deck.Name + " cards=" + string.Join(",", changes));
         }
@@ -2137,7 +2158,8 @@ public sealed partial class LocalProfile : IDisposable
 
     private static IEnumerable<LocalCustomDeck> VisibleDrafts(LocalProfileData profile)
     {
-        return profile.CustomDecks.Where(deck => (deck.Format != ClassicFormat || LocalDecks.ClassicStarters.Count != 0) && LocalDecks.PlayerHeroes.Contains(deck.Hero)
+        return profile.CustomDecks.Where(deck => (!IsClassicFormat(deck.Format) || LocalDecks.ClassicStarters.Count != 0)
+            && (deck.Format != ClassicTgtFormat || LocalDecks.ClassicTgtEnabled) && LocalDecks.PlayerHeroes.Contains(deck.Hero)
             && deck.Cards.All(id => LedgerCardIndex.ContainsKey(id) || LocalDecks.IsCustomCard(id))
             && deck.Sideboards.SelectMany(row => row.Cards).All(id => LocalCardCatalog.InActiveMeta(SabberStoneCore.Model.Cards.FromId(id))))
             .OrderBy(deck => deck.SortOrder).ThenBy(deck => deck.Id).Take(MaximumCustomDecks);
@@ -2260,6 +2282,10 @@ public sealed partial class LocalProfile : IDisposable
         WildLadderCalibration = data.WildLadderCalibration == null ? null : Clone(data.WildLadderCalibration),
         WildLegendDeck = data.WildLegendDeck == null ? null : Clone(data.WildLegendDeck),
         WildCasualRating = data.WildCasualRating, CasualRating = data.CasualRating, PlayMode = data.PlayMode,
+        ClassicTgtLadderState = Copy(data.ClassicTgtLadderState), ClassicTgtLadderRuleVersion = data.ClassicTgtLadderRuleVersion,
+        ClassicTgtLadderCalibration = data.ClassicTgtLadderCalibration == null ? null : Clone(data.ClassicTgtLadderCalibration),
+        ClassicTgtLegendDeck = data.ClassicTgtLegendDeck == null ? null : Clone(data.ClassicTgtLegendDeck),
+        ClassicTgtCasualRating = data.ClassicTgtCasualRating,
         LadderCalibration = data.LadderCalibration == null ? null : new LocalLadderCalibration {
             Version = data.LadderCalibration.Version, MatchCount = data.LadderCalibration.MatchCount
         },
@@ -2651,6 +2677,7 @@ public sealed partial class LocalProfile : IDisposable
                 if (saved.Cards == null || saved.Cards.Count > LocalDecks.DraftLimit(saved.Cards))
                     throw new InvalidOperationException("Local draft exceeds its deck-size limit.");
                 if (saved.Format == ClassicFormat) LocalDecks.ClassicDraft(saved.Name, saved.Hero, saved.Cards.ToArray(), saved.Sideboards, false, stored: true);
+                else if (saved.Format == ClassicTgtFormat) LocalDecks.ClassicTgtDraft(saved.Name, saved.Hero, saved.Cards.ToArray(), saved.Sideboards, false, stored: true);
                 else if (saved.Format == WildFormat) LocalDecks.WildDraft(saved.Name, saved.Hero, saved.Cards.ToArray(), saved.Sideboards, false, stored: true);
                 else if (saved.Cards.Any(LocalDecks.StoredClassicCard)) throw new InvalidOperationException("Classic cards require a Classic deck.");
                 else if (profile.Version >= 10 && NeedsExpandedDeckCatalog(saved.Cards))

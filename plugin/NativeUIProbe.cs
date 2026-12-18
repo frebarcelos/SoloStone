@@ -701,6 +701,8 @@ internal static partial class NativeUIProbe
 #if STANDARD_PROOF
         if (__instance is EntityDef proofDefinition && NativeUIProjection.UseOriginalProofDefinition(proofDefinition.GetCardId())) return true;
 #endif
+        // The era through The Grand Tournament shows its changed cards' August 2015 numbers and tribes (NativeClassicEra).
+        if (TryClassicTgtTag(__instance, __0, out int eraValue)) { __result = eraValue; return false; }
         // Printed preview definitions only; live gameplay Entity tags always retain native behavior.
         if (!PreviewDefinitionContext || !(__instance is EntityDef definition) || !IsCanonicalDefinition(definition)
             || !NativeUIProjection.TryGetDefinitionTag(true, true, true, definition.GetCardId(), __0, out int value)) return true;
@@ -1147,9 +1149,11 @@ internal static partial class NativeUIProbe
         }
         if (LocalDecks.ClassicStarters.Count != 0)
         {
-            var classicLadder = Profile.ClassicLadder;
-            ResolveMedalLeague(classicLadder, out var classicNumbers, LocalProfile.ClassicFormat);
-            var classicHistory = Profile.ClassicRankedHistory;
+            // The client has one Classic medal: it shows the ladder of the Classic era last played or selected.
+            string classicFormat = Profile.IsClassicTgtPreferred && LocalDecks.ClassicTgtEnabled ? LocalProfile.ClassicTgtFormat : LocalProfile.ClassicFormat;
+            var classicLadder = Profile.LadderFor(classicFormat);
+            ResolveMedalLeague(classicLadder, out var classicNumbers, classicFormat);
+            var classicHistory = Profile.RankedHistoryFor(classicFormat);
             var classicPacket = ProjectMedal(classicNumbers, classicLadder.Rating, classicHistory.Count,
                 classicHistory.Count(m => m.Result == "Won"), format: FormatType.FT_CLASSIC);
             medal.MedalData.Add(FormatType.FT_CLASSIC, classicPacket.MedalData[FormatType.FT_CLASSIC]);
@@ -1508,7 +1512,7 @@ internal static partial class NativeUIProbe
             LocalCustomDeck custom = Profile.GetDraft(native.ID);
             var wild = custom == null || local.IsClassic || local.IsWild ? Array.Empty<string>() : Profile.WildCards(custom.Id);
             string format = custom?.Format ?? LocalProfile.StandardFormat;
-            if (format != LocalProfile.StandardFormat && format != LocalProfile.ClassicFormat && format != LocalProfile.WildFormat) {
+            if (!LocalProfile.IsDeckFormat(format)) {
                 log.LogInfo("NATIVE_PICKER_FORMAT_REFUSED deck=" + custom.Id + " format=" + format);
                 DialogManager.Get()?.ShowPopup(new AlertPopup.PopupInfo {
                     m_headerText = NativeStandardText.FormatDeckHeader, m_text = NativeStandardText.FormatDeckBody(format),

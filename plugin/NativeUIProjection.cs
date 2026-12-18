@@ -92,7 +92,7 @@ internal static class NativeUIProjection
     // unreleased meta set never becomes displayable, in any collection or crafting filter.
     internal static IEnumerable<int> DisplayableSetIds(IEnumerable<int> sets, IEnumerable<LocalCardCount> owned) =>
         DisplayableSetIds(sets.Concat(LocalDecks.ClassicCards.Value.Select(c => (int)c.Set))
-            .Concat(LocalDecks.WildCards.Value.Select(c => (int)c.Set)))
+            .Concat(LocalDecks.WildCards.Value.Select(c => (int)c.Set)).Concat(LocalDecks.ClassicTgtExpansionCards.Value.Select(c => (int)c.Set)))
             .Concat(OwnedGrantOnlyIds(owned).Select(id => GrantPresentationSet((int)SabberStoneCore.Model.Cards.FromId(id).Set)))
             .Distinct();
     // The set an owned admitted grant-only card presents under: EVENT when its own set is an unreleased meta set
@@ -295,7 +295,8 @@ internal static class NativeUIProjection
     // entry for each id. Cards outside it exist natively only once owned (from the collection packet) and only in the
     // owned version, so they never list as missing and CanUpgradeCardToGolden answers NotUpgradable.
     internal static List<string> NativeCollectiblePool(IEnumerable<string> craftable, IEnumerable<LocalCardCount> owned = null) => Supported.Concat(CosmeticHeroPool)
-        .Concat(LocalDecks.ClassicCards.Value.Select(card => card.Id)).Concat(LocalDecks.WildCards.Value.Select(card => card.Id)).Concat((craftable ?? Enumerable.Empty<string>()).Where(id => !LocalDecks.HiddenClassicCard(id))).Concat(OwnedGrantOnlyIds(owned))
+        .Concat(LocalDecks.ClassicCards.Value.Select(card => card.Id)).Concat(LocalDecks.WildCards.Value.Select(card => card.Id))
+        .Concat(LocalDecks.ClassicTgtExpansionCards.Value.Select(card => card.Id)).Concat((craftable ?? Enumerable.Empty<string>()).Where(id => !LocalDecks.HiddenClassicCard(id))).Concat(OwnedGrantOnlyIds(owned))
         .Distinct(StringComparer.Ordinal).OrderBy(id => id).ToList();
     private static bool AdmittedGrantOnly(string id) => LocalWelcomeGift.HistoricalCardIds.Contains(id)
         && LocalProfile.KnownLedgerCard(id) && LocalCardCatalog.InActiveMeta(SabberStoneCore.Model.Cards.FromId(id));
@@ -304,7 +305,7 @@ internal static class NativeUIProjection
     // Deck-slot collectibility: native EvaluateSlot checks it before ownership, so narrowing it turns missing cards
     // (blue ghosts) into invalid ones. Keep the historical predicate and only add owned admitted grants.
     internal static bool IsNativeCollectible(string id, LocalProfile profile) =>
-        LocalDecks.IsLegalClassicCard(id) || LocalDecks.IsAdmittedWildCard(id) || Supported.Contains(id) || LocalDecks.TestStandardCardIds.Contains(id) || CosmeticHeroPool.Contains(id)
+        LocalDecks.IsLegalClassicCard(id) || LocalDecks.IsClassicTgtExpansionCard(id) || LocalDecks.IsAdmittedWildCard(id) || Supported.Contains(id) || LocalDecks.TestStandardCardIds.Contains(id) || CosmeticHeroPool.Contains(id)
         || (AdmittedGrantOnly(id) && profile.TotalOwnedCount(id) > 0);
     internal static readonly HashSet<string> Supported = new HashSet<string>(LocalEconomy.Catalog.Select(c => c.Id)
 #if STANDARD_PROOF
@@ -892,7 +893,8 @@ internal static class NativeUIProjection
                 throw new InvalidOperationException("Personal match requires an explicit saved deck ID and snapshot.");
             // Same universe as deck saving and completeness (LocalProfile.PlayableDeck), never the narrower Custom list.
             LocalProfile.PlayableDeck(personalSnapshot.Name, personalSnapshot.Hero, personalSnapshot.CardIds,
-                personalSnapshot.Sideboards.Select(row => new LocalSideboard { Source = row.Key, Cards = row.Value.ToList() }), personalSnapshot.IsClassic ? LocalProfile.ClassicFormat : personalSnapshot.IsWild ? LocalProfile.WildFormat : null);
+                personalSnapshot.Sideboards.Select(row => new LocalSideboard { Source = row.Key, Cards = row.Value.ToList() }), personalSnapshot.IsClassicTgt ? LocalProfile.ClassicTgtFormat
+                    : personalSnapshot.IsClassic ? LocalProfile.ClassicFormat : personalSnapshot.IsWild ? LocalProfile.WildFormat : null);
             return;
         }
         if (personalSnapshot != null || key == "custom")

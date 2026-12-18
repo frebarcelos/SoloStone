@@ -579,7 +579,8 @@ public sealed class NativeMatch
     {
         if (player == null) throw new ArgumentNullException(nameof(player));
         playerDeck = LocalProfile.PlayableDeck(player.Name, player.Hero, player.CardIds,
-            player.Sideboards.Select(row => new LocalSideboard { Source = row.Key, Cards = row.Value.ToList() }), player.IsClassic ? LocalProfile.ClassicFormat : player.IsWild ? LocalProfile.WildFormat : null);
+            player.Sideboards.Select(row => new LocalSideboard { Source = row.Key, Cards = row.Value.ToList() }), player.IsClassicTgt ? LocalProfile.ClassicTgtFormat
+            : player.IsClassic ? LocalProfile.ClassicFormat : player.IsWild ? LocalProfile.WildFormat : null);
         opponentDeck = LocalDecks.Get(opponent);
         playerHero = ResolveHero(playerDeck.Hero);
         playerCards = playerDeck.Build();
@@ -748,6 +749,7 @@ public sealed class NativeMatch
     public string EngineStartOpponentHero { get; private set; }
     public string EngineStartCards { get; private set; }
     internal bool IsClassic => playerDeck?.IsClassic == true;
+    internal bool IsClassicTgt => playerDeck?.IsClassicTgt == true;
     internal bool IsWild { get; set; }
     private bool WildMatch => !IsClassic && (IsWild || playerDeck?.IsWild == true);
     public int EngineStartCount { get; private set; }
@@ -989,6 +991,8 @@ public sealed class NativeMatch
             bool classic = IsClassic;
             if (classic != (opponentDeck?.IsClassic == true) || (classic && setup != null))
                 throw new InvalidOperationException("Classic matches require two Classic decks.");
+            if (opponentDeck?.IsClassicTgt == true && playerDeck?.IsClassicTgt != true)
+                throw new InvalidOperationException("The Grand Tournament era decks play only in that era.");
 #endif
             return new GameConfig
             {
@@ -1004,6 +1008,10 @@ public sealed class NativeMatch
                 Player2Deck = botCards,
 #if ENGINE_SOURCE
                 FormatType = classic ? FormatType.FT_CLASSIC : FormatType.FT_WILD,
+                // A Classic deck of the era through The Grand Tournament plays the 2015 rules; its opponent's Classic deck
+                // (every Classic card is legal in the era) plays them too.
+                ClassicEra = classic && playerDeck?.IsClassicTgt == true ? SabberStoneCore.Config.ClassicEra.GrandTournament
+                    : SabberStoneCore.Config.ClassicEra.Launch,
                 DraftedDecks = playerDeck?.Drafted == true && opponentDeck?.Drafted == true,
 #else
                 FormatType = FormatType.FT_WILD,

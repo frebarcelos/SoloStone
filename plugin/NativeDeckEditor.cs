@@ -82,12 +82,25 @@ internal static partial class NativeUIProbe
         }
         if (!NativeUIProjection.OwnsCreateRequest(active, CurrentCollectionScene(), allowed, isHeroOverridden))
             throw new InvalidOperationException("Unsupported local deck creation request.");
+        // A new Classic deck asks for its era (Launch, or through The Grand Tournament); the client waits for OnDeckCreated.
+        if (classic && import == null && LocalDecks.ClassicTgtEnabled)
+        {
+            AskClassicEra(tgt => FinishCreateLocalDraft(__instance, name, hero, tgt ? LocalProfile.ClassicTgtFormat : LocalProfile.ClassicFormat, null, candidateId));
+            return false;
+        }
+        // A pasted Classic code holding expansion cards of the era makes an era deck.
+        if (import != null && import.IsClassicTgt) deckFormat = LocalProfile.ClassicTgtFormat;
+        FinishCreateLocalDraft(__instance, name, hero, deckFormat, import, candidateId);
+        return false;
+    }
 
+    private static void FinishCreateLocalDraft(CollectionManager __instance, string name, string hero, string deckFormat, DeckCodePlan import, long candidateId)
+    {
         // The import's draft, cards and sideboards land in the one commit; a refusal or failure leaves no deck behind.
         if (!NativeUIProjection.TryCreateDraft(() => import == null ? Profile.CreateDraft(name, hero, deckFormat)
                 : Profile.CreateDraftFromCode(ImportDeckName(name, hero, import), hero, import.Cards, import.Sideboards, deckFormat),
             error => { if (import != null) { LastImportStage = "commit-failed"; LastImportError = Unwrap(error).Message; } ReportDeckError(import == null ? "create" : "import", candidateId, error); },
-            out LocalCustomDeck saved)) return false;
+            out LocalCustomDeck saved)) return;
         if (import != null) importCreated = true;
         try
         {
@@ -113,7 +126,6 @@ internal static partial class NativeUIProbe
         }
         try { WriteStatus(); }
         catch (Exception statusError) { log.LogError("NATIVE_DECK create status write failed: " + statusError); }
-        return false;
     }
 
     // Live 2026-10-25: on a newly created deck the card-back and hero-skin presses wrote nowhere: the trays bind their

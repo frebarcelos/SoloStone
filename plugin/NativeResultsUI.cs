@@ -321,7 +321,7 @@ internal static class NativeResultsUI
         {
             var r = flow.Receipt;
             var format = r.Classic ? PegasusShared.FormatType.FT_CLASSIC : r.Wild ? PegasusShared.FormatType.FT_WILD : PegasusShared.FormatType.FT_STANDARD;
-            string formatName = r.Classic ? LocalProfile.ClassicFormat : r.Wild ? LocalProfile.WildFormat : LocalProfile.StandardFormat;
+            string formatName = r.LadderFormat;
             var league = NativeUIProbe.ResolveMedalLeague(r.Position(false), out _, formatName);
             int top = league.Ranks.Max(row => row.StarLevel);
             var rows = league.Ranks.Select(row => new LadderRankRow {

@@ -65,6 +65,7 @@ internal static partial class ClientBridge
     internal static string TestControlMatchId => LocalLadder.MatchId.Length > 0 ? LocalLadder.MatchId
         : NativeRunModes.OwnsMatch || match?.HotSeat == true ? matchId ?? "" : "";
     internal static bool OwnsClassicMatch => staged && match?.IsClassic == true;
+    internal static bool OwnsClassicTgtMatch => staged && match?.IsClassicTgt == true;
     internal static bool OwnsLocalPostMatch => staged && match?.Game?.State == SabberStoneCore.Enums.State.COMPLETE
         && matchId == LocalLadder.MatchId && SceneMgr.IsInitialized() && SceneMgr.Get().GetMode() == SceneMgr.Mode.GAMEPLAY;
     private static bool ready, npcGameplaySeen, npcFailed;
@@ -647,8 +648,9 @@ internal static partial class ClientBridge
             || record.Seed != prepared.Seed)
             throw new InvalidOperationException("Prepared match differs from its pending record.");
         EnsureCanStart();
-        if (prepared.Match.IsClassic != (record.Mode == CasualRules.ClassicMode || record.Mode == CasualRules.ClassicRanked
-            || ArenaRules.IsArena(record.Mode) && record.ArenaMode == ArenaMode.Classic))
+        if (prepared.Match.IsClassic != (CasualRules.IsClassic(record.Mode)
+            || ArenaRules.IsArena(record.Mode) && record.ArenaMode == ArenaMode.Classic)
+            || prepared.Match.IsClassicTgt != CasualRules.IsClassicTgt(record.Mode))
             throw new InvalidOperationException("The selected deck and pending match formats differ.");
         if (CasualRules.IsWild(record.Mode)) prepared.Match.IsWild = true;
         LocalDeck player = prepared.Player;
@@ -671,8 +673,7 @@ internal static partial class ClientBridge
                 match.DebugScenarioLog = line => log.LogInfo(line);
             }
 #endif
-            var formatLadder = CasualRules.IsClassic(record.Mode) ? LocalLadder.Profile?.ClassicLadder
-                : CasualRules.IsWild(record.Mode) ? LocalLadder.Profile?.WildLadder : LocalLadder.Profile?.Ladder;
+            var formatLadder = LocalLadder.Profile?.LadderFor(LocalProfile.LadderFormat(record.Mode) ?? LocalProfile.StandardFormat);
             int formatStarIndex = formatLadder?.StarIndex ?? 0;
             double formatRating = formatLadder?.Rating ?? 0;
             // The NPC's own cosmetic pet (PROPOSED, docs/design/npc-pets.md): wire-only, never recorded or settled. Options > Show
@@ -1208,6 +1209,8 @@ internal static partial class ClientBridge
     {
         // The installed Classic printing provides the native text in the active client locale.
         if (__0 != null && __0.StartsWith("VAN_", StringComparison.Ordinal)) return true;
+        // The era through The Grand Tournament shows its cards' August 2015 text (NativeClassicEra).
+        if (NativeUIProbe.TryClassicTgtText(__0, TextUtils.GetDefaultTextVariant, out string eraText)) { __result = eraText; return false; }
         if (!LocalNativeText.TryGetOverride(staged || NativeUIProbe.Active, __0, TextUtils.GetDefaultTextVariant, out string text))
             return true;
         __result = text;

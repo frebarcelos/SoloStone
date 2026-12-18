@@ -43,6 +43,8 @@ internal static partial class NativeUIProbe
 
     private static bool LocalCardValidForFormat(FormatType __0, EntityDef __1, ref bool __result)
     {
+        bool? era = ClassicTgtCardValid(__0, __1);
+        if (era.HasValue) { __result = era.Value; return false; }
         if (ClassicPrinting(__1))
         {
             __result = __0 == FormatType.FT_CLASSIC && LocalDecks.IsLegalClassicCard(__1.GetCardId());

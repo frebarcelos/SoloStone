@@ -139,6 +139,7 @@ internal static partial class Program
             Check(child.ExitCode == 0, "Classic Arena mastery reloads in a fresh process without Classic definitions");
         }
         ClassicRulesAcrossLocales();
+        ClassicTgtProfileProof(Path.GetDirectoryName(path));
         ClassicJaraxxusHistory();
         NpcWorldIntegrationTests.ClassicQueues();
         ClassicPilotPositions();

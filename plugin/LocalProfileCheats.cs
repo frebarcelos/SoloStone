@@ -21,6 +21,8 @@ public sealed partial class LocalProfile
             && (card.Type != CardType.HERO || (collectionCardIds.Value.Contains(card.Id) || LocalDecks.IsAdmittedWildCard(card.Id)) && !LocalCoreProgression.Heroes.Contains(card.Id)))
         // Every profile already owns Classic Basic cards. Include the other collectibles even when packs exclude them.
         .Concat(LocalDecks.ClassicCards.Value.Where(card => card.Rarity != Rarity.FREE))
+        // The TGT-era expansion cards, including those outside the Wild catalog.
+        .Concat(LocalDecks.ClassicTgtExpansionCards.Value.Where(card => card.Rarity != Rarity.FREE))
         .GroupBy(card => card.Id, StringComparer.Ordinal).Select(group => group.First())
         .OrderBy(card => card.Id, StringComparer.Ordinal).ToArray());
     private static readonly Lazy<LocalCardCount[]> supportedCheatPremium = new Lazy<LocalCardCount[]>(() => {

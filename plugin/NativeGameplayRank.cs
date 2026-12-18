@@ -40,12 +40,12 @@ internal static class NativeGameplayRank
         if (__instance == null || !OwnsMatch(out LocalProfile profile, out LocalMatchRecord pending)) return;
         try
         {
-            bool classic = pending.Mode == CasualRules.ClassicRanked;
+            bool classic = pending.Mode == CasualRules.ClassicRanked || pending.Mode == CasualRules.ClassicTgtRanked;
             bool wild = pending.Mode == CasualRules.WildRanked;
             var format = classic ? FormatType.FT_CLASSIC : wild ? FormatType.FT_WILD : FormatType.FT_STANDARD;
-            string formatName = classic ? LocalProfile.ClassicFormat : wild ? LocalProfile.WildFormat : LocalProfile.StandardFormat;
-            var playerLadder = classic ? profile.ClassicLadder : wild ? profile.WildLadder : profile.Ladder;
-            var ranked = classic ? profile.ClassicRankedHistory : wild ? profile.WildRankedHistory : profile.RankedHistory;
+            string formatName = CasualRules.IsSideRanked(pending.Mode) ? LocalProfile.LadderFormat(pending.Mode) : LocalProfile.StandardFormat;
+            var playerLadder = profile.LadderFor(formatName);
+            var ranked = profile.RankedHistoryFor(formatName);
             LadderPosition position;
             double rating;
             int wins;

@@ -1,0 +1,128 @@
+using System;
+using System.IO;
+using System.Linq;
+using SabberStoneCore.Enums;
+using SabberStoneCore.Model;
+
+// The Classic era through The Grand Tournament in the save: a Classic deck that carries the era (ClassicTgtFormat), its
+// own match modes, ladder, Casual rating and milestones, and the match it starts.
+internal static partial class Program
+{
+    private static void ClassicTgtProfileProof(string directory)
+    {
+        Check(LocalDecks.ClassicTgtEnabled && LocalDecks.ClassicTgtExpansionCards.Value.Length > 300
+            && LocalDecks.ClassicTgtExpansionCards.Value.All(c => c.Collectible && !c.Id.StartsWith("VAN_", StringComparison.Ordinal)),
+            "the era adds the collectible Naxxramas, GvG, Blackrock and TGT cards");
+        Check(LocalDecks.IsClassicTgtExpansionCard("GVG_087") && LocalDecks.IsLegalClassicTgtCard("GVG_087")
+            && !LocalDecks.IsLegalClassicCard("GVG_087"), "era legality: an expansion card is legal only in the era");
+        Check(LocalDecks.IsLegalClassicTgtCard("VAN_EX1_116"), "era legality: Classic cards stay legal");
+        // The 2015 display (NativeClassicEra) reads the engine's era version: its text, cost and tribe.
+        var tgt = SabberStoneCore.Config.ClassicEra.GrandTournament;
+        var thunder = Cards.FromId("AT_051");
+        var auctioneer = LocalDecks.StoredCard("VAN_EX1_095");
+        Check(Cards.ForClassicEra(thunder, tgt).Text.Contains("(5)") && !thunder.Text.Contains("(5)")
+            && ReferenceEquals(Cards.ForClassicEra(thunder, SabberStoneCore.Config.ClassicEra.Launch), thunder)
+            && Cards.ForClassicEra(auctioneer, tgt).Cost == 6
+            && Cards.ForClassicEra(LocalDecks.StoredCard("VAN_EX1_006"), tgt)[SabberStoneCore.Enums.GameTag.CARDRACE] == (int)SabberStoneCore.Enums.Race.MECHANICAL
+            && ReferenceEquals(Cards.ForClassicEra(Cards.FromId("CS2_120"), tgt), Cards.FromId("CS2_120")),
+            "era display: 2015 text (Elemental Destruction), cost (Gadgetzan Auctioneer) and tribe (Alarm-o-Bot); unchanged cards stay");
+        Check(!LocalDecks.IsLegalClassicTgtCard("LOE_011") && !LocalDecks.IsLegalClassicTgtCard("CS2_120"),
+            "era legality: nothing after The Grand Tournament, no Core printings");
+        var unadmitted = LocalDecks.ClassicTgtExpansionCards.Value.Where(c => !LocalDecks.IsAdmittedWildCard(c.Id)).ToArray();
+        Check(unadmitted.Length > 0 && unadmitted.All(c => LocalCrafting.GetIneligibility(c.Id) == CraftIneligibility.None
+            || c.Rarity == Rarity.FREE), "era cards outside the Wild catalog are craftable");
+
+        string path = Path.Combine(directory, "classic-tgt.xml");
+        var options = new ProfileOptions { AllCards = true, InfiniteDust = true };
+        using (var created = new LocalProfile(path, options)) created.PersistNewProfile(options);
+        var starter = LocalDecks.ClassicStarters.Single(d => d.Hero == "HERO_08");
+        var opponent = LocalDecks.ClassicStarters.Single(d => d.Hero == "HERO_01");
+        // The Mage starter with two pairs swapped for era cards: Zombie Chow and a neutral common outside the Wild catalog.
+        string extra = unadmitted.Where(c => c.Class == CardClass.NEUTRAL && c.Rarity == Rarity.COMMON && c.Type == CardType.MINION)
+            .Select(c => c.Id).OrderBy(id => id, StringComparer.Ordinal).FirstOrDefault() ?? "GVG_082";
+        var pairs = starter.CardIds.Distinct().ToArray();
+        var eraCards = pairs.Skip(2).SelectMany(id => new[] { id, id })
+            .Concat(new[] { "FP1_001", "FP1_001", extra, extra }).ToArray();
+        Check(eraCards.Length == 30, "era test deck has 30 cards");
+        long eraId, classicId;
+        using (var p = new LocalProfile(path, options)) {
+            Check(eraCards.Distinct().All(id => p.OwnedCount(id) >= 2), "the All cards sandbox owns the era cards");
+            var draft = p.CreateDraft("Era Mage", starter.Hero, LocalProfile.ClassicTgtFormat);
+            eraId = draft.Id;
+            p.SaveDraft(draft.Id, draft.Name, draft.Hero, eraCards, draft.SortOrder);
+            Check(p.GetDraft(eraId).Format == LocalProfile.ClassicTgtFormat && p.IsDeckComplete(eraId), "complete TGT-era deck");
+            var classic = p.CreateDraft("Launch Mage", starter.Hero, LocalProfile.ClassicFormat);
+            classicId = classic.Id;
+            p.SaveDraft(classic.Id, classic.Name, classic.Hero, starter.CardIds, classic.SortOrder);
+            void Refuses(string what, Action action) {
+                try { action(); } catch (InvalidOperationException) { return; } catch (ArgumentException) { return; }
+                throw new Exception("accepted: " + what);
+            }
+            Refuses("an era card in a Launch Classic deck", () => p.SaveDraft(classicId, "Launch Mage", starter.Hero, eraCards, 1));
+            Refuses("a card after The Grand Tournament", () => p.SaveDraft(eraId, "Era Mage", starter.Hero, new[] { "LOE_011" }, 1));
+            Refuses("a Core printing in an era deck", () => p.SaveDraft(eraId, "Era Mage", starter.Hero, new[] { "CS2_120" }, 1));
+            Refuses("a Demon Hunter era deck", () => p.CreateDraft("bad", "HERO_10", LocalProfile.ClassicTgtFormat));
+            Refuses("sideboards in an era deck", () => p.SaveDraft(eraId, "Era Mage", starter.Hero, eraCards, 1,
+                new[] { new LocalSideboard { Source = eraCards[0] } }));
+            Check(p.GetDraft(eraId).Cards.SequenceEqual(eraCards), "refused saves leave the era deck unchanged");
+
+            var saved = p.GetDraft(eraId);
+            var snapshot = LocalProfile.PlayableDeck(saved.Name, saved.Hero, saved.Cards, saved.Sideboards, saved.Format);
+            Check(snapshot.IsClassic && snapshot.IsClassicTgt, "the saved era deck resolves as a Classic deck of the era");
+            NativeUIProjection.ValidateStart(p, "custom:" + eraId, snapshot, true);
+            var match = new NativeMatch((_, __) => { }, snapshot, opponent.Id, 23);
+            match.Start();
+            Check(match.IsClassicTgt && match.Game.FormatType == FormatType.FT_CLASSIC
+                && match.Game.ClassicEra == SabberStoneCore.Config.ClassicEra.GrandTournament,
+                "an era deck starts a Classic match in the TGT era against a Classic opponent");
+            var launch = new NativeMatch((_, __) => { }, starter, opponent.Id, 23);
+            launch.Start();
+            Check(!launch.IsClassicTgt && launch.Game.ClassicEra == SabberStoneCore.Config.ClassicEra.Launch, "a Launch Classic deck keeps the Launch era");
+
+            string eraKey = "custom:" + eraId;
+            Refuses("an era deck in a Launch Classic mode", () => p.Begin(eraKey, opponent.Id, 1, null, null, null, CasualRules.ClassicRanked));
+            Refuses("a Launch Classic deck in an era mode", () => p.Begin(starter.Id, opponent.Id, 1, null, null, null, CasualRules.ClassicTgtRanked));
+            int classicStars = p.ClassicLadder.StarIndex;
+            int i = 0;
+            while (p.ClassicTgtLadder.BestStarIndex < 15 && i++ < 60) {
+                var m = p.Begin(eraKey, opponent.Id, i, null, null, null, CasualRules.ClassicTgtRanked);
+                var r = p.Settle(m.Id, "Won", 10, false);
+                Check(r.Ladder != null && r.TierRewards.All(t => t.MilestoneId.StartsWith("classic-tgt-", StringComparison.Ordinal)
+                    && t.Grants.Any(g => g.Kind == LocalTierGrantKind.Pack && g.Ref == FairPackRules.Classic)), "era ranked receipt and milestones");
+                p.AcknowledgeRewardPresentation(m.Id);
+            }
+            Check(p.ClassicTgtLadder.BestStarIndex >= 15 && p.ClassicLadder.StarIndex == classicStars && p.ClassicRankedHistory.Count == 0
+                && p.ClassicTgtRankedHistory.Count == i && p.RankedHistoryFor(LocalProfile.ClassicTgtFormat).Count == i,
+                "the era ladder moves alone");
+            var casual = p.Begin(eraKey, opponent.Id, 99, null, null, null, CasualRules.ClassicTgtMode);
+            p.Settle(casual.Id, "Lost", 10, false);
+            p.AcknowledgeRewardPresentation(casual.Id);
+            Check(p.ClassicTgtCasualHistory.Count == 1 && p.ClassicCasualHistory.Count == 0 && p.ClassicTgtCasualRating < LadderRules.StartRating
+                && !p.ClassicCasualRating.Equals(p.ClassicTgtCasualRating), "the era keeps its own Casual rating");
+            p.SetPreferredPlayMode(false, LocalProfile.ClassicTgtFormat);
+            Check(p.IsClassicPreferred && p.IsClassicTgtPreferred && p.PreferredFormat == LocalProfile.ClassicTgtFormat, "era play preference");
+            p.SetPreferredPlayMode(true);
+            Check(p.PrefersCasual && p.IsClassicTgtPreferred, "switching to Casual keeps the era");
+            p.SetPreferredPlayMode(false, true);
+            Check(p.IsClassicTgtPreferred && !p.PrefersCasual, "choosing Classic keeps the era last played");
+            p.SetPreferredPlayMode(false, LocalProfile.ClassicFormat);
+            Check(p.IsClassicPreferred && !p.IsClassicTgtPreferred, "Launch Classic preference");
+        }
+        using (var p = new LocalProfile(path, options)) {
+            Check(p.GetDraft(eraId).Format == LocalProfile.ClassicTgtFormat && p.IsDeckComplete(eraId)
+                && p.ClassicTgtRankedHistory.Count > 0 && p.ClassicTgtCasualHistory.Count == 1,
+                "the era deck, ladder and history survive a reload");
+        }
+        // Tamper: an era milestone moved onto the Launch Classic ladder is refused on load.
+        var xml = System.Xml.Linq.XDocument.Load(path);
+        var floors = xml.Root.Element("ClassicTgtLadderState")?.Element("FloorsRewarded");
+        Check(floors != null && floors.Elements().Any(), "the era ladder stores its rewarded floors");
+        xml.Root.Element("ClassicTgtLadderState").Element("FloorsRewarded").Elements().First().Remove();
+        string tampered = Path.Combine(directory, "classic-tgt-tampered.xml");
+        xml.Save(tampered);
+        bool refused = false;
+        try { using (new LocalProfile(tampered, options)) { } } catch (InvalidOperationException) { refused = true; }
+        Check(refused, "era milestone history must match its receipts");
+        Console.WriteLine("PASS Classic TGT era profile: legality, crafting, era decks, era match, ladder/Casual/milestone isolation, preference, reload, tamper");
+    }
+}

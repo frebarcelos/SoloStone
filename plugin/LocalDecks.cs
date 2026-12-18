@@ -46,21 +46,26 @@ public sealed class LocalDeck
     }
     public List<string> CardIds => cards.ToList();
     internal bool IsClassic { get; }
+    // A Classic deck of the era through The Grand Tournament (LocalProfile.ClassicTgtFormat): the client shows it as
+    // Classic, and the match plays GameConfig.ClassicEra.GrandTournament.
+    internal bool IsClassicTgt { get; }
     internal bool IsWild { get; }
     internal bool Drafted { get; }
     internal LocalDeck(string id, string name, string hero, string opponent, string strategy, DeckStyle style,
-        string[] pairs, string[] singles = null, string source = null, bool classic = false, bool wild = false, bool drafted = false)
+        string[] pairs, string[] singles = null, string source = null, bool classic = false, bool wild = false, bool drafted = false,
+        bool classicTgt = false)
     {
         Id = id; Name = name; Hero = hero; Opponent = opponent; Strategy = strategy; Style = style; Source = source;
-        IsClassic = classic;
+        IsClassic = classic || classicTgt;
+        IsClassicTgt = classicTgt;
         IsWild = wild;
         Drafted = drafted;
         cards = pairs.SelectMany(card => new[] { card, card }).Concat(singles ?? new string[0]).ToArray();
         LocalDecks.ValidateFabled(cards);
     }
-    internal LocalDeck(string name, string hero, string[] cardIds, bool classic = false, bool wild = false)
+    internal LocalDeck(string name, string hero, string[] cardIds, bool classic = false, bool wild = false, bool classicTgt = false)
     {
-        IsClassic = classic; IsWild = wild; Id = "custom"; Name = name; Hero = hero; Opponent = "Custom deck"; Strategy = "Custom deck";
+        IsClassic = classic || classicTgt; IsClassicTgt = classicTgt; IsWild = wild; Id = "custom"; Name = name; Hero = hero; Opponent = "Custom deck"; Strategy = "Custom deck";
         Style = DeckStyle.Value; Source = null; cards = cardIds.ToArray();
         LocalDecks.ValidateFabled(cards);
     }
@@ -73,7 +78,8 @@ public sealed class LocalDeck
         if (!IsClassic && result.Any(c => Cards.IsFormatLegal(c, SabberStoneCore.Enums.FormatType.FT_CLASSIC)))
             throw new InvalidOperationException("Mixed Classic deck: " + Id);
         SabberStoneCore.Actions.DeckbuildingRules.Validate(cards, sideboards,
-            IsClassic ? SabberStoneCore.Enums.FormatType.FT_CLASSIC : SabberStoneCore.Enums.FormatType.FT_WILD, drafted: Drafted);
+            IsClassic ? SabberStoneCore.Enums.FormatType.FT_CLASSIC : SabberStoneCore.Enums.FormatType.FT_WILD,
+            IsClassicTgt ? SabberStoneCore.Config.ClassicEra.GrandTournament : SabberStoneCore.Config.ClassicEra.Launch, drafted: Drafted);
 #endif
         return result;
     }
@@ -183,6 +189,27 @@ public static class LocalDecks
     internal static EngineCard StoredCard(string id) => id != null && id.StartsWith("VAN_", StringComparison.Ordinal)
         && ClassicLedger.Value.TryGetValue(id, out var card) ? card : Cards.FromId(id);
     public static bool IsLegalClassicCard(string id) => ClassicCompatibility.Enabled && id != null && classicIds.Value.Contains(id);
+    // The era through The Grand Tournament adds the collectible Naxxramas, Goblins vs Gnomes, Blackrock Mountain and
+    // The Grand Tournament cards to the Classic set. They keep their own ids: the match binds their 2015 versions.
+    private static readonly Lazy<EngineCard[]> classicTgtExpansionCards = new Lazy<EngineCard[]>(() =>
+#if ENGINE_SOURCE
+        // The engine's era rule decides (a card the era scripts, such as Steamwheedle Sniper, is implemented only there).
+        Cards.All.Where(c => c.Collectible && !Cards.IsFormatLegal(c, SabberStoneCore.Enums.FormatType.FT_CLASSIC)
+            && Cards.IsFormatLegal(c, SabberStoneCore.Enums.FormatType.FT_CLASSIC, SabberStoneCore.Config.ClassicEra.GrandTournament)).ToArray()
+#else
+        Array.Empty<EngineCard>()
+#endif
+    );
+    internal static Lazy<EngineCard[]> ClassicTgtExpansionCards => ClassicCompatibility.Enabled ? classicTgtExpansionCards : emptyClassicCards;
+    private static readonly Lazy<HashSet<string>> classicTgtIds = new Lazy<HashSet<string>>(() =>
+        new HashSet<string>(ClassicCards.Value.Concat(ClassicTgtExpansionCards.Value).Select(c => c.Id), StringComparer.Ordinal));
+    private static readonly Lazy<HashSet<string>> storedClassicTgtIds = new Lazy<HashSet<string>>(() =>
+        new HashSet<string>(ClassicLedger.Value.Keys.Concat(classicTgtExpansionCards.Value.Select(c => c.Id)), StringComparer.Ordinal));
+    internal static bool ClassicTgtEnabled => ClassicTgtExpansionCards.Value.Length != 0 && ClassicCards.Value.Length != 0;
+    private static readonly Lazy<HashSet<string>> classicTgtExpansionIds = new Lazy<HashSet<string>>(() =>
+        new HashSet<string>(classicTgtExpansionCards.Value.Select(c => c.Id), StringComparer.Ordinal));
+    public static bool IsClassicTgtExpansionCard(string id) => id != null && classicTgtExpansionIds.Value.Contains(id);
+    public static bool IsLegalClassicTgtCard(string id) => ClassicCompatibility.Enabled && id != null && classicTgtIds.Value.Contains(id);
     private static readonly Lazy<EngineCard[]> wildCards = new Lazy<EngineCard[]>(() =>
 #if ENGINE_SOURCE
         SabberStoneCore.Loader.WildCatalog.AdmittedIds.Select(Cards.FromId).Where(c => c != null).ToArray()
@@ -244,6 +271,13 @@ public static class LocalDecks
         if (boards != null && boards.Any()) throw new InvalidOperationException("Classic decks do not have sideboards.");
         if (!stored && ClassicStarters.Count == 0) throw new InvalidOperationException("Classic is unavailable on this client.");
         return CreateCustom(name, hero, ids, ClassicHeroes, stored ? (IEnumerable<string>)ClassicLedger.Value.Keys : classicIds.Value, complete, classic: true);
+    }
+
+    internal static LocalDeck ClassicTgtDraft(string name, string hero, string[] ids, IEnumerable<LocalSideboard> boards, bool complete, bool stored = false)
+    {
+        if (boards != null && boards.Any()) throw new InvalidOperationException("Classic decks do not have sideboards.");
+        if (!stored && (ClassicStarters.Count == 0 || !ClassicTgtEnabled)) throw new InvalidOperationException("The Grand Tournament era is unavailable on this client.");
+        return CreateCustom(name, hero, ids, ClassicHeroes, stored ? storedClassicTgtIds.Value : classicTgtIds.Value, complete, classicTgt: true);
     }
 
     private static bool IsImplementedPlayerHero(string id)
@@ -1369,8 +1403,10 @@ public static class LocalDecks
         CreateCustom(name, hero, ids, heroes, knownCards.Select(card => card.Id), requireComplete);
 
     private static LocalDeck CreateCustom(string name, string hero, IEnumerable<string> ids,
-        IEnumerable<string> heroes, IEnumerable<string> knownIds, bool requireComplete, bool allowStoredCopyOverflow = false, bool classic = false, bool wild = false)
+        IEnumerable<string> heroes, IEnumerable<string> knownIds, bool requireComplete, bool allowStoredCopyOverflow = false, bool classic = false, bool wild = false,
+        bool classicTgt = false)
     {
+        classic |= classicTgt;
         if (!ValidDeckName(name))
             throw new ArgumentException("Deck name must contain 1 to 32 visible characters.");
         if (ids == null) throw new ArgumentNullException(nameof(ids));
@@ -1391,7 +1427,7 @@ public static class LocalDecks
             throw new InvalidOperationException("Deck exceeds the playable copy limit.");
         if (!classic && !allowStoredCopyOverflow && !LocalCardCatalog.WithinCopyLimits(cardIds))
             throw new InvalidOperationException("Deck exceeds the playable copy limit across printings.");
-        return new LocalDeck(name, hero, cardIds, classic, wild);
+        return new LocalDeck(name, hero, cardIds, classic, wild, classicTgt);
     }
 
     // The vendor enum lacks Demon Hunter; stored heroes need no loaded definition.

@@ -11,7 +11,7 @@ public sealed partial class LocalProfile
 
     public LocalCustomDeck CreateDraftFromCode(string name, string hero, IEnumerable<string> ids, IEnumerable<LocalSideboard> sideboards, string format)
     {
-        if (format != ClassicFormat && format != StandardFormat && format != WildFormat) throw new ArgumentException("Unknown deck format.");
+        if (!IsDeckFormat(format)) throw new ArgumentException("Unknown deck format.");
         var boards = (sideboards ?? Enumerable.Empty<LocalSideboard>()).Select(Copy).ToList();
         LocalDeck draft = LedgerDeck(name, hero, ids, boards, false, format);
         if (!LocalCardCatalog.WithinCopyLimits(draft.CardIds))

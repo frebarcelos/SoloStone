@@ -110,7 +110,8 @@ internal static class NativeClassicFormatUi
     private static void FilterClassicDeck(CollectionPageManager __instance, CollectionDeck __0)
     {
         if (NativeUIProbe.IsolatedLaunch && __0?.FormatType == FormatType.FT_CLASSIC)
-            __instance.FilterByCardSets(new System.Collections.Generic.List<TAG_CARD_SET> { TAG_CARD_SET.VANILLA }, false);
+            __instance.FilterByCardSets(NativeUIProbe.IsClassicTgtDeck(__0) ? new System.Collections.Generic.List<TAG_CARD_SET>(NativeUIProbe.ClassicTgtSets)
+                : new System.Collections.Generic.List<TAG_CARD_SET> { TAG_CARD_SET.VANILLA }, false);
     }
 
     // The card info pane has no Classic theme assets in this client; use the Standard pane theme
