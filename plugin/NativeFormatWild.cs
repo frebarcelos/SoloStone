@@ -29,6 +29,9 @@ internal static partial class NativeUIProbe
                     typeof(System.Collections.Generic.List<DeckRule.RuleType>), typeof(RuleInvalidReason).MakeByRefType() }),
                 postfix: new HarmonyMethod(typeof(NativeUIProbe), nameof(ClassicTgtDeckValid)));
         }
+        harmony.Patch(Required(typeof(CollectionDeck), "IsEntityDefValid", new[] { typeof(EntityDef), typeof(CollectionDeckSlot),
+                typeof(bool), typeof(bool), typeof(bool), typeof(FormatType?) }),
+            postfix: new HarmonyMethod(typeof(NativeUIProbe), nameof(ClassicTgtEntityValid)));
         // The league lock draws the "Banned" ribbon and refuses the tile; an era deck's expansion cards pass it.
         harmony.Patch(Required(typeof(RankMgr), "IsCardLockedInCurrentLeague", new[] { typeof(EntityDef) }),
             postfix: new HarmonyMethod(typeof(NativeUIProbe), nameof(ClassicTgtLeagueLock)));

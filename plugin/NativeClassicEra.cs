@@ -72,6 +72,25 @@ internal static partial class NativeUIProbe
         catch (Exception error) { log.LogWarning("NATIVE_CLASSIC_ERA deck validity unchanged: " + error.Message); }
     }
 
+    // Postfix of CollectionDeck.IsEntityDefValid, which refuses every Wild card outside a Wild deck before it asks the deck
+    // rules (the red tile and the short card count). For an era expansion card in an era deck it asks again against Wild,
+    // so ownership, copies and the other checks still apply.
+    [ThreadStatic] private static bool classicTgtRevalidating;
+    private static void ClassicTgtEntityValid(CollectionDeck __instance, EntityDef __0, CollectionDeckSlot __1, bool __2, bool __3, bool __4,
+        FormatType? __5, ref bool __result)
+    {
+        if (__result || classicTgtRevalidating || __0 == null || (__5 ?? __instance.FormatType) != FormatType.FT_CLASSIC
+            || !LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !IsClassicTgtDeck(__instance)) return;
+        classicTgtRevalidating = true;
+        try
+        {
+            __result = __instance.IsEntityDefValid(__0, __1, __2, __3, __4, FormatType.FT_WILD);
+            if (__result && classicTgtRulesLogged.Add("entity")) log.LogInfo("NATIVE_CLASSIC_ERA valid " + __0.GetCardId() + " in era deck " + __instance.ID);
+        }
+        catch (Exception error) { log.LogWarning("NATIVE_CLASSIC_ERA card validity unchanged: " + error.Message); }
+        finally { classicTgtRevalidating = false; }
+    }
+
     // Postfix of RankMgr.IsCardLockedInCurrentLeague: the client's league lock (the "Banned" ribbon, and a tile that
     // cannot be added) knows only today's formats, so an era expansion card is never locked while an era deck is edited.
     private static void ClassicTgtLeagueLock(EntityDef __0, ref bool __result)
