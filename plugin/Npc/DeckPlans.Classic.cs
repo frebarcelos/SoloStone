@@ -7,11 +7,26 @@ public static partial class DeckPlans
     internal const string Miracle = "npc-classic-miracle-rogue", Savage = "npc-classic-savage-combo",
         Freeze = "npc-classic-alexstrasza-freeze", Handlock = "npc-classic-molten-handlock";
 
+    // The era through The Grand Tournament's lists of the same archetypes play the same hand-written plans (on the era
+    // bench they helped Freeze and Handlock).
+    internal static string ClassicArchetype(string deckId)
+    {
+        switch (deckId)
+        {
+            // The era's Miracle list keeps its derived plan: on the 2026-12-18 bench the Launch overlay lost all 12 of its games.
+            case Miracle: return Miracle;
+            case Savage: case "npc-classic-tgt-combo-druid": return Savage;
+            case Freeze: case "npc-classic-tgt-freeze-mage": return Freeze;
+            case Handlock: case "npc-classic-tgt-handlock": return Handlock;
+            default: return null;
+        }
+    }
+
     internal static DeckPlan ClassicOverlay(string deckId)
     {
         string[] keeps;
         CardRoleEntry[] roles;
-        switch (deckId)
+        switch (ClassicArchetype(deckId))
         {
             case Miracle:
                 keeps = new[] { "VAN_CS2_072", "VAN_CS2_074", "VAN_EX1_134", "VAN_EX1_095" };
@@ -42,7 +57,7 @@ public static partial class DeckPlans
         IEnumerable<FairCard> secrets)
     {
         bool Has(string id) => hand.Any(c => c.CardId == id);
-        switch (deckId)
+        switch (ClassicArchetype(deckId))
         {
             case Miracle:
                 double draw = own.Board.Any(c => c.CardId == "VAN_EX1_095")

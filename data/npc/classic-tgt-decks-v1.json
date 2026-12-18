@@ -3,6 +3,7 @@
  "libraryVersion": 1,
  "activeMeta": "classic-tgt",
  "_source": "Lists of the Classic era through The Grand Tournament (Naxxramas, Goblins vs Gnomes, Blackrock Mountain, The Grand Tournament; August 2014 to August 2015), written from the period's known archetypes, with a budget list per class for the lower bands and one Casual list per class.",
+ "_bench": "2026-12-18 TGT-era stability gauntlet: 216 Skilled games in the era, each list paired with three others on both seats; 0 errors, 0 unfinished, 0 driver fallbacks. The pilot plays the combo lists weakest (Miracle Rogue 2 of 12, Tempo Mage 3 of 12, Freeze Mage 2 of 10 before it took the Launch Freeze plan).",
  "decks": [
   {
    "id": "npc-classic-tgt-shield-wall",

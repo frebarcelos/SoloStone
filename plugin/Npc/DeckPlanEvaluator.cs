@@ -19,8 +19,7 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
     public DeckPlanEvaluator(DeckPlan plan, BrainOptions brain = null)
     {
         Plan = plan ?? throw new ArgumentNullException(nameof(plan)); Brain = brain;
-        hasClassicOverlay = plan.DeckId == DeckPlans.Miracle || plan.DeckId == DeckPlans.Savage
-            || plan.DeckId == DeckPlans.Freeze || plan.DeckId == DeckPlans.Handlock;
+        hasClassicOverlay = DeckPlans.ClassicArchetype(plan.DeckId) != null;
         k = brain == null ? BrainScales.Identity : new BrainScales(brain, plan.DeckId);
         ownLifeBreaks = LifeBreaks(plan.AggressionCurve.Select(p => p.OwnLifeAtMost));
         enemyLifeBreaks = LifeBreaks(plan.AggressionCurve.Select(p => p.OpponentLifeAtMost));
