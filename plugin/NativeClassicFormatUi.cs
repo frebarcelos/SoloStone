@@ -51,6 +51,11 @@ internal static class NativeClassicFormatUi
             postfix: new HarmonyMethod(typeof(NativeUIProbe), nameof(NativeUIProbe.AllowClassicClipboardPaste)));
         harmony.Patch(AccessTools.Method(typeof(CollectionPageManager), "UpdateFiltersForDeck"),
             prefix: new HarmonyMethod(typeof(NativeClassicFormatUi), nameof(FilterClassicDeck)));
+        // The tray's Classic item (VANILLA) is applied after UpdateFiltersForDeck: for a deck of the era through The Grand
+        // Tournament it shows the era's sets instead, or the era's Naxxramas, GvG, Blackrock and TGT cards never appear.
+        harmony.Patch(AccessTools.Method(typeof(CollectionManagerDisplay), "ShowSetFilterCards",
+            new[] { typeof(System.Collections.Generic.List<TAG_CARD_SET>), typeof(System.Collections.Generic.List<int>), typeof(bool) }),
+            prefix: new HarmonyMethod(typeof(NativeClassicFormatUi), nameof(ClassicTgtSetFilter)));
         harmony.Patch(AccessTools.Method(typeof(CardInfoPane), "UpdateContent", Type.EmptyTypes),
             prefix: new HarmonyMethod(typeof(NativeClassicFormatUi), nameof(BeginCardInfoPaneUpdate)),
             finalizer: new HarmonyMethod(typeof(NativeClassicFormatUi), nameof(EndCardInfoPaneUpdate)));
@@ -110,8 +115,27 @@ internal static class NativeClassicFormatUi
     private static void FilterClassicDeck(CollectionPageManager __instance, CollectionDeck __0)
     {
         if (NativeUIProbe.IsolatedLaunch && __0?.FormatType == FormatType.FT_CLASSIC)
-            __instance.FilterByCardSets(NativeUIProbe.IsClassicTgtDeck(__0) ? new System.Collections.Generic.List<TAG_CARD_SET>(NativeUIProbe.ClassicTgtSets)
+        {
+            bool tgt = NativeUIProbe.IsClassicTgtDeck(__0);
+            if (tgt != lastFilterTgt || __0.ID != lastFilterDeck)
+                log?.LogInfo("NATIVE_CLASSIC_ERA deck=" + __0.ID + " era=" + (tgt ? "tgt" : "launch") + " filter=" + (tgt ? "VANILLA,FP1,PE1,BRM,TGT" : "VANILLA"));
+            lastFilterTgt = tgt; lastFilterDeck = __0.ID;
+            __instance.FilterByCardSets(tgt ? new System.Collections.Generic.List<TAG_CARD_SET>(NativeUIProbe.ClassicTgtSets)
                 : new System.Collections.Generic.List<TAG_CARD_SET> { TAG_CARD_SET.VANILLA }, false);
+        }
+    }
+    private static bool lastFilterTgt;
+    private static long lastFilterDeck;
+
+    private static void ClassicTgtSetFilter(ref System.Collections.Generic.List<TAG_CARD_SET> __0)
+    {
+        try
+        {
+            if (!NativeUIProbe.IsolatedLaunch || __0 == null || __0.Count != 1 || __0[0] != TAG_CARD_SET.VANILLA
+                || !NativeUIProbe.EditingClassicTgt) return;
+            __0 = new System.Collections.Generic.List<TAG_CARD_SET>(NativeUIProbe.ClassicTgtSets);
+        }
+        catch (Exception error) { log?.LogWarning("NATIVE_CLASSIC_ERA set filter unchanged: " + error.Message); }
     }
 
     // The card info pane has no Classic theme assets in this client; use the Standard pane theme
