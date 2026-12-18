@@ -81,8 +81,8 @@ namespace SabberStoneCore.CardSets
 
         // Cards whose behaviour is rewritten below (the rest change by data alone).
         private static readonly string[] Scripted = {
-            "VAN_EX1_536", "VAN_EX1_549", "AT_019", "AT_036", "AT_036t", "AT_041", "AT_046", "AT_051", "BRM_034", "FP1_025",
-            "FP1_028e", "GVG_035", "GVG_056", "GVG_066", "GVG_072", "GVG_087",
+            "VAN_EX1_536", "VAN_EX1_549", "AT_019", "AT_025", "AT_036", "AT_036t", "AT_041", "AT_046", "AT_051", "BRM_034", "FP1_025",
+            "FP1_028e", "GVG_007", "GVG_035", "GVG_056", "GVG_066", "GVG_072", "GVG_087",
             "VAN_HERO_05bp", "VAN_HERO_05bp2", "DS1h_292", "AT_132_HUNTER",
         };
 
@@ -134,6 +134,10 @@ namespace SabberStoneCore.CardSets
                 case "AT_019":
                     card.Power = new Power { DeathrattleTask = new SummonTask("AT_019", SummonSide.DEATHRATTLE) };
                     break;
+                // Dark Bargain needed two enemy minions, as its card data still says.
+                case "AT_025":
+                    card.SetPlayRequirements(new Dictionary<PlayReq, int> { [PlayReq.REQ_MINIMUM_ENEMY_MINIONS] = 2 });
+                    break;
                 // Anub'arak returned to its owner's hand and left a plain 4/4 Nerubian (rework 27.2.0.183876).
                 case "AT_036":
                     card.Power = new Power { DeathrattleTask = ComplexTask.Create(
@@ -181,6 +185,11 @@ namespace SabberStoneCore.CardSets
                 // Undertaker gained only Attack (2.1.0.7628 to 20.0.0.77662).
                 case "FP1_028e":
                     card.Power = new Power { Enchant = new OngoingEnchant(Effects.Attack_N(1)) };
+                    break;
+                // Flame Leviathan hit every character when drawn, Mechs included (the Mech exemption came later).
+                case "GVG_007":
+                    card.Power = new Power { TopdeckTask = ComplexTask.Create(
+                        new IncludeTask(EntityType.ALL), new DamageTask(2, EntityType.STACK)) };
                     break;
                 // Malorne shuffled itself into its owner's deck.
                 case "GVG_035":

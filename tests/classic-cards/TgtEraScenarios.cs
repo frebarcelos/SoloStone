@@ -20,6 +20,10 @@ internal static class TgtEraScenarios
         game.StartGame();
         Pools(game, config, launchDeck);
         Scripted();
+        TgtEraVerifyNaxxBrm.Run();
+        TgtEraVerifyGvg.Run();
+        TgtEraVerifyTgt1.Run();
+        TgtEraVerifyTgt2.Run();
         Console.WriteLine("PASS TGT era legality, variants, pools, snapshots and rewritten cards");
     }
 
@@ -230,6 +234,15 @@ internal static class TgtEraScenarios
         Console.WriteLine("PASS era Tuskarr Totemic");
 
         SniperAndJusticar();
+
+        // Dark Bargain needs two enemy minions.
+        game = Fresh(); me = game.CurrentPlayer;
+        var bargain = Generic.DrawCard(me, Cards.FromId("AT_025"));
+        Summon(me.Opponent, "AT_119");
+        if (bargain.IsPlayable) throw new InvalidDataException("Era Dark Bargain was playable with one enemy minion.");
+        Summon(me.Opponent, "AT_119");
+        if (!bargain.IsPlayable) throw new InvalidDataException("Era Dark Bargain was not playable with two enemy minions.");
+        Console.WriteLine("PASS era Dark Bargain");
     }
 
     // Steady Shot hits the enemy hero; with an unsilenced Steamwheedle Sniper it takes a target (any minion or the enemy

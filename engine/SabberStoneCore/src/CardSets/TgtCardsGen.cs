@@ -1794,10 +1794,11 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("AT_021", new CardDef(new Power
 			{
-				Trigger = TriggerBuilder
-					.Type(TriggerType.DISCARD)
-					.SetTask(new AddEnchantmentTask("AT_021e", EntityType.SOURCE))
-					.GetTrigger()
+				Trigger = new Trigger(TriggerType.DISCARD)
+				{
+					TriggerSource = TriggerSource.FRIENDLY,
+					SingleTask = new AddEnchantmentTask("AT_021e", EntityType.SOURCE)
+				}
 			}));
 
 			// --------------------------------------- MINION - WARLOCK

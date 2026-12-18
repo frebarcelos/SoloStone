@@ -16,7 +16,7 @@ namespace SabberStoneCore.CardSets.Client.Sets
             card.Implemented = true;
             card.ExcludeFromLegacyRandomPools = true;
             card.Power = new Power { PowerTask = new CustomTask((g, c, s, t, stack) => {
-                foreach (var recruit in c.BoardZone.GetAll().Where(m => m.Card.Id == "CS2_101t" || m.Card[(GameTag)3444] == 1))
+                foreach (var recruit in c.BoardZone.GetAll().Where(m => LifecycleRules.IsRecruit(m.Card)))
                     Generic.AddEnchantmentBlock(g, Cards.FromId("MEND_804e"), (IPlayable)s, recruit, 2, recruit.Health, 0);
             }) };
         }

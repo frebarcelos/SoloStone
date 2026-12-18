@@ -21,7 +21,7 @@ internal static class SyntheticCatalog
                 string id = i < minions.Length ? "VAN_" + minions[i]
                     : i < minions.Length + glowCards.Length ? "VAN_" + glowCards[i - minions.Length]
                     : i < minions.Length + glowCards.Length + baneOfDoomCards.Length ? baneOfDoomCards[i - minions.Length - glowCards.Length]
-                    : i == 502 ? "VAN_EX1_tk9" : $"VAN_fixture_{i}";
+                    : i == 502 ? "VAN_EX1_tk9" : i == 400 ? "VAN_CS2_101t" : $"VAN_fixture_{i}";
                 bool spell = id == "VAN_EX1_539" || id == "VAN_EX1_408" || id == "VAN_EX1_409" || id == "VAN_EX1_625" || id == "VAN_EX1_320";
                 root.Add(new XElement("Entity", new XAttribute("CardID", id), new XAttribute("ID", 990000 + i),
                     Tag(GameTag.CARD_SET, 1646), Tag(GameTag.CARDTYPE, (int)(spell ? CardType.SPELL : CardType.MINION)),
@@ -37,6 +37,10 @@ internal static class SyntheticCatalog
             crocolisk.SetAttributeValue("base", "CS2_120");
             crocolisk.Add(Tag(GameTag.CARDRACE, (int)Race.BEAST));
             crocolisk.Elements("Tag").Single(t => (int)t.Attribute("enumID") == (int)GameTag.HEALTH).Attribute("value").Remove();
+            // The client's Classic set has its own Silver Hand Recruit token (VAN_CS2_101t, 1/1), which Classic summons replace.
+            var recruit = root.Elements("Entity").Single(e => (string)e.Attribute("CardID") == "VAN_CS2_101t");
+            recruit.SetAttributeValue("base", "CS2_101t");
+            recruit.Elements("Tag").Single(t => (int)t.Attribute("enumID") == (int)GameTag.HEALTH).Attribute("value").Remove();
             root.SetAttributeValue("factsSha256", new string('0', 64));
             root.Save(path);
             try {

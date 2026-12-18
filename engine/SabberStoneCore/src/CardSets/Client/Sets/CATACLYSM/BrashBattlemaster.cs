@@ -1,3 +1,4 @@
+using SabberStoneCore.Actions;
 using SabberStoneCore.Auras;
 using SabberStoneCore.Conditions;
 using SabberStoneCore.Enchants;
@@ -23,7 +24,7 @@ namespace SabberStoneCore.CardSets.Client.Sets
         {
             card.Implemented = true;
             card.Power = new Power { Aura = new Aura(AuraType.HAND_AND_BOARD, "MEND_800e2") {
-                Condition = new SelfCondition(p => p is Minion && (p.Card.Id == "CS2_101t" || p.Card[(GameTag)3444] == 1))
+                Condition = new SelfCondition(p => p is Minion && LifecycleRules.IsRecruit(p.Card))
             } };
         }
 
