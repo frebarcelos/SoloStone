@@ -76,6 +76,7 @@ internal static class SyntheticCatalog
             var baneGame = new Game(config);
             baneGame.StartGame();
             TestBaneOfDoom(baneGame, variant);
+            TgtEraScenarios.Run(deck);
         }
         finally { File.Delete(path); }
     }
