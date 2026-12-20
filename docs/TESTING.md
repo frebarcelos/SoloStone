@@ -91,7 +91,9 @@ The output appends winner, half-turns, actions, driver fallbacks and diagnostics
 The adjacent `.actions` file records individual moves. Each move also records:
 - the opponent's and the player's board counts;
 - the side of the target (`own` or `enemy`);
-- the type of the source card.
+- the type of the source card;
+- the player's hand size and how many cards they could play;
+- `burn` for a spell that can hit the enemy hero, or `buff` for a pure buff spell.
 
 To audit passes on selected games, use
 `--classic-bench-audit` with a separate output path. It searches for lethal before each end turn

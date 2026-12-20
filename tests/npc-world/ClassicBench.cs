@@ -118,12 +118,15 @@ internal static class ClassicBench
                             fallbacks++;
                             if (diagnostics.Count < 8) diagnostics.Add(turn + "/" + i + " " + decision.Trace.FallbackReason);
                         }
+                        int playable = seat.Options().Count(t => t.PlayerTaskType == PlayerTaskType.PLAY_CARD);
+                        string spell = decision.Task.Source == null ? "" : CardText.BurnDamage(decision.Task.Source.Card.Id) > 0 ? "burn"
+                            : CardText.BuffOnly(decision.Task.Source.Card.Id) ? "buff" : "";
                         trace.WriteLine(string.Join("\t", fields[0], turn, i + 1, seat.BaseMana - seat.UsedMana,
                             seat.Hero.Health, seat.Opponent.Hero.Health, decision.Task.PlayerTaskType,
                             decision.Task.Source?.Card.Id, decision.Task.Target?.Card.Id, decision.Trace.Kind,
                             seat.Opponent.BoardZone.Count, seat.BoardZone.Count,
                             decision.Task.Target == null ? "" : decision.Task.Target.Controller == seat ? "own" : "enemy",
-                            decision.Task.Source?.Card.Type));
+                            decision.Task.Source?.Card.Type, seat.HandZone.Count, playable, spell));
                         if (audit && decision.Task.PlayerTaskType == PlayerTaskType.END_TURN)
                             AuditPass(game, NpcDeckLibrary.StyleFor(pair[i].Tags.Archetype), fields[0], trace);
                         if (!game.Process(decision.Task)) throw new InvalidOperationException("rejected " + decision.Task);
