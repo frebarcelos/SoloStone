@@ -265,7 +265,8 @@ public sealed class LethalJob : INodeJob
             .ToArray();
     }
 
-    internal static BotAction[] OrderedActions(FairBotState state) => state.Actions.OrderBy(a => Priority(a, state.Facts))
+    // A pure buff on an enemy minion never helps a kill; leaving it out keeps it out of a lethal line's filler steps.
+    internal static BotAction[] OrderedActions(FairBotState state) => TurnBeam.DropEnemyBuffs(state.Facts, state.Actions).OrderBy(a => Priority(a, state.Facts))
         .ThenBy(a => a.ToString(), StringComparer.Ordinal).ToArray();
 
     private static int Priority(BotAction action, FairFacts facts)

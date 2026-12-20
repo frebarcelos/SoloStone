@@ -73,7 +73,7 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
         double value = (w.OwnLife * k.OwnLife) * LifeUtility(life, turn, true)
             - (w.EnemyLife * k.EnemyLife) * LifeUtility(otherLife, turn, false)
             + BoardTotal(own, enemy, ref ownDraws, ref enemyDraws, true) * k.OwnBoard
-            - BoardTotal(enemy, own, ref enemyDraws, ref ownDraws, false) * k.EnemyBoard + Hand(hand)
+            - BoardTotal(enemy, own, ref enemyDraws, ref ownDraws, false) * k.EnemyBoard + Hand(hand, turn)
             + Math.Min(8, hand.Where(c => !c.Unknown && c.Cost <= Math.Min(10, own.BaseMana + 1))
                 .Sum(c => Math.Min(4, Math.Max(0, Cards.FromId(c.CardId).Cost - c.Cost)))) * k.Discount
             // Opponent resource value uses public capacity/debt only, never hidden hand demand.
@@ -198,16 +198,17 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
         if (card.CardId == "JAIL_457") return own.Board.Count > 0;
         return true;
     }
-    internal double Hand(IEnumerable<FairCard> cards)
+    internal double Hand(IEnumerable<FairCard> cards, int turn = -1)
     {
         if (Brain?.HandFlat == null)
-            return cards.Sum(c => c.Unknown ? 5.5 * k.UnknownCard : HandCard(c)) * k.Hand;
+            return cards.Sum(c => c.Unknown ? 5.5 * k.UnknownCard : HandCard(c, turn)) * k.Hand;
         int count = cards.Count();
         return (Math.Min(4, count) * Brain.HandFlat.Value + Math.Max(0, Math.Min(7, count) - 4) * Brain.HandTail) * k.Hand;
     }
-    private double HandCard(FairCard card)
+    private double HandCard(FairCard card, int turn = -1)
     {
         double generic = 2 + Math.Min(8, Math.Max(card.Cost, Cards.FromId(card.CardId).Cost)) * W.Hand;
+        if (HeldSpellValue) generic = Math.Max(generic, HeldSpellFloor(card, turn));
         if (DeathHeld && card.Held != null) return Math.Max(generic, HeldValue(card, true));
         // A held attack weapon promises the same charges as an equipped one, but still costs mana to equip.
         if (card.Type == CardType.WEAPON && card.Attack > 0)

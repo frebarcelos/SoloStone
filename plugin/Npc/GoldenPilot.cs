@@ -361,7 +361,8 @@ public sealed class GoldenDecisionJob : IGoldenDecisionJob, INpcThinkingCandidat
     public IReadOnlyList<BotAction> Candidates => GoldenData.Copy(
         (Result?.Candidates ?? validation?.Leaders ?? planner?.Leaders ?? new KeyValuePair<BotAction, double>[0])
             .OrderByDescending(p => p.Value).ThenBy(p => p.Key.ToString(), StringComparer.Ordinal).Select(p => p.Key)
-            .Concat(Lethal.Line.Take(1)).Concat(view.OrderedActions).Distinct().Take(3));
+            .Concat(Lethal.Line.Take(1)).Concat(pilot.Profile.Fixes.On("friendly-buffs") ? TurnBeam.DropEnemyBuffs(view.Facts, view.OrderedActions)
+                : view.OrderedActions).Distinct().Take(3));
     internal GoldenDecisionJob(GoldenPilot pilot, FairBotState view, GoldenContext context, GoldenPublicInputs inputs)
     {
         this.pilot = pilot; this.view = view; this.context = context; this.inputs = inputs ?? new GoldenPublicInputs();

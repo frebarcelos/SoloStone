@@ -155,6 +155,8 @@ internal sealed class TurnBeam : INodeJob
     private readonly DeckPlanEvaluator plan;
     private readonly GoldenPublicInputs inputs;
     private readonly bool endTurn, dedupe, prune, release, defensiveDiversity, allocation, faceTie, faceCounts;
+    // friendly-buffs (AiFixes): a spell that only gives a minion stats or keywords is never cast on an enemy minion.
+    private readonly bool friendlyBuffs;
     private readonly long rootEnemyLife;
     private readonly HashSet<int> rootFriendlyMinions;
     private readonly int cap, width;
@@ -185,8 +187,9 @@ internal sealed class TurnBeam : INodeJob
     internal TurnBeam(FairBotState state, Func<FairBotState, double> evaluate, int cap, int width,
         bool endTurn, DeckPlanEvaluator plan = null, GoldenPublicInputs inputs = null, bool dedupe = false, bool prune = false,
         BotAction firstAction = null, IEnumerable<int> heldSources = null, bool defensiveDiversity = false, bool attackAllocation = false,
-        bool faceTieBreak = false)
+        bool faceTieBreak = false, bool friendlyBuffs = false)
     {
+        this.friendlyBuffs = friendlyBuffs;
         allocation = attackAllocation && !endTurn && state.Facts.Opponent.Board.Count > 0;
         faceTie = faceTieBreak && !endTurn;
         if (faceTie) {
@@ -338,6 +341,7 @@ internal sealed class TurnBeam : INodeJob
                 (firstAction == null || node.Actions.Count > 0 || a.Equals(firstAction))
                 && (a.Type != PlayerTaskType.PLAY_CARD || !heldSources.Contains(a.Source))).ToArray(); node.Expanded = true;
             if (prune) legal = Prune(node.State.Facts, legal);
+            if (friendlyBuffs) legal = DropEnemyBuffs(node.State.Facts, legal);
             if (!endTurn && (firstAction == null || node.Actions.Count > 0)
                 && (legal.Any(a => a.Type == PlayerTaskType.END_TURN) || legal.Length == 0)) Leaves.Add(node);
             if (legal.Length == 0) { node.Completed = true; if (endTurn) Leaves.Add(node); parent++; return; }
@@ -463,6 +467,18 @@ internal sealed class TurnBeam : INodeJob
             if (seen.Add(key)) kept.Add(a);
         }
         return kept.Count == legal.Length ? legal : kept.ToArray();
+    }
+    // Era playtests (2026-12-19): a priest cast Power Word: Shield on the player's minion only to draw. A pure buff spell
+    // aimed at an enemy minion is legal but never what a player means; the same card on a friendly minion stays.
+    // Spells only: a battlecry minion with only enemy targets must still be playable.
+    internal static BotAction[] DropEnemyBuffs(FairFacts f, BotAction[] legal)
+    {
+        if (f.Opponent.Board.Count == 0) return legal;
+        var enemies = new HashSet<int>(f.Opponent.Board.Select(c => c.EntityId));
+        var spells = f.Own.Hand.Where(c => !c.Unknown && c.Type == CardType.SPELL && CardText.BuffOnly(c.CardId)).Select(c => c.EntityId).ToArray();
+        if (spells.Length == 0) return legal;
+        var kept = legal.Where(a => a.Type != PlayerTaskType.PLAY_CARD || !enemies.Contains(a.Target) || !spells.Contains(a.Source)).ToArray();
+        return kept.Length == legal.Length ? legal : kept;
     }
     private static List<TurnLine> Distinct(List<TurnLine> ranked, int keep)
     {
@@ -611,7 +627,7 @@ public sealed class TurnPlannerJob : INodeJob
     public TurnPlannerJob(FairBotState state, NpcProfile profile, DeckPlan plan, int seed, int cap, IEnumerable<string> publiclyPlayed, GoldenPublicInputs inputs = null,
         BotAction firstAction = null, IEnumerable<int> heldSources = null, bool comparePass = false)
     {
-        this.comparePass = comparePass; root = state; this.profile = profile; evaluator = new DeckPlanEvaluator(plan, profile.Budget.Brain) { RecurringValue = profile.Fixes.On("recurring-value"), ZeroDoomed = profile.Fixes.On("doomed-minions"), DeathFixes = profile.Fixes, TriggerFixes = profile.Fixes, OwnDeckValue = profile.Fixes.On("own-deck-value") }; this.seed = seed;
+        this.comparePass = comparePass; root = state; this.profile = profile; evaluator = new DeckPlanEvaluator(plan, profile.Budget.Brain) { RecurringValue = profile.Fixes.On("recurring-value"), ZeroDoomed = profile.Fixes.On("doomed-minions"), DeathFixes = profile.Fixes, TriggerFixes = profile.Fixes, OwnDeckValue = profile.Fixes.On("own-deck-value"), HeldSpellValue = profile.Fixes.On("held-spell-value") }; this.seed = seed;
         this.cap = Math.Max(1, cap); played = (publiclyPlayed ?? Enumerable.Empty<string>()).ToArray();
         evaluator.SetOpponentEvidence(state.ReplyClass, played);
         if (evaluator.TriggerValue) evaluator.SetTriggerEvidence(state.OwnEvidence, state.OpponentEvidence);
@@ -653,7 +669,8 @@ public sealed class TurnPlannerJob : INodeJob
         Func<FairBotState, double> score = GoldenAblation.LegacyEval ? (Func<FairBotState, double>)(s => s.Evaluate()) : s => s.Evaluate(evaluator);
         beam = new TurnBeam(state, score, own, GoldenAblation.OwnBeamWidth > 0 ? GoldenAblation.OwnBeamWidth : profile.Budget.OwnBeamWidth, false, evaluator, inputs, profile.Budget.Dedupe,
             profile.Budget.Brain != null && profile.Budget.Brain.Prune, firstAction, heldSources,
-            (normalReplyLimit > 2 || refit && this.cap >= 3 * ReplyModel.SearchAllowance(MinReplySamples, profile.Budget.ReplyR, state.HasOwnSecrets) + verificationReserve + 2) && profile.Fixes.On("survival-scoring"), profile.Fixes.On("attack-allocation"), profile.Fixes.On("face-tiebreak"));
+            (normalReplyLimit > 2 || refit && this.cap >= 3 * ReplyModel.SearchAllowance(MinReplySamples, profile.Budget.ReplyR, state.HasOwnSecrets) + verificationReserve + 2) && profile.Fixes.On("survival-scoring"), profile.Fixes.On("attack-allocation"), profile.Fixes.On("face-tiebreak"),
+            profile.Fixes.On("friendly-buffs"));
         Result = new PlannedTurn { Value = state.Evaluate(evaluator), Stop = SearchStop.Nodes };
     }
     // Fewer samples of an unchanged reply beat no reply: K4/R160 agreed with K14 on the diagnosed position, and K1 swung

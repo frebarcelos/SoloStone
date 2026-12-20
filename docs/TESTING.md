@@ -83,8 +83,17 @@ same seed for a paired game. The recipe input may be empty for curated decks. Fo
 recipe adaptation, supply its base NPC deck ID and the selected native template's 30 space-separated
 card IDs in ordinal order as two tab-separated fields. Keep these client-derived inputs private.
 
+Two optional fields, sixth and seventh, choose the brain of each seat. `base` or an empty field keeps the
+skill's brain. A name selects a brain from the JSON file given with `--brains <file>`. `-<fix>[~<fix>...]`
+keeps the skill's brain with those AI fixes turned off, so a fix can be measured against the AI without it.
+
 The output appends winner, half-turns, actions, driver fallbacks and diagnostics to each schedule row.
-The adjacent `.actions` file records individual moves. To audit passes on selected games, use
+The adjacent `.actions` file records individual moves. Each move also records:
+- the opponent's and the player's board counts;
+- the side of the target (`own` or `enemy`);
+- the type of the source card.
+
+To audit passes on selected games, use
 `--classic-bench-audit` with a separate output path. It searches for lethal before each end turn
 and records a witness only when the line also wins on an exact copy of the authoritative position.
 

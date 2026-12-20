@@ -13,7 +13,7 @@ public sealed partial class DeckPlanEvaluator
     // The evaluator a search on this profile uses, for the search-free fallbacks: they read the same flags or none of them.
     internal static DeckPlanEvaluator ForFallback(DeckPlan plan, NpcProfile profile) =>
         profile.Fixes.On("death-value") && profile.Fixes.On("death-chip")
-            ? new DeckPlanEvaluator(plan, profile.Budget.Brain) { RecurringValue = profile.Fixes.On("recurring-value"), ZeroDoomed = profile.Fixes.On("doomed-minions"), DeathFixes = profile.Fixes, TriggerFixes = profile.Fixes, OwnDeckValue = profile.Fixes.On("own-deck-value") }
+            ? new DeckPlanEvaluator(plan, profile.Budget.Brain) { RecurringValue = profile.Fixes.On("recurring-value"), ZeroDoomed = profile.Fixes.On("doomed-minions"), DeathFixes = profile.Fixes, TriggerFixes = profile.Fixes, OwnDeckValue = profile.Fixes.On("own-deck-value"), HeldSpellValue = profile.Fixes.On("held-spell-value") }
             : null;
     internal AiFixes DeathFixes
     {

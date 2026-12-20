@@ -29,8 +29,21 @@ internal static class ClassicBench
             trace.WriteLine(key + "\tconfirmed-pass-lethal\t" + game.Turn + "\t" + seat.PlayerId + "\t" + string.Join(" ", result.Line));
     }
 
-    internal static void Run(string schedule, string recipes, string log, bool audit)
+    // Optional brains file: a JSON object of named brains, each shaped like a skill tier's `budget.brain`. A schedule row's
+    // optional sixth and seventh fields name the brain of the first and second seat; `base` (or no field) is the tier's own,
+    // and `-<fix>[~<fix>...]` is the tier's own with those AI fixes off.
+    private static Dictionary<string, BrainOptions> Brains(string path)
     {
+        var brains = new Dictionary<string, BrainOptions>(StringComparer.Ordinal);
+        if (path == null) return brains;
+        foreach (var pair in NpcWorldJson.Object(NpcWorldJson.Parse(File.ReadAllText(path))))
+            brains.Add(pair.Key, SkillCatalog.ParseBrain(new Dictionary<string, object> { ["brain"] = pair.Value }));
+        return brains;
+    }
+
+    internal static void Run(string schedule, string recipes, string log, bool audit, string brainsPath = null)
+    {
+        var brains = Brains(brainsPath);
         if (LocalDecks.ClassicCards.Value.Length == 0)
             throw new InvalidOperationException("Set SOLOSTONE_CLASSIC_MATCH_CACHE to the installed Classic catalog before benchmarking.");
         var library = NpcDeckLibrary.Parse(Program.Data("classic-decks-v1.json"));
@@ -69,9 +82,17 @@ internal static class ClassicBench
                         SkipMulligan = false, History = true, Logging = false, EnableCorpses = false,
                         ClassicEra = tgt ? ClassicEra.GrandTournament : ClassicEra.Launch });
                     var plans = pair.Select(AutoDeckPlan.Derive).ToArray();
-                    var profiles = pair.Select(d => new NpcProfile(d.Id, 1, d.Name, d.Id, null, 0,
-                        NpcCatalog.All[0].Personality, skill.Budget, d.EffectivePlanId, fixes: new AiFixes().ForSoftmax(skill.Temperature))).ToArray();
-                    var pilots = profiles.Select((p, i) => SkilledPilot.Wrap(p, skill, seed, plans[i])).ToArray();
+                    var seatBrains = new[] { fields.Length > 5 ? fields[5] : "base", fields.Length > 6 ? fields[6] : "base" };
+                    // A seat brain `-<fix>[~<fix>...]` plays the tier's own brain with those AI fixes switched off.
+                    var profiles = pair.Select((d, i) => new NpcProfile(d.Id, 1, d.Name, d.Id, null, 0, NpcCatalog.All[0].Personality,
+                        seatBrains[i] == "base" || seatBrains[i].StartsWith("-", StringComparison.Ordinal) ? skill.Budget
+                            : skill.Budget.WithBrain(brains[seatBrains[i]]), d.EffectivePlanId,
+                        fixes: new AiFixes(seatBrains[i].StartsWith("-", StringComparison.Ordinal) ? seatBrains[i].Substring(1).Split('~') : null)
+                            .ForSoftmax(skill.Temperature))).ToArray();
+                    // SkilledPilot.Wrap takes the budget from the skill, so a seat's brain rides on its own copy of the tier.
+                    var seatSkills = profiles.Select(p => p.Budget == skill.Budget ? skill : new SkillProfile(skill.Id, skill.Tier, skill.RatingMin,
+                        skill.RatingMax, p.Budget, skill.Temperature, skill.TopN, skill.ReplyBlendScale, skill.Mistakes, skill.SoftmaxMaxValueLoss)).ToArray();
+                    var pilots = profiles.Select((p, i) => SkilledPilot.Wrap(p, seatSkills[i], seed, plans[i])).ToArray();
                     var indices = new int[2];
                     game.StartGame();
                     var seats = new[] { game.Player1, game.Player2 };
@@ -80,7 +101,7 @@ internal static class ClassicBench
                         var view = new MulliganView(seat.Choice.Choices.Select(id => new MulliganCard(id,
                             game.IdEntityDic[id].Card.Id, game.IdEntityDic[id].Card.Cost)), seat != game.FirstPlayer,
                             pair[i].ExpandedCardIds(), seat.Opponent.Hero.Card.Class);
-                        var policy = new SkilledMulligan(plans[i], skill, StableSeed.Derive(seed, SkilledPilot.StableHash(profiles[i].Id), 0x4D554C));
+                        var policy = new SkilledMulligan(plans[i], seatSkills[i], StableSeed.Derive(seed, SkilledPilot.StableHash(profiles[i].Id), 0x4D554C));
                         if (!game.Process(ChooseTask.Mulligan(seat, BotDriver.Mulligan(view, policy).ToList())))
                             throw new InvalidOperationException("mulligan rejected");
                     }
@@ -99,7 +120,10 @@ internal static class ClassicBench
                         }
                         trace.WriteLine(string.Join("\t", fields[0], turn, i + 1, seat.BaseMana - seat.UsedMana,
                             seat.Hero.Health, seat.Opponent.Hero.Health, decision.Task.PlayerTaskType,
-                            decision.Task.Source?.Card.Id, decision.Task.Target?.Card.Id, decision.Trace.Kind));
+                            decision.Task.Source?.Card.Id, decision.Task.Target?.Card.Id, decision.Trace.Kind,
+                            seat.Opponent.BoardZone.Count, seat.BoardZone.Count,
+                            decision.Task.Target == null ? "" : decision.Task.Target.Controller == seat ? "own" : "enemy",
+                            decision.Task.Source?.Card.Type));
                         if (audit && decision.Task.PlayerTaskType == PlayerTaskType.END_TURN)
                             AuditPass(game, NpcDeckLibrary.StyleFor(pair[i].Tags.Archetype), fields[0], trace);
                         if (!game.Process(decision.Task)) throw new InvalidOperationException("rejected " + decision.Task);

@@ -158,20 +158,15 @@ public sealed class ClassifiedCard
 
 public static class CardRoleClassifier
 {
-    private static readonly Regex Markup = new Regex(@"<[^>]*>|\[x\]|[$#@]", RegexOptions.Compiled);
-    private static readonly Regex Damage = new Regex(@"deal (\d+) damage", RegexOptions.Compiled);
-    private static readonly Regex AllTargets = new Regex(@"(to|damage to) all (other |enemy |enemies|minions|characters)|to all enemies|all minions|all enemy minions|destroy all|each enemy|to all enemy", RegexOptions.Compiled);
-
     // Uses SabberStoneCore Cards.FromId (tags: TAUNT, RUSH, CHARGE, SECRET, spell damage text, draw, AoE targeting).
     public static ClassifiedCard Classify(string cardId)
     {
         var card = Cards.FromId(cardId) ?? throw new ArgumentException("Unknown card: " + cardId);
-        string text = Markup.Replace(card.Text ?? "", "").Replace('\n', ' ').ToLowerInvariant();
+        string text = CardText.PlainText(card);
         bool minion = card.Type == CardType.MINION, spell = card.Type == CardType.SPELL;
         var auto = AutoRole.None;
-        int damage = 0;
-        foreach (Match m in Damage.Matches(text)) damage = Math.Max(damage, int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
-        bool aoe = AllTargets.IsMatch(text) && (damage > 0 || text.Contains("destroy"));
+        int damage = CardText.MaxDamage(text);
+        bool aoe = CardText.IsAoe(text, damage);
         bool targeted = card.RequiresTarget || card.RequiresTargetIfAvailable || text.Contains("a minion") || text.Contains("an enemy");
         if (aoe) auto |= AutoRole.Aoe;
         // Broad AoE roles include granted triggers and optional development. Only immediate clears justify a hold.
@@ -180,9 +175,7 @@ public static class CardRoleClassifier
         if (!aoe && (damage > 0 && targeted || text.Contains("destroy a") || text.Contains("destroy an") || text.Contains("silence")
             || text.Contains("freeze a") || text.Contains("transform a") || text.Contains("return an enemy")))
             auto |= AutoRole.Removal;
-        // Burn: spell (or battlecry) damage that can reach the enemy hero.
-        if (damage >= 2 && (text.Contains("enemy hero") || text.Contains("your opponent") || text.Contains("to all enemies")
-            || spell && card.RequiresTarget && !text.Contains("minion"))) auto |= AutoRole.Burn;
+        if (CardText.IsBurn(card, text, damage)) auto |= AutoRole.Burn;
         if (card.Taunt || minion && text.Contains("taunt")) auto |= AutoRole.Taunt;
         if (Regex.IsMatch(text, @"\bdraw\b|\bdraws\b|\bdraw (a|\d|two|three)")) auto |= AutoRole.Draw;
         if (text.Contains("restore") || Regex.IsMatch(text, @"gain \d+ armor") || card.LifeSteal) auto |= AutoRole.Heal;
