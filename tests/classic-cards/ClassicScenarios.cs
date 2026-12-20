@@ -193,6 +193,13 @@ internal static partial class ClassicScenarios
             var p=Match().Player1; Play(p,"EX1_084"); var small=(Minion)Play(p,"CS2_120"); var big=(Minion)Play(p,"CS2_182");
             Check(small.HasCharge && !big.HasCharge,"charge threshold");
         });
+        // A minion summoned while a spell is still the current event (a Deathrattle, or Grim Patron in the TGT era) gets the
+        // Charge, not the spell: bench game value-g105a (2026-12-20) crashed casting the spell to a minion.
+        Case("warsong-death-summon", () => {
+            var p=Match().Player1; Play(p,"EX1_084"); var golem=(Minion)Play(p,"EX1_556"); golem.Damage=2;
+            Play(p,"EX1_400"); var token=p.BoardZone.FirstOrDefault(m=>m.Card.Id.EndsWith("skele21",StringComparison.Ordinal));
+            Check(token!=null && token.HasCharge,"the Damaged Golem summoned by a spell's death gains Charge");
+        });
         Case("murloc-seer", () => {
             var p=Match().Player1; var ally=Summon(p,"EX1_509"); var enemy=Summon(p.Opponent,"EX1_509"); int hp=enemy.Health;
             var seer=(Minion)Play(p,"EX1_103"); Check(enemy.Health==hp+2 && ally.Health==hp+2 && seer.Health==seer.Card.Health,"both boards");
