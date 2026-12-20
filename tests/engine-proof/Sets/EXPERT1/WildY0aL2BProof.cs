@@ -170,6 +170,9 @@ internal static class WildY0aL2BProof
             Enrage(g, p, id, 3, 1, taunt: false, windfury: true);
             StandardSetsProof.ParkBoard(p); StandardSetsProof.ParkBoard(p.Opponent);
             var worgen = Summon(p, id);
+            // A real attacker entered on an earlier turn: Windfury gained mid-turn wakes no minion that entered this turn
+            // without Charge (#375), so the fixture passes a round before the first attack.
+            End(g); End(g);
             Attack(g, worgen, p.Opponent.Hero);
             Check(!CanAttack(p, worgen, p.Opponent.Hero), "an undamaged Worgen attacks once");
             Play(g, p, Moonfire, worgen);
