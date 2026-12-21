@@ -82,9 +82,7 @@ public sealed class SkilledPilot : IFrameSlicedGoldenPilot, IGoldenPilotHost
     {
         var b = skill?.Budget ?? profile.Budget; var p = profile.Personality;
         double scale = skill == null ? 1 : skill.ReplyBlendScale;
-        var personality = Math.Abs(scale - 1) < 1e-12 ? p : new Personality(p.PreTurnMinSeconds, p.PreTurnMaxSeconds,
-            p.ActionMinSeconds, p.ActionMaxSeconds, p.Emotes, Math.Max(0, Math.Min(1, p.ReplyBlendBeta * scale)),
-            p.ConcessionWillingness, p.ConcedeFromTurn);
+        var personality = Math.Abs(scale - 1) < 1e-12 ? p : p.WithReplyBlendBeta(Math.Max(0, Math.Min(1, p.ReplyBlendBeta * scale)));
         int lethal = (variant & SkilledVariant.NoLethal) != 0 ? 0 : b.LethalNodes;
         // No reply: ReplyL = 0 and a per-leaf reply allowance larger than any plan cap, so TurnPlanner keeps the
         // whole allowance for its own beam and scores lines statically (ReplyK = 0 would hit CardFrequencies' k > 0 guard).

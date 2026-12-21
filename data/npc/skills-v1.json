@@ -24,6 +24,7 @@
    "topN": 3,
    "replyBlendScale": 0.3,
    "softmaxMaxValueLoss": 6,
+   "personalityStyle": true,
    "mistakes": [
     {
      "kind": "tradeTarget",
@@ -85,6 +86,7 @@
    "topN": 3,
    "replyBlendScale": 0.5,
    "softmaxMaxValueLoss": 5,
+   "personalityStyle": true,
    "mistakes": [
     {
      "kind": "tradeTarget",
@@ -146,6 +148,7 @@
    "topN": 3,
    "replyBlendScale": 0.7,
    "softmaxMaxValueLoss": 4,
+   "personalityStyle": true,
    "mistakes": [
     {
      "kind": "tradeTarget",
@@ -207,6 +210,7 @@
    "topN": 2,
    "replyBlendScale": 0.85,
    "softmaxMaxValueLoss": 3,
+   "personalityStyle": true,
    "mistakes": [
     {
      "kind": "tradeTarget",
@@ -268,6 +272,7 @@
    "topN": 2,
    "replyBlendScale": 1,
    "softmaxMaxValueLoss": 2,
+   "personalityStyle": true,
    "mistakes": [
     {
      "kind": "tradeTarget",

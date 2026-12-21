@@ -1,6 +1,6 @@
 {
  "version": 1,
- "_doc": "Personality archetypes (WP3): HOW an NPC plays and behaves, never how well (skills-v1). pro/veteran/gambler are the golden personalities, 1:1 with NpcCatalog.cs. Warm archetypes may not mock (load fails). Mock rules only on HumanMisplay/HumanBigTurn (public-only detection), capped at PersonalityCatalog.MaxMocksPerMatch per match by NpcPresentation. Bot emotes: Greetings, WellPlayed, Thanks, Wow, Oops, Threaten (Sorry has no qualified native transport). bandWeights = [bronze, silver, gold, platinum, diamond, legend] generation weights; tasteAffinity multiplies them per DeckTaste.",
+ "_doc": "Personality archetypes (WP3): HOW an NPC plays and behaves, never how well (skills-v1). pro/veteran/gambler are the golden personalities, 1:1 with NpcCatalog.cs. Warm archetypes may not mock (load fails). Mock rules only on HumanMisplay/HumanBigTurn (public-only detection), capped at PersonalityCatalog.MaxMocksPerMatch per match by NpcPresentation. Bot emotes: Greetings, WellPlayed, Thanks, Wow, Oops, Threaten (Sorry has no qualified native transport). bandWeights = [bronze, silver, gold, platinum, diamond, legend] generation weights; tasteAffinity multiplies them per DeckTaste. Optional style: evaluation scale multipliers (BrainOptions.ScaleNames), applied only on skill tiers with personalityStyle (novice to expert). Three sets: aggro (gambler, showboat, speedster), control (veteran, grinder) and value (professor); the others have none. Measured December 2026 on the classic bench at casual, 1000 games each against the unstyled AI: aggro 47.9%, control 50.9%, value 48.7% (about +/-3.1), each within about 2 points. Stronger scales and a near-tie personality lean cost 3 to 7 points and were not adopted.",
  "archetypes": [
   {
    "id": "pro",
@@ -97,6 +97,7 @@
    "concedeFromTurn": 10,
    "riskBias": -0.3,
    "aggressionBias": -0.2,
+   "style": {"enemyBoard": 1.3, "ownLife": 1.25, "lowLife": 1.2, "hand": 1.1},
    "warm": true,
    "bandWeights": [
     1.0,
@@ -209,6 +210,7 @@
    "concedeFromTurn": 12,
    "riskBias": 0.6,
    "aggressionBias": 0.5,
+   "style": {"enemyLife": 1.3, "aggression": 1.25, "enemyBoard": 0.85},
    "warm": false,
    "bandWeights": [
     1.0,
@@ -353,6 +355,7 @@
    "concedeFromTurn": 14,
    "riskBias": -0.3,
    "aggressionBias": -0.2,
+   "style": {"enemyBoard": 1.3, "ownLife": 1.25, "lowLife": 1.2, "hand": 1.1},
    "warm": false,
    "bandWeights": [
     0.6,
@@ -442,6 +445,7 @@
    "concedeFromTurn": 12,
    "riskBias": 0.4,
    "aggressionBias": 0.4,
+   "style": {"enemyLife": 1.3, "aggression": 1.25, "enemyBoard": 0.85},
    "warm": false,
    "bandWeights": [
     1.0,
@@ -734,6 +738,7 @@
    "concedeFromTurn": 10,
    "riskBias": 0.2,
    "aggressionBias": -0.1,
+   "style": {"hand": 1.25, "unknownCard": 1.25, "enemyBoard": 1.1},
    "warm": true,
    "bandWeights": [
     0.8,
@@ -814,6 +819,7 @@
    "concedeFromTurn": 8,
    "riskBias": 0.2,
    "aggressionBias": 0.3,
+   "style": {"enemyLife": 1.3, "aggression": 1.25, "enemyBoard": 0.85},
    "warm": false,
    "bandWeights": [
     0.9,

@@ -44,6 +44,11 @@ public sealed class Personality
     { PreTurnMinSeconds = preTurnMinSeconds; PreTurnMaxSeconds = preTurnMaxSeconds;
       ActionMinSeconds = actionMinSeconds; ActionMaxSeconds = actionMaxSeconds; Emotes = emotes;
       ReplyBlendBeta = replyBlendBeta; ConcessionWillingness = concessionWillingness; ConcedeFromTurn = concedeFromTurn; }
+    // Copies that change one part keep every other, so a new field is never dropped by a copy site.
+    public Personality WithReplyBlendBeta(double replyBlendBeta) => new Personality(PreTurnMinSeconds, PreTurnMaxSeconds,
+        ActionMinSeconds, ActionMaxSeconds, Emotes, replyBlendBeta, ConcessionWillingness, ConcedeFromTurn);
+    public Personality WithEmotes(EmoteProfile emotes) => new Personality(PreTurnMinSeconds, PreTurnMaxSeconds,
+        ActionMinSeconds, ActionMaxSeconds, emotes, ReplyBlendBeta, ConcessionWillingness, ConcedeFromTurn);
 }
 
 public enum NpcReaction { MatchStart, ReplyToHumanEmote, OwnBigTurn, HumanBigTurn, BotLethalFound, BotDoomed, Concession, HumanMisplay }

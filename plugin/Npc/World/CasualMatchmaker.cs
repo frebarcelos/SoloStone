@@ -333,8 +333,7 @@ public static class CasualProfiles
         var profile = NpcEncounterProfiles.Build(npc, deck, personality, skill);
         if (!CasualMatchmaker.FunArchetypes.Contains(personality.Id)) return profile;
         var p = profile.Personality;
-        var casual = new Personality(p.PreTurnMinSeconds, p.PreTurnMaxSeconds, p.ActionMinSeconds, p.ActionMaxSeconds,
-            Overlay(p.Emotes), p.ReplyBlendBeta, p.ConcessionWillingness, p.ConcedeFromTurn);
+        var casual = p.WithEmotes(Overlay(p.Emotes));
         return new NpcProfile(profile.Id, profile.Version, profile.DisplayName, profile.DeckId, profile.HeroSkin, profile.CardBack,
             casual, profile.Budget, profile.PlanId, profile.HeroSkinPower, profile.Fixes);
     }
