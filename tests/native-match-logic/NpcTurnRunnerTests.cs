@@ -40,6 +40,7 @@ internal static class NpcTurnRunnerTests
         FreshTurnChecksIdle();
         ActionLimitEndsTheTurn();
         OpposingChoicePacingRules();
+        DeliberationPacing();
         foreach (var profile in NpcCatalog.All)
         {
             var sync = new Rig(profile); sync.Run(true);
@@ -106,6 +107,35 @@ internal static class NpcTurnRunnerTests
         var guarded = new Rig(WithLiveBudget(NpcCatalog.All[0], 60, 12)) { NodeCost = 1000 };
         for (int i = 0; guarded.Runner.ClockCuts < 1 && i < 400; i++) { guarded.Now += 10000; guarded.Runner.Tick(); }
         Check(guarded.Runner.ClockCut && guarded.Runner.SearchMilliseconds <= 12000, "elite+ wall guard: " + guarded.Runner.SearchMilliseconds);
+    }
+
+    // Human pacing: an NPC thinks longer over a close call than over an obvious play; search time counts as thinking.
+    private static void DeliberationPacing()
+    {
+        var deck = Enumerable.Repeat(Cards.FromId("CS2_182"), 30).ToList();
+        var game = new SabberStoneCore.Model.Game(new GameConfig { Player1HeroClass = CardClass.WARRIOR, Player2HeroClass = CardClass.WARRIOR,
+            Player1Deck = deck, Player2Deck = deck.ToList(), StartPlayer = 1, SkipMulligan = true, Shuffle = false });
+        game.StartGame(); game.Player1.BaseMana = 10;
+        var end = BotAction.From(EndTurnTask.Any(game.Player1));
+        var plays = game.Player1.Options().Where(t => t.PlayerTaskType != PlayerTaskType.END_TURN).Select(BotAction.From).Distinct().ToArray();
+        Check(plays.Length >= 3, "deliberation fixture needs three plays");
+        var personality = NpcCatalog.All[0].Personality;
+        Func<double[], GoldenDecision> decide = values => new GoldenDecision(plays[0], 10, 1, 1, "done", null,
+            new[] { new KeyValuePair<BotAction, double>(plays[0], 10) }.Concat(values.Select((v, i) =>
+                new KeyValuePair<BotAction, double>(i + 1 < plays.Length ? plays[i + 1] : end, v))));
+        double obvious = NpcTurnRunner.DeliberationMilliseconds(personality, decide(new[] { 2.0, -5.0 }), true, 0, .5);
+        double one = NpcTurnRunner.DeliberationMilliseconds(personality, decide(new[] { 8.0, 0.0 }), true, 0, .5);
+        double two = NpcTurnRunner.DeliberationMilliseconds(personality, decide(new[] { 8.0, 9.0 }), true, 0, .5);
+        double later = NpcTurnRunner.DeliberationMilliseconds(personality, decide(new[] { 8.0, 9.0 }), false, 0, .5);
+        double searched = NpcTurnRunner.DeliberationMilliseconds(personality, decide(new[] { 8.0, 9.0 }), true, two - 1, .5);
+        Check(obvious == 0, "an obvious play paused " + obvious);
+        Check(one > 0 && two > one, "close calls did not lengthen the think: " + one + " / " + two);
+        Check(Math.Abs(later - two / 2) < 1e-6, "a later decision of the turn thinks half as long: " + later);
+        Check(Math.Abs(searched - 1) < 1e-6, "search time did not count as thinking: " + searched);
+        Check(NpcTurnRunner.DeliberationMilliseconds(personality, new GoldenDecision(plays[0], 10, 1, 1, "done", null, null), true, 0, .5) == 0,
+            "a decision without candidates paused");
+        var slow = NpcCatalog.All.Select(p => p.Personality).OrderByDescending(p => p.PreTurnMaxSeconds).First();
+        Check(NpcTurnRunner.DeliberationMilliseconds(slow, decide(new[] { 8.0, 9.0 }), true, 0, .5) > two, "personality pace ignored");
     }
 
     // Fast finish (live incident 2026-11-01): after a clock-cut fallback chose a fast-finish action, later decisions of
