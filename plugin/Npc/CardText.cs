@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
 
+// Card is spelled SabberStoneCore.Model.Card: the plugin build also references the client, which has its own Card.
 // What the AI reads from a card's printed text, in one place: the deck-plan classifier (CardRoleClassifier) and the
 // search's own checks share these rules, so a card's damage or buff reading cannot drift between them.
 public static class CardText
@@ -15,7 +16,7 @@ public static class CardText
     private static readonly Regex GiveMinion = new Regex(@"^(give a minion (\+\d|divine shield|taunt)|double a minion's)", RegexOptions.Compiled);
     private static readonly Regex NotABuff = new Regex(@"damage|destroy|silence|enemy|-\d|transform|return|freeze", RegexOptions.Compiled);
 
-    public static string PlainText(Card card) => Markup.Replace(card.Text ?? "", "").Replace('\n', ' ').ToLowerInvariant();
+    public static string PlainText(SabberStoneCore.Model.Card card) => Markup.Replace(card.Text ?? "", "").Replace('\n', ' ').ToLowerInvariant();
 
     public static int MaxDamage(string text)
     {
@@ -27,7 +28,7 @@ public static class CardText
     public static bool IsAoe(string text, int damage) => AllTargets.IsMatch(text) && (damage > 0 || text.Contains("destroy"));
 
     // Burn: spell (or battlecry) damage that can reach the enemy hero.
-    public static bool IsBurn(Card card, string text, int damage) => damage >= 2 && (text.Contains("enemy hero")
+    public static bool IsBurn(SabberStoneCore.Model.Card card, string text, int damage) => damage >= 2 && (text.Contains("enemy hero")
         || text.Contains("your opponent") || text.Contains("to all enemies")
         || card.Type == CardType.SPELL && card.RequiresTarget && !text.Contains("minion"));
 
