@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using SabberStoneCore.Enums;
@@ -31,6 +32,31 @@ internal static partial class Program
         var unadmitted = LocalDecks.ClassicTgtExpansionCards.Value.Where(c => !LocalDecks.IsAdmittedWildCard(c.Id)).ToArray();
         Check(unadmitted.Length > 0 && unadmitted.All(c => LocalCrafting.GetIneligibility(c.Id) == CraftIneligibility.None
             || c.Rarity == Rarity.FREE), "era cards outside the Wild catalog are craftable");
+
+        // A Core reprint the player owns also owns its era printing (CORE_GVG_061 -> GVG_061), up to the playset, derived
+        // and never stored, so it cannot be disenchanted; a Launch Classic reprint gains nothing.
+        Check(LocalProfile.ClassicReprints.TryGetValue("GVG_061", out string musterCore) && musterCore == "CORE_GVG_061",
+            "Muster for Battle maps to its Core reprint");
+        Dictionary<string, int> Era(params (string Id, int Count)[] rows) {
+            var owned = rows.ToDictionary(row => row.Id, row => row.Count, StringComparer.Ordinal);
+            LocalProfile.AddEraPrintings(owned); return owned;
+        }
+        Check(Era(("CORE_GVG_061", 2))["GVG_061"] == 2 && Era(("CORE_GVG_061", 1))["GVG_061"] == 1
+            && Era(("CORE_GVG_061", 1), ("GVG_061", 2))["GVG_061"] == 2 && !Era(("CORE_GVG_061", 0)).ContainsKey("GVG_061"),
+            "era printing counts the Core copies, up to the playset, never fewer than its own");
+        Check(LocalProfile.ClassicReprints.TryGetValue("CS2_024", out string frostbolt) && !Era((frostbolt, 2)).ContainsKey("CS2_024"),
+            "a Launch Classic reprint gains no era copy");
+        string corePath = Path.Combine(directory, "classic-tgt-core.xml");
+        var coreOptions = new ProfileOptions();
+        using (var created = new LocalProfile(corePath, coreOptions)) created.PersistNewProfile(coreOptions);
+        using (var p = new LocalProfile(corePath, coreOptions)) {
+            p.CommitChange(next => { next.CoreGrants.RemoveAll(row => row.Id == "CORE_GVG_061");
+                next.CoreGrants.Add(new LocalCardCount { Id = "CORE_GVG_061", Count = 2 }); return true; });
+            Check(p.OwnedCount("GVG_061") == 2 && p.StoredOwnedCount("GVG_061", 0) == 0, "the Core copies own the era printing, unstored");
+            var refusedDisenchant = new LocalCraftingLedger(p).CommitBatch("GVG_061", CraftDirection.Disenchant, 1, 2);
+            Check(!refusedDisenchant.Ok && p.OwnedCount("GVG_061") == 2 && p.StoredOwnedCount("GVG_061", 0) == 0,
+                "a derived era copy cannot be disenchanted");
+        }
 
         string path = Path.Combine(directory, "classic-tgt.xml");
         var options = new ProfileOptions { AllCards = true, InfiniteDust = true };

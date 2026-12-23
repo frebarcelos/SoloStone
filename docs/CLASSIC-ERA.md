@@ -49,6 +49,21 @@ patched, patch all three. Gate 7 runs before any rule, so passing the rules does
 Log lines start with `NATIVE_CLASSIC_ERA` in `BepInEx/LogOutput.log` under the installed client. Each
 `admitted`/`unlocked`/`valid` line is written once per session, so its absence means that gate never let a card through.
 
+## Cards reprinted in Core
+
+Thirteen era cards are reprinted in today's Core set (Muster for Battle is `GVG_061`, and its reprint is `CORE_GVG_061`).
+The era plays only the original printing. A player who owns only the Core copy, for instance from a class level reward,
+would otherwise find the card missing from the era collection.
+
+`LocalProfile.AddEraPrintings` counts each owned Core copy as a copy of its era printing, up to the playset. It runs
+inside `OwnedCollection`, so the collection, deck ownership and the client all see these copies. They are worked out on
+every read and never stored. Crafting commits against the stored collection, so a disenchant of such a copy is refused.
+The pairs come from `LocalProfile.ClassicReprints`, filtered by `IsClassicTgtExpansionCard`. Do not list card ids.
+
+This is the one exception, approved by the owner on 2026-12-23, to the rule that the collection is only the stored ledger
+plus Core grants, with no virtual ownership (2026-10-30, written for Fabled and sideboard cards). Collection checks ask
+`LocalProfile.IsEraPrinting` to recognise these copies; do not copy the rule into a test.
+
 ## 2015 display
 
 While an era deck is edited or an era match is played (`ClassicTgtDisplayContext`), the collection shows the era's values:

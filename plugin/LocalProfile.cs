@@ -2153,8 +2153,28 @@ public sealed partial class LocalProfile : IDisposable
         foreach (var card in profile.CoreGrants)
             if (!availableOnly || LocalCoreProgression.IsAvailable(card.Id))
                 owned[card.Id] = card.Count;
+        AddEraPrintings(owned);
         return owned;
     }
+
+    // Classic through The Grand Tournament plays only the original printings, so a Core reprint the player owns also
+    // counts as its era printing (Muster for Battle: CORE_GVG_061 owns GVG_061), up to the playset. Derived on every read
+    // and never stored: crafting commits against the stored collection, so these copies cannot be disenchanted.
+    internal static void AddEraPrintings(Dictionary<string, int> owned)
+    {
+        foreach (var pair in ClassicReprints)
+        {
+            if (!IsEraPrinting(pair.Key, owned)) continue;
+            int copies = Math.Min(owned[pair.Value], LocalCrafting.Playset(pair.Key));
+            if (!owned.TryGetValue(pair.Key, out int own) || own < copies) owned[pair.Key] = copies;
+        }
+    }
+
+    // The one exception to "the collection is the stored ledger plus Core grants" (owner 2026-10-30, era exception
+    // 2026-12-23): an era printing whose Core reprint is owned. Collection checks ask this, not a copy of the rule.
+    internal static bool IsEraPrinting(string id, IReadOnlyDictionary<string, int> owned) =>
+        ClassicReprints.TryGetValue(id, out string core) && LocalDecks.IsClassicTgtExpansionCard(id)
+        && owned.TryGetValue(core, out int copies) && copies > 0;
 
     private static IEnumerable<LocalCustomDeck> VisibleDrafts(LocalProfileData profile)
     {

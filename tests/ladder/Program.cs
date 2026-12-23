@@ -17,15 +17,18 @@ static void Check(bool value, string message) { if (!value) throw new Exception(
 static void CheckCollection(LocalProfile profile, int classicCount, int classicCopies, string message)
 {
     var owned = profile.Collection;
-    // No virtual Fabled/sideboard ownership (owner 2026-10-30): the collection is the ledger plus Core grants.
+    // No virtual Fabled/sideboard ownership (owner 2026-10-30): the collection is the ledger plus Core grants. The one
+    // exception (owner 2026-12-23) is an era printing of an owned Core reprint, derived and never stored.
+    var era = owned.Keys.Count(id => LocalProfile.IsEraPrinting(id, owned) && profile.StoredOwnedCount(id, 0) == 0);
     var freeClassic = Cards.All.Where(c => c.Id.StartsWith("VAN_", StringComparison.Ordinal) && c.Collectible &&
         c.Rarity == Rarity.FREE).ToDictionary(c => c.Id, c => c.MaxAllowedInDeck);
     Check(freeClassic.All(entry => owned.TryGetValue(entry.Key, out int copies) && copies == entry.Value),
         "free Classic grants match the installed catalog");
-    var classic = owned.Where(entry => !LocalCardCatalog.IsCore(entry.Key) && !freeClassic.ContainsKey(entry.Key)).ToArray();
+    var classic = owned.Where(entry => !LocalCardCatalog.IsCore(entry.Key) && !freeClassic.ContainsKey(entry.Key)
+        && !(LocalProfile.IsEraPrinting(entry.Key, owned) && profile.StoredOwnedCount(entry.Key, 0) == 0)).ToArray();
     var core = LocalCoreProgression.Owned(profile.ClassXp);
     Check(classic.Length == classicCount && classic.Sum(entry => entry.Value) == classicCopies
-        && owned.Count == classicCount + core.Count + freeClassic.Count
+        && owned.Count == classicCount + core.Count + freeClassic.Count + era
         && core.All(entry => owned.TryGetValue(entry.Key, out int copies) && copies == entry.Value), message);
 }
 static void Reject(Action action, string message)
