@@ -487,7 +487,11 @@ namespace SabberStoneCore.Tasks
 			var secretList = list.ToList();
 			secretList.Add(new SetGameTagTask(GameTag.REVEALED, 1, EntityType.SOURCE));
 			secretList.Add(new MoveToGraveYard(EntityType.SOURCE));
-			return StateTaskList.Chain(secretList.ToArray());
+			// Every secret runs through here, so it checks here that it is still set: one event can queue a secret
+			// twice (Brawl kills two minions, and Avenge triggered once per death) and only the first may resolve.
+			// Built from existing tasks: a new task type would shift the snapshot schema's type ids.
+			return StateTaskList.Chain(new ConditionTask(EntityType.SOURCE, SelfCondition.IsSecretOrQuestActive),
+				new FlagTask(true, StateTaskList.Chain(secretList.ToArray())));
 		}
 
 		public static ISimpleTask SummonRandomMinionNumberTag(GameTag tag)

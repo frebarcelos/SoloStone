@@ -142,7 +142,8 @@ internal static class TargetingRulesProof
         });
         Parts(failures, "Flames", () => {
             var g2 = QuestLifecycleProof.Fixture(); var p2 = g2.Player1;
-            var flames = Add(p2.Opponent, "END_024");
+            // A set secret, as in play: a secret resolves only from the Secret zone.
+            var flames = (Spell)Entity.FromCard(p2.Opponent, Cards.FromId("END_024")); p2.Opponent.SecretZone.Add(flames);
             var victim = Summon(p2, "CS2_182");
             var tall = Summon(p2, "CS2_200"); tall.Destroy();
             Verify(tall.Health > victim.Health && tall.IsDead, "Flames pending candidate is tallest");

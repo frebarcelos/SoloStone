@@ -137,6 +137,36 @@ internal static class FriendlyDeathSecretsProof
         Copies(owner, queuedSecret, laterBatch, 2);
     }
 
+    // One event that kills two friendly minions queues Avenge once per death; only the first may resolve (a live
+    // match gave +3/+2 twice after Brawl). With no friendly survivor, Avenge waits instead.
+    [GroupProof("avenge-death-batch")]
+    internal static void AvengeDeathBatch()
+    {
+        var batch = Darkness();
+        var wisps = new[] { (Minion)Play(batch, batch.Player1, "CS2_231"), (Minion)Play(batch, batch.Player1, "CS2_231") };
+        var ogre = (Minion)Play(batch, batch.Player1, "CS2_200");
+        var avenge = Play(batch, batch.Player1, "FP1_020");
+        End(batch);
+        Play(batch, batch.Player2, "CS2_032");
+        Check(wisps.All(wisp => wisp.IsDead) && !ogre.IsDead, "Flamestrike kills both Wisps and leaves the Ogre");
+        Check(ogre.AttackDamage == ogre.Card.ATK + 3 && ogre.AppliedEnchantments.Count(e => e.Card.Id == "FP1_020e") == 1,
+            "Avenge gives the survivor +3/+2 once, not once per death");
+        Check(avenge.Zone == batch.Player1.GraveyardZone && avenge[GameTag.REVEALED] == 1, "Avenge is revealed and spent");
+
+        var alone = Darkness();
+        var lonely = new[] { (Minion)Play(alone, alone.Player1, "CS2_231"), (Minion)Play(alone, alone.Player1, "CS2_231") };
+        var waiting = Play(alone, alone.Player1, "FP1_020");
+        End(alone);
+        Play(alone, alone.Player2, "CS2_032");
+        Check(lonely.All(wisp => wisp.IsDead) && waiting.Zone == alone.Player1.SecretZone && waiting[GameTag.REVEALED] == 0,
+            "Avenge with no friendly survivor stays set");
+        var later = Summon(alone.Player1, "CS2_182");
+        Summon(alone.Player1, "CS2_231");
+        Kill(alone, alone.Player1.BoardZone.Single(minion => minion.Card.Id == "CS2_231"));
+        Check(later.AttackDamage == later.Card.ATK + 3 && waiting.Zone == alone.Player1.GraveyardZone,
+            "the waiting Avenge still triggers on a later death");
+    }
+
     [GroupProof("duplicate-death-order")]
     internal static void DuplicateDeathOrder()
     {
