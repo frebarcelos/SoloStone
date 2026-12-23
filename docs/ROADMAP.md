@@ -91,6 +91,23 @@ Today there is no season: each ladder is one climb that never resets, and rank r
 
 Card back ids come from the Hearthstone wiki's card back list, never from client data.
 
+## Card mastery: every Diamond and Signature version
+
+**Decided 2026-12-23:** every card that ever had a Diamond version can be earned as Diamond through card mastery, and
+likewise every card that ever had a Signature version as Signature. Example: Diamond Ragnaros the Firelord.
+
+Today mastery offers Diamond only for 37 cards of the active meta and Signature for 265
+(`data/progression/card-mastery.json`). No Classic, Wild or era card is on the lists. Mastery stays the only way to get
+them: no crafting, packs or shop.
+
+- Build the lists from the Hearthstone wiki's Diamond and Signature card lists, not from client data, and keep only
+  cards whose premium art the player's client actually loads (checked at run time).
+- A card earns its tiers on every format it is played in: Standard, Wild, Classic and the Classic era (whose `VAN_` and
+  era cards count as the card they print).
+- The Signature list also feeds pack odds and is pinned by a hash (fair-pack rule 2). Widening it for mastery must not
+  change packs: keep the pack list apart, or add a new pack rule version on purpose.
+- Thresholds stay as they are: 90 points for Signature and 150 for Diamond (38 wins at the Normie pace).
+
 ## Shop: everything for sale
 
 **Asked 2026-12-23:** sell every card back, hero skin, coin, board and the rest, not a selection.
