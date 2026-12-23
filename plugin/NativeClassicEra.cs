@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using PegasusShared;
 
-// The Classic era through The Grand Tournament (LocalProfile.ClassicTgtFormat) inside the client's one Classic format.
-// A Classic deck carries its era: the player picks it when the deck is created, and while an era deck is edited the
-// client's Classic format queries also admit the era's Naxxramas, GvG, Blackrock and TGT cards.
+// The Classic era through The League of Explorers (LocalProfile.ClassicTgtFormat, named for the set it first ended with)
+// inside the client's one Classic format. A Classic deck carries its era: the player picks it when the deck is created, and
+// while an era deck is edited the client's Classic format queries also admit the era's Naxxramas, GvG, Blackrock, TGT and
+// League of Explorers cards.
 internal static partial class NativeUIProbe
 {
-    // Client sets of the era's expansions (37.2: FP1 Naxxramas, PE1 Goblins vs Gnomes, BRM, TGT) beside Classic itself.
+    // Client sets of the era's expansions (37.2: FP1 Naxxramas, PE1 Goblins vs Gnomes, BRM, TGT, LOE) beside Classic itself.
     internal static readonly List<TAG_CARD_SET> ClassicTgtSets = new List<TAG_CARD_SET> {
-        TAG_CARD_SET.VANILLA, TAG_CARD_SET.FP1, TAG_CARD_SET.PE1, TAG_CARD_SET.BRM, TAG_CARD_SET.TGT };
+        TAG_CARD_SET.VANILLA, TAG_CARD_SET.FP1, TAG_CARD_SET.PE1, TAG_CARD_SET.BRM, TAG_CARD_SET.TGT, TAG_CARD_SET.LOE };
 
     internal static bool IsClassicTgtDeck(CollectionDeck deck) =>
         active && deck != null && deck.FormatType == FormatType.FT_CLASSIC && decks.TryGetValue(deck.ID, out LocalDeck local) && local.IsClassicTgt;
@@ -106,11 +107,11 @@ internal static partial class NativeUIProbe
 
     internal static string ClassicEraHeader => LocalUiText.Get("classic-era.header", "Classic era");
     internal static string ClassicEraBody => LocalUiText.Get("classic-era.body",
-        "Launch: the Classic set as it was in 2014.\nThrough The Grand Tournament: Classic with Naxxramas, Goblins vs Gnomes, Blackrock Mountain and The Grand Tournament, every card as it played in August 2015.\nThe deck keeps its era. Each era has its own ladder.");
+        "Launch: the Classic set as it was in 2014.\nThrough The League of Explorers: Classic with Naxxramas, Goblins vs Gnomes, Blackrock Mountain, The Grand Tournament and The League of Explorers, every card as it played in November 2015.\nThe deck keeps its era. Each era has its own ladder.");
     internal static string ClassicEraLaunch => LocalUiText.Get("classic-era.launch", "LAUNCH");
-    internal static string ClassicEraTgt => LocalUiText.Get("classic-era.tgt", "THROUGH TGT");
+    internal static string ClassicEraTgt => LocalUiText.Get("classic-era.tgt", "THROUGH LOE");
 
-    // Asks once per new Classic deck. Confirm is the era through The Grand Tournament; Cancel (and Escape) is Launch.
+    // Asks once per new Classic deck. Confirm is the era through The League of Explorers; Cancel (and Escape) is Launch.
     private static void AskClassicEra(Action<bool> choose)
     {
         var dialogs = DialogManager.Get();
@@ -126,13 +127,16 @@ internal static partial class NativeUIProbe
         });
     }
     // 2015 display. While an era deck is edited or an era match is played, the cards whose cost, stats, tribe or text
-    // changed after August 2015 show their era version: the engine's era variant gives the numbers, tribes and English,
-    // and the four rewritten effects have their own Brazilian Portuguese text here (written for SoloStone).
+    // changed after November 2015 show their era version: the engine's era variant gives the numbers, tribes and English,
+    // and the rewritten effects have their own Brazilian Portuguese text here (written for SoloStone).
     private static readonly Dictionary<string, string> ClassicTgtPortuguese = new Dictionary<string, string>(StringComparer.Ordinal) {
         ["AT_019"] = "<b>Último Suspiro:</b> Evoque um Corcel Medonho.",
         ["AT_046"] = "<b>Grito de Guerra:</b> Evoque QUALQUER Totem aleatório.",
         ["AT_051"] = "Cause $4-$5 de dano a todos os lacaios. <b>Sobrecarga:</b> (5)",
         ["GVG_072"] = "Sempre que um personagem for curado, cause 1 de dano a um inimigo aleatório.",
+        ["LOE_006"] = "<b>Grito de Guerra:</b> <b>Descubra</b> uma carta com <b>Último Suspiro</b>.",
+        ["LOE_073"] = "<b>Grito de Guerra:</b> Se você controlar uma Fera, ganhe <b>Provocar</b>.",
+        ["VAN_EX1_084"] = "Seus lacaios com <b>Investida</b> têm +1 de Ataque.",
     };
 
 #if ENGINE_SOURCE

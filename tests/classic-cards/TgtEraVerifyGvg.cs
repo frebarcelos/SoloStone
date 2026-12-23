@@ -302,7 +302,7 @@ internal static class TgtEraVerifyGvg
             Check(pool.Contains(card) && ReferenceEquals(card, ClassicMatchCatalog.Resolve(game, card)), id,
                 "summoned a minion outside the era pool: " + card.Id);
             Check(card.Id.StartsWith("VAN_", StringComparison.Ordinal) || card.Set == CardSet.NAXX || card.Set == CardSet.GVG
-                || card.Set == CardSet.BRM || card.Set == CardSet.TGT, id, "summoned a minion from a later set: " + card.Id + " " + card.Set);
+                || card.Set == CardSet.BRM || card.Set == CardSet.TGT || card.Set == CardSet.LOE, id, "summoned a minion from a later set: " + card.Id + " " + card.Set);
         }
         Check(ids.Count > 3, id, "summoned too few different Legendaries");
         Console.WriteLine("PASS era Sneed's Old Shredder");

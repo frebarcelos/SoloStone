@@ -61,7 +61,7 @@ internal static class TgtEraVerifyTgt1
     private static bool InEraPool(Game game, Card card) =>
         Cards.RandomPool(game).All.Contains(card)
         && (card.Id.StartsWith("VAN_", StringComparison.Ordinal)
-            || card.Set == CardSet.NAXX || card.Set == CardSet.GVG || card.Set == CardSet.BRM || card.Set == CardSet.TGT);
+            || card.Set == CardSet.NAXX || card.Set == CardSet.GVG || card.Set == CardSet.BRM || card.Set == CardSet.TGT || card.Set == CardSet.LOE);
 
     private static Minion Ready(Minion m) { m.IsExhausted = false; m.NumAttacksThisTurn = 0; return m; }
 

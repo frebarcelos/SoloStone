@@ -56,12 +56,12 @@ namespace SabberStoneCore.Model
                 Cards.All.Where(c => Loader.ClassicMatchCatalog.Contains(c.Id)).OrderBy(c => c.AssetId)));
         internal static OfflinePoolManifest Classic => ClassicCache.Value;
 
-        // Classic through The Grand Tournament: the Classic printings plus Naxx, GvG, BRM and TGT, each member as the era
-        // plays it, so cost buckets and the catalog digest follow the August 2015 values.
+        // Classic through The League of Explorers: the Classic printings plus Naxx, GvG, BRM, TGT and LOE, each member as the
+        // era plays it, so cost buckets and the catalog digest follow the November 2015 values.
         private static readonly Lazy<OfflinePoolManifest> ClassicTgtCache = new Lazy<OfflinePoolManifest>(() =>
             new OfflinePoolManifest(Cards.All.Where(c => Cards.IsFormatLegal(c, FormatType.FT_CLASSIC, ClassicEra.GrandTournament))
                     .Select(Loader.TgtEraCatalog.Variant).OrderBy(c => c.AssetId).ToArray(),
-                Loader.TgtEraCatalog.Policy, Loader.TgtEraCatalog.ManifestSets.ToArray(), (int)CardSet.TGT,
+                Loader.TgtEraCatalog.Policy, Loader.TgtEraCatalog.ManifestSets.ToArray(), (int)CardSet.LOE,
                 Cards.All.Where(c => Loader.ClassicMatchCatalog.Contains(c.Id) || Loader.TgtEraCatalog.IsExpansionCard(c))
                     .Select(Loader.TgtEraCatalog.Variant).OrderBy(c => c.AssetId)));
         internal static OfflinePoolManifest ClassicTgt => ClassicTgtCache.Value;

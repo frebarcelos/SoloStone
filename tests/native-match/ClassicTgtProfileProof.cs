@@ -5,7 +5,7 @@ using System.Linq;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
 
-// The Classic era through The Grand Tournament in the save: a Classic deck that carries the era (ClassicTgtFormat), its
+// The Classic era through The League of Explorers in the save: a Classic deck that carries the era (ClassicTgtFormat), its
 // own match modes, ladder, Casual rating and milestones, and the match it starts.
 internal static partial class Program
 {
@@ -13,7 +13,7 @@ internal static partial class Program
     {
         Check(LocalDecks.ClassicTgtEnabled && LocalDecks.ClassicTgtExpansionCards.Value.Length > 300
             && LocalDecks.ClassicTgtExpansionCards.Value.All(c => c.Collectible && !c.Id.StartsWith("VAN_", StringComparison.Ordinal)),
-            "the era adds the collectible Naxxramas, GvG, Blackrock and TGT cards");
+            "the era adds the collectible Naxxramas, GvG, Blackrock, TGT and League of Explorers cards");
         Check(LocalDecks.IsClassicTgtExpansionCard("GVG_087") && LocalDecks.IsLegalClassicTgtCard("GVG_087")
             && !LocalDecks.IsLegalClassicCard("GVG_087"), "era legality: an expansion card is legal only in the era");
         Check(LocalDecks.IsLegalClassicTgtCard("VAN_EX1_116"), "era legality: Classic cards stay legal");
@@ -27,8 +27,9 @@ internal static partial class Program
             && Cards.ForClassicEra(LocalDecks.StoredCard("VAN_EX1_006"), tgt)[SabberStoneCore.Enums.GameTag.CARDRACE] == (int)SabberStoneCore.Enums.Race.MECHANICAL
             && ReferenceEquals(Cards.ForClassicEra(Cards.FromId("CS2_120"), tgt), Cards.FromId("CS2_120")),
             "era display: 2015 text (Elemental Destruction), cost (Gadgetzan Auctioneer) and tribe (Alarm-o-Bot); unchanged cards stay");
-        Check(!LocalDecks.IsLegalClassicTgtCard("LOE_011") && !LocalDecks.IsLegalClassicTgtCard("CS2_120"),
-            "era legality: nothing after The Grand Tournament, no Core printings");
+        Check(LocalDecks.IsLegalClassicTgtCard("LOE_011") && !LocalDecks.IsLegalClassicTgtCard("OG_280")
+            && !LocalDecks.IsLegalClassicTgtCard("CS2_120"),
+            "era legality: The League of Explorers, nothing after it, no Core printings");
         var unadmitted = LocalDecks.ClassicTgtExpansionCards.Value.Where(c => !LocalDecks.IsAdmittedWildCard(c.Id)).ToArray();
         Check(unadmitted.Length > 0 && unadmitted.All(c => LocalCrafting.GetIneligibility(c.Id) == CraftIneligibility.None
             || c.Rarity == Rarity.FREE), "era cards outside the Wild catalog are craftable");
@@ -85,7 +86,7 @@ internal static partial class Program
                 throw new Exception("accepted: " + what);
             }
             Refuses("an era card in a Launch Classic deck", () => p.SaveDraft(classicId, "Launch Mage", starter.Hero, eraCards, 1));
-            Refuses("a card after The Grand Tournament", () => p.SaveDraft(eraId, "Era Mage", starter.Hero, new[] { "LOE_011" }, 1));
+            Refuses("a card after The League of Explorers", () => p.SaveDraft(eraId, "Era Mage", starter.Hero, new[] { "OG_280" }, 1));
             Refuses("a Core printing in an era deck", () => p.SaveDraft(eraId, "Era Mage", starter.Hero, new[] { "CS2_120" }, 1));
             Refuses("a Demon Hunter era deck", () => p.CreateDraft("bad", "HERO_10", LocalProfile.ClassicTgtFormat));
             Refuses("sideboards in an era deck", () => p.SaveDraft(eraId, "Era Mage", starter.Hero, eraCards, 1,

@@ -47,10 +47,10 @@ internal static class TgtEraVerifyTgt2
             $"era stats {card.Cost}/{card.ATK}/{card.Health}, expected {cost}/{atk}/{health}");
     }
 
-    // A generated card must come from the era pool: a Classic printing or a Naxx, GvG, BRM or TGT card, by its era definition.
+    // A generated card must come from the era pool: a Classic printing or a Naxx, GvG, BRM, TGT or LOE card, by its era definition.
     private static bool EraLegal(Game game, Card card) =>
         Cards.RandomPool(game).All.Contains(card) && ReferenceEquals(card, ClassicMatchCatalog.Resolve(game, card))
-        && (card.Set == CardSet.VANILLA || card.Set == CardSet.NAXX || card.Set == CardSet.GVG || card.Set == CardSet.BRM || card.Set == CardSet.TGT);
+        && (card.Set == CardSet.VANILLA || card.Set == CardSet.NAXX || card.Set == CardSet.GVG || card.Set == CardSet.BRM || card.Set == CardSet.TGT || card.Set == CardSet.LOE);
 
     private static void EndTurn(Game game)
     {

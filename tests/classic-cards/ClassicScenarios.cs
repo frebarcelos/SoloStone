@@ -12,9 +12,9 @@ internal static partial class ClassicScenarios
         c.Class == CardClass.NEUTRAL && c.Type == CardType.MINION && c.Rarity != Rarity.LEGENDARY)
         .OrderBy(c => c.Id, StringComparer.Ordinal).Take(15).SelectMany(c => new[] { c,c }).ToArray();
 
-    private static Game Match(CardClass hero = CardClass.DRUID, int seed = 42, bool history = true)
+    private static Game Match(CardClass hero = CardClass.DRUID, int seed = 42, bool history = true, ClassicEra era = ClassicEra.Launch)
     {
-        var g = new Game(new GameConfig { FormatType = FormatType.FT_CLASSIC, StartPlayer = 1, RandomSeed = seed,
+        var g = new Game(new GameConfig { FormatType = FormatType.FT_CLASSIC, ClassicEra = era, StartPlayer = 1, RandomSeed = seed,
             Shuffle = false, SkipMulligan = true, History = history, Player1HeroClass = hero, Player2HeroClass = CardClass.MAGE,
             Player1Deck = NeutralPairs.ToList(), Player2Deck = NeutralPairs.ToList() });
         g.StartGame();
@@ -199,6 +199,14 @@ internal static partial class ClassicScenarios
             var p=Match().Player1; Play(p,"EX1_084"); var golem=(Minion)Play(p,"EX1_556"); golem.Damage=2;
             Play(p,"EX1_400"); var token=p.BoardZone.FirstOrDefault(m=>m.Card.Id.EndsWith("skele21",StringComparison.Ordinal));
             Check(token!=null && token.HasCharge,"the Damaged Golem summoned by a spell's death gains Charge");
+        });
+        // The era through The League of Explorers plays the 20 October 2015 Warsong Commander (3.2.0.10604): Charge minions
+        // get +1 Attack, and nothing gains Charge. Launch Classic keeps the card above.
+        Case("warsong-era-nerf", () => {
+            var p=Match(era:ClassicEra.GrandTournament).Player1; Play(p,"EX1_084");
+            var small=(Minion)Play(p,"CS2_120"); var wolf=(Minion)Play(p,"CS2_124");
+            Check(!small.HasCharge && !small.CanAttack,"no Charge for a minion with 3 or less Attack");
+            Check(wolf.HasCharge && wolf.CanAttack && wolf.AttackDamage==wolf.Card.ATK+1,"a Charge minion gets +1 Attack");
         });
         Case("murloc-seer", () => {
             var p=Match().Player1; var ally=Summon(p,"EX1_509"); var enemy=Summon(p.Opponent,"EX1_509"); int hp=enemy.Health;

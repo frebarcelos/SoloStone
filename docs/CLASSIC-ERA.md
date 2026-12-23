@@ -1,11 +1,16 @@
-# Classic through The Grand Tournament: how the era admits its cards
+# Classic through The League of Explorers: how the era admits its cards
 
-For anyone who changes which cards the Classic era through The Grand Tournament plays, or who adds a format whose card
+For anyone who changes which cards the Classic era through The League of Explorers plays, or who adds a format whose card
 pool the client does not know. The client knows only today's formats. Before it will show, add, count or play a card in
 a format, it checks the card at several separate gates. Each gate below cost one round of live testing to find. If a
 card pool changes and one gate is missed, the card misbehaves in a way that is easy to mistake for another bug.
 
-How to test the era: [TESTING.md](TESTING.md#classic-through-the-grand-tournament).
+How to test the era: [TESTING.md](TESTING.md#classic-through-the-league-of-explorers).
+
+The era first ended with The Grand Tournament (cards as of 24 August 2015). The League of Explorers joined it on
+2026-12-23, and every card now plays as it did on 12 November 2015: the only change in between is Warsong Commander's
+nerf (3.2.0.10604, 20 October 2015), so the Grim Patron one-turn kill is gone. The code keeps the TGT names
+(`TgtEraCatalog`, `ClassicEra.GrandTournament`, `classic-tgt` modes and decks); the pool policy is `classic-tgt-v2`.
 
 ## One list decides
 
@@ -14,11 +19,11 @@ The era's card pool has one source, and every gate asks it. Do not write card id
 | Layer | Where | What it decides |
 | --- | --- | --- |
 | Engine | `TgtEraCatalog` ([TgtEra.cs](../engine/SabberStoneCore/src/Loader/TgtEra.cs)) | The expansion sets (`ExpansionSets`) and which of their collectible cards the era plays |
-| Engine | `TgtEraRules` ([TgtEraRules.cs](../engine/SabberStoneCore/src/CardSets/TgtEraRules.cs)) | Cards left out (`Excluded`, each with its reason), August 2015 stats, text, tribes and scripted effects |
+| Engine | `TgtEraRules` ([TgtEraRules.cs](../engine/SabberStoneCore/src/CardSets/TgtEraRules.cs)) | Cards left out (`Excluded`, each with its reason), November 2015 stats, text, tribes and scripted effects |
 | Engine | `Cards.IsFormatLegal(card, FT_CLASSIC, ClassicEra.GrandTournament)` | Era legality, built from the two above |
 | Plugin | `LocalDecks.ClassicTgtExpansionCards`, `LocalDecks.IsClassicTgtExpansionCard(id)` ([LocalDecks.cs](../plugin/LocalDecks.cs)) | The era's non-Classic cards, from engine legality |
 | Plugin | `NativeUIProbe.IsClassicTgtDeck(deck)`, `NativeUIProbe.EditingClassicTgt` ([NativeClassicEra.cs](../plugin/NativeClassicEra.cs)) | Whether a client deck, or the deck being edited, is an era deck |
-| Plugin | `NativeUIProbe.ClassicTgtSets` | The client card sets the collection filter shows: VANILLA, FP1 (Naxxramas), PE1 (GvG), BRM, TGT |
+| Plugin | `NativeUIProbe.ClassicTgtSets` | The client card sets the collection filter shows: VANILLA, FP1 (Naxxramas), PE1 (GvG), BRM, TGT, LOE |
 
 To change the era's cards, change the engine. The plugin follows. The only plugin edit is `ClassicTgtSets`, and only when a
 whole set comes in or goes out.
@@ -64,6 +69,17 @@ This is the one exception, approved by the owner on 2026-12-23, to the rule that
 plus Core grants, with no virtual ownership (2026-10-30, written for Fabled and sideboard cards). Collection checks ask
 `LocalProfile.IsEraPrinting` to recognise these copies; do not copy the rule into a test.
 
+## Discover in the era
+
+Discover came with The League of Explorers and played by its 2015 rules (hearthstone.wiki.gg, Discover):
+
+- class cards are four times as likely as neutral ones (the engine's shared `DiscoverTask.GetChoices` already does this);
+- a Discover card can offer itself, as before the hotfix of 13 August 2020 (`DiscoverTask` skips its source exclusion
+  in the era);
+- Sir Finley Mrrgglton offers the nine basic Hero Powers, never Demon Claws or Ghoul Charge.
+
+The pool is the era pool, every collectible card of the era's sets as the era plays it.
+
 ## 2015 display
 
 While an era deck is edited or an era match is played (`ClassicTgtDisplayContext`), the collection shows the era's values:
@@ -71,7 +87,7 @@ While an era deck is edited or an era match is played (`ClassicTgtDisplayContext
 - cost, attack, health, durability and tribe come from `TryClassicTgtTag`, called first in `PreviewTagInt`;
 - text comes from `TryClassicTgtText`, called from `ClientBridge.LocalRawCardText`.
 
-A card whose August 2015 text differs needs its own Brazilian Portuguese line in `ClassicTgtPortuguese`. Otherwise ptBR
+A card whose November 2015 text differs needs its own Brazilian Portuguese line in `ClassicTgtPortuguese`. Otherwise ptBR
 shows today's text. The era display check in `tests/native-match/ClassicTgtProfileProof.cs` covers this.
 
 ## Gates not yet live-tested

@@ -6,7 +6,7 @@ using SabberStoneCore.Model;
 using SabberStoneCore.Model.Entities;
 using SabberStoneCore.Tasks.PlayerTasks;
 
-// The Classic era through The Grand Tournament: legality, scoped variants, pools, snapshots and the rewritten cards.
+// The Classic era through The League of Explorers: legality, scoped variants, pools, snapshots and the rewritten cards.
 internal static class TgtEraScenarios
 {
     private static readonly string[] NeutralPairs =
@@ -24,6 +24,7 @@ internal static class TgtEraScenarios
         TgtEraVerifyGvg.Run();
         TgtEraVerifyTgt1.Run();
         TgtEraVerifyTgt2.Run();
+        TgtEraVerifyLoe.Run();
         Console.WriteLine("PASS TGT era legality, variants, pools, snapshots and rewritten cards");
     }
 
@@ -42,7 +43,8 @@ internal static class TgtEraScenarios
             || Cards.IsFormatLegal(anubarak, FormatType.FT_CLASSIC)
             || !Cards.IsFormatLegal(Cards.FromId("GVG_087"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
             || Cards.IsFormatLegal(Cards.FromId("AT_036t"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
-            || Cards.IsFormatLegal(Cards.FromId("LOE_011"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
+            || !Cards.IsFormatLegal(Cards.FromId("LOE_011"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
+            || Cards.IsFormatLegal(Cards.FromId("OG_280"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
             || Cards.IsFormatLegal(Cards.FromId("CS2_120"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament)
             || !Cards.IsFormatLegal(Cards.FromId("VAN_CS2_120"), FormatType.FT_CLASSIC, ClassicEra.GrandTournament))
             throw new InvalidDataException("TGT era legality admits the wrong cards.");
@@ -50,7 +52,7 @@ internal static class TgtEraScenarios
         DeckbuildingRules.Validate(ids, null, FormatType.FT_CLASSIC, ClassicEra.GrandTournament);
         Throws(() => DeckbuildingRules.Validate(ids, null, FormatType.FT_CLASSIC), "a Launch Classic deck took expansion cards");
         Throws(() => DeckbuildingRules.Validate(ids, null, FormatType.FT_WILD, ClassicEra.GrandTournament), "a Wild deck took an era");
-        var mixed = ids.Take(28).Concat(new[] { "LOE_011", "LOE_011" }).ToArray();
+        var mixed = ids.Take(28).Concat(new[] { "OG_280", "OG_280" }).ToArray();
         Throws(() => DeckbuildingRules.Validate(mixed, null, FormatType.FT_CLASSIC, ClassicEra.GrandTournament), "the era took a card from a later set");
         Throws(() => new Game(new GameConfig { FormatType = FormatType.FT_WILD, ClassicEra = ClassicEra.GrandTournament }),
             "a Wild match took a Classic era");
@@ -61,7 +63,7 @@ internal static class TgtEraScenarios
     {
         var global = Cards.FromId("AT_036");
         var wild = new Game(new GameConfig { FormatType = FormatType.FT_WILD });
-        if (game.ClassicEra != ClassicEra.GrandTournament || game.OfflinePools.PolicyVersion != "classic-tgt-v1")
+        if (game.ClassicEra != ClassicEra.GrandTournament || game.OfflinePools.PolicyVersion != "classic-tgt-v2")
             throw new InvalidDataException("The TGT era match did not pin its own pool policy.");
         var variant = ClassicMatchCatalog.Resolve(game, global);
         if (ReferenceEquals(variant, global) || variant.Cost != 9 || global.Cost == 9
@@ -78,7 +80,7 @@ internal static class TgtEraScenarios
             || ClassicMatchCatalog.Resolve(game, Cards.FromId("GVG_048")).IsRace(Race.BEAST))
             throw new InvalidDataException("Era minion types were not restored.");
         var pool = Cards.RandomPool(game).All;
-        if (!pool.Contains(variant) || pool.Contains(global) || !pool.Any(c => c.Id == "GVG_087") || pool.Any(c => c.Set == CardSet.LOE)
+        if (!pool.Contains(variant) || pool.Contains(global) || !pool.Any(c => c.Id == "GVG_087") || !pool.Any(c => c.Set == CardSet.LOE) || pool.Any(c => c.Set == CardSet.OG)
             || !pool.Any(c => c.Id.StartsWith("VAN_", StringComparison.Ordinal)))
             throw new InvalidDataException("The era random pool has the wrong members.");
         var bucket = Cards.RandomPool(game).All.Where(c => c.Cost == 9).ToArray();

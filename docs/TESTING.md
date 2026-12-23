@@ -25,23 +25,27 @@ Remove the process environment variable when finished to return to the ordinary 
 
 `classic-profile-client` also verifies the V18-to-current migration and opens a populated save in fresh processes with a missing Classic UI binding or an incomplete card table. It plays and settles Standard, then reopens the save with Classic restored and compares the collection, decks, ladder, purchases and pack counters. An interrupted Classic match releases its slot without a loss. A previously committed pack reveal finishes without drawing again. The launcher suite checks that a missing shared binding still refuses startup. Classic-only binding rows are listed by exact signature in `plugin/classic-bindings.txt`.
 
-### Classic through The Grand Tournament
+### Classic through The League of Explorers
 
-A Classic deck carries an era: Launch (the 2014 Classic set) or through The Grand Tournament (Classic with Naxxramas,
-Goblins vs Gnomes, Blackrock Mountain and The Grand Tournament, every card as it played on 24 August 2015). The era has
+A Classic deck carries an era: Launch (the 2014 Classic set) or through The League of Explorers (Classic with Naxxramas,
+Goblins vs Gnomes, Blackrock Mountain, The Grand Tournament and The League of Explorers, every card as it played on
+12 November 2015; the code still names it for The Grand Tournament, the set it first ended with). The era has
 its own ranked and Casual modes, ladder, Casual rating and milestones in the save, and its own opponent decks in
 `data/npc/classic-tgt-decks-v1.json` (ids `npc-classic-tgt-*`).
 
-- The `classic-cards` CI suite plays the era's rewritten cards (`TgtEraScenarios`) on synthetic definitions.
+- The `classic-cards` CI suite plays the era's rewritten cards (`TgtEraScenarios`, `TgtEraVerifyLoe`) on synthetic
+  definitions. The October 2015 Warsong Commander needs the real Classic printing: `classic-cards-client`
+  (`warsong-era-nerf`).
 - `classic-profile-client` checks era legality, crafting, the All cards sandbox, an era deck's save, match, ladder,
   Casual rating and milestones apart from Launch Classic, the save upgrade, and the era opponent queues
   (`NpcWorldIntegrationTests.ClassicTgtQueues`): every list is legal and builds, each band gets an admitted list,
   and an era match is piloted by the world NPC.
 - The Classic NPC deck gauntlet below also plays the era lists; a game with an `npc-classic-tgt-*` deck runs in the era.
 
-The collection shows the August 2015 cost, stats, tribe and text while an era deck is edited or an era match is played.
-English comes from the engine's era cards. The four rewritten effects (AT_019, AT_046, AT_051, GVG_072) have their own
-Brazilian Portuguese text in `plugin/NativeClassicEra.cs`; other languages show the era's English for those four.
+The collection shows the November 2015 cost, stats, tribe and text while an era deck is edited or an era match is played.
+English comes from the engine's era cards. The rewritten texts (AT_019, AT_046, AT_051, GVG_072, LOE_006, LOE_073 and
+Warsong Commander) have their own Brazilian Portuguese text in `plugin/NativeClassicEra.cs`; other languages show the
+era's English for those.
 
 The client gates an era card must pass (collection filter, deck rules, league lock, deck validity), with the symptom
 of each one missed, are in [CLASSIC-ERA.md](CLASSIC-ERA.md). Read it before changing the era's cards.
