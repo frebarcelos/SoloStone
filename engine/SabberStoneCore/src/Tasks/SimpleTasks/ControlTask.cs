@@ -11,6 +11,8 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU Affero General Public License for more details.
 #endregion
+using System.Collections.Generic;
+using System.Linq;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
 using SabberStoneCore.Model.Entities;
@@ -33,8 +35,12 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 			in IPlayable target,
 			in TaskStack stack = null)
 		{
-			//IncludeTask.GetEntities(Type, in controller, source, target, stack?.Playables).ForEach(p =>
-			foreach (IPlayable p in IncludeTask.GetEntities(Type, in controller, source, target, stack?.Playables))
+			IList<IPlayable> taken = IncludeTask.GetEntities(Type, in controller, source, target, stack?.Playables);
+			// A triggered steal (Sylvanas's Deathrattle) names the minion it takes. Without a TARGET the client aims the
+			// trigger's missile at every entity the block changes, including a friend that only slid along the board.
+			if (game.History && game.PowerHistory.CurrentBlock?.BlockType == BlockType.TRIGGER)
+				game.PowerHistory.TargetRange(taken.Where(p => !(p is BoardObject) && p.Zone.Type == Zone.PLAY), Type);
+			foreach (IPlayable p in taken)
 			{
 				if (p is BoardObject || p.Zone.Type != Zone.PLAY)
 					continue; //return;
