@@ -63,6 +63,26 @@ Replace the Standard mode with Standard as it was at the end of the Year of the 
 - Museum Curator lacks the discount it gained in 2023 (the engine has the old power).
 - Dark Peddler and Cursed Blade do nothing in Wild (Dark Peddler is implemented only as the era variant).
 
+## Legend: #1 reachable, then ascend to a harder ladder
+
+**Asked 2026-12-23.** Reaching Legend 1 is impossible in practice today, and the owner wants a reset after it.
+
+How it works today: the Legend number is 1 plus the NPCs of the Legend field rated above the player's hidden rating
+(`NpcLegendField.LegendNumber`). Legend NPCs are rated 1600 to 1900, plus a drift of up to 60. The player's own rating
+moves by Elo, and the matchmaker pairs them with NPCs near that rating. Example from a real era profile at Legend:
+hidden rating 1538, every recent opponent between 1420 and 1500, so the whole Legend field ranks above. At a rating far
+above its opponents a win gains 2 or 3 points while a loss costs about 30, so #1, above about 1900, is out of reach.
+
+- **#1 reachable.** At Legend, pair the player with Legend NPCs around their Legend number, above and below, so a win
+  against a better-placed NPC moves them up. Tune it so that a player winning a bit over half of their games reaches #1
+  in a sensible number of games. **Open:** the target (for example 40 to 60 net wins from first Legend at the Normie
+  pace).
+- **Ascension after #1.** Reaching Legend 1 on a ladder unlocks an ascension. The ladder goes back to Bronze 10 at
+  difficulty level +1. A higher level means stronger NPCs on that ladder: a stronger skill profile, fewer mistakes and
+  top-tier meta decks earlier in the climb. The level is kept per ladder, is shown beside the rank, and a monthly
+  season reset never lowers it. **Open:** whether ascension is automatic or the player's choice, how many levels there
+  are, and whether a level pays anything (a title, a card back, extra gold).
+
 ## Ranked seasons (decided 2026-12-23)
 
 Today there is no season: each ladder is one climb that never resets, and rank rewards are paid once per profile.
@@ -127,6 +147,23 @@ Today the shop sells a curated subset: 77 hero skins, 47 card backs and 30 coins
 - Items not yet checked in a live client stay marked `verify=true`, as today.
 
 **Open:** whether earned items (above) are ever sold, and the price rule.
+
+## Installing a new build over an old one
+
+**Asked 2026-12-23.** Today a new SoloStone build cannot be installed over an existing one: setup refuses
+("SoloStone is already installed"), so the player uninstalls, which deletes the offline client copy, and installs
+again, which copies Hearthstone again from Battle.net. If Battle.net updated Hearthstone in between, the new copy is a
+newer client than the build was made for.
+
+The launcher already updates without touching the copy, but only from a signed GitHub release:
+
+- Running a newer setup over an existing install offers **Update**. It applies the build with the same engine as a
+  GitHub update: it swaps only SoloStone, keeps the client copy and the saves, checks the first launch and keeps
+  **Roll back**. The copy changes only through **Update client copy…**.
+- Builds made for the owner use the frozen client copy as the compile reference (`build.ps1 -ClientReference`), not the
+  Battle.net install, so the plugin always matches the client actually played.
+- Until then, Battle.net's own setting "Only update this game when I play it" keeps the original install from changing
+  between reinstalls.
 
 ## Translation
 
