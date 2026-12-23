@@ -208,6 +208,41 @@ internal static partial class ClassicScenarios
             Check(!small.HasCharge && !small.CanAttack,"no Charge for a minion with 3 or less Attack");
             Check(wolf.HasCharge && wolf.CanAttack && wolf.AttackDamage==wolf.Card.ATK+1,"a Charge minion gets +1 Attack");
         });
+        // The Year of the Kraken plays the Classic printings with the Standard launch nerfs (5.0.0.12574, 24 April 2016)
+        // and without the October 2016 ones (the owner's choice): Warsong Commander as in the League of Explorers era.
+        Case("kraken-launch-nerfs", () => {
+            var g=Match(era:ClassicEra.Kraken); var p=g.Player1;
+            foreach (var (id,cost,atk,hp) in new[] { ("CS2_084",1,-1,-1), ("CS2_203",3,2,1), ("CS2_233",4,-1,-1), ("EX1_005",5,4,2),
+                ("EX1_029",1,1,1), ("EX1_089",3,4,4), ("EX1_166",4,2,2), ("EX1_571",5,-1,-1), ("EX1_620",25,8,8), ("NEW1_019",2,2,2),
+                ("NEW1_008",7,5,5), ("CS2_108",1,-1,-1), ("CS2_045",1,-1,-1), ("CS2_188",1,2,1) }) {
+                var c=SabberStoneCore.Loader.ClassicMatchCatalog.Resolve(g,Cards.FromId("VAN_"+id));
+                Check(c.Cost==cost && (atk<0||c.ATK==atk) && (hp<0||c.Health==hp), $"{id} era {c.Cost}/{c.ATK}/{c.Health}");
+            }
+            var golem=(Minion)Play(p,"EX1_089"); Check(!golem.HasCharge && !golem.CanAttack,"Arcane Golem has no Charge");
+        });
+        Case("kraken-force-of-nature", () => {
+            var g=Match(era:ClassicEra.Kraken); var p=g.Player1; Play(p,"EX1_571");
+            Check(p.BoardZone.Count==3 && p.BoardZone.All(t=>t.AttackDamage==2 && t.Health==2 && !t.HasCharge),"three plain 2/2 Treants");
+            End(g); Check(p.BoardZone.Count==3,"the Treants stay");
+        });
+        Case("kraken-ancient-of-lore", () => {
+            var p=Match(era:ClassicEra.Kraken).Player1; int hand=p.HandZone.Count; Play(p,"NEW1_008",choice:1);
+            Check(p.HandZone.Count==hand+1,"Ancient Teachings draws one card");
+        });
+        Case("kraken-blade-flurry", () => {
+            var g=Match(CardClass.ROGUE,era:ClassicEra.Kraken); var p=g.Player1; Play(p,"CS2_080");
+            var enemy=Summon(p.Opponent,"CS2_182"); int hero=p.Opponent.Hero.Health; Play(p,"CS2_233");
+            Check(enemy.Damage==3 && p.Opponent.Hero.Health==hero && p.Hero.Weapon==null,"enemy minions only");
+        });
+        Case("kraken-master-of-disguise", () => {
+            var g=Match(CardClass.ROGUE,era:ClassicEra.Kraken); var p=g.Player1; var ally=Summon(p,"CS2_182");
+            Play(p,"NEW1_014",ally); Check(ally.HasStealth,"Stealth given");
+            End(g); Check(ally.HasStealth,"Stealth through the opponent's turn"); End(g); Check(!ally.HasStealth,"Stealth ends on its owner's turn");
+        });
+        Case("kraken-murloc-auras-unchanged", () => {
+            var p=Match(era:ClassicEra.Kraken).Player1; var enemy=Summon(p.Opponent,"EX1_506"); int a=enemy.AttackDamage;
+            Play(p,"EX1_507"); Check(enemy.AttackDamage==a+2,"Murloc Warleader still buffs enemy Murlocs (October 2016 left out)");
+        });
         Case("murloc-seer", () => {
             var p=Match().Player1; var ally=Summon(p,"EX1_509"); var enemy=Summon(p.Opponent,"EX1_509"); int hp=enemy.Health;
             var seer=(Minion)Play(p,"EX1_103"); Check(enemy.Health==hp+2 && ally.Health==hp+2 && seer.Health==seer.Card.Health,"both boards");

@@ -257,16 +257,14 @@ namespace SabberStoneCore.Model
 				? formatType == FormatType.FT_CLASSIC && card.Set == CardSet.VANILLA
 				: formatType == FormatType.FT_WILD || formatType == FormatType.FT_STANDARD && StandardSets.Contains(card.Set));
 
-		/// <summary>As <see cref="IsFormatLegal(Card, FormatType)"/>, for a Classic era: the TGT era also plays the collectible
-		/// Naxx, GvG, BRM and TGT cards it supports (Loader/TgtEraCatalog).</summary>
+		/// <summary>As <see cref="IsFormatLegal(Card, FormatType)"/>, for a Classic era: a later era also plays the collectible
+		/// expansion cards it supports (Loader/TgtEraCatalog, Loader/KrakenEraCatalog).</summary>
 		public static bool IsFormatLegal(Card card, FormatType formatType, Config.ClassicEra era) =>
-			IsFormatLegal(card, formatType) || formatType == FormatType.FT_CLASSIC && era == Config.ClassicEra.GrandTournament
-				&& Loader.TgtEraCatalog.IsExpansionCard(card);
+			IsFormatLegal(card, formatType) || formatType == FormatType.FT_CLASSIC && Loader.HistoricEras.IsExpansionCard(card, era);
 
-		/// <summary>The definition a Classic era plays for this card: in the TGT era its 2015 version (cost, stats, text and
-		/// tribe), otherwise the card itself. For display; a match resolves its own cards.</summary>
-		public static Card ForClassicEra(Card card, Config.ClassicEra era) =>
-			era == Config.ClassicEra.GrandTournament ? Loader.TgtEraCatalog.Variant(card) : card;
+		/// <summary>The definition a Classic era plays for this card: in a later era its version of that time (cost, stats,
+		/// text and tribe), otherwise the card itself. For display; a match resolves its own cards.</summary>
+		public static Card ForClassicEra(Card card, Config.ClassicEra era) => Loader.HistoricEras.Variant(card, era);
 
 		/// <summary>
 		/// Returns the default hero class card.

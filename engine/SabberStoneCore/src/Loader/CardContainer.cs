@@ -77,6 +77,7 @@ namespace SabberStoneCore.Loader
             CardSets.LegacyPoweredUpCards.Apply(Cards);
             ClassicMatchCatalog.Bind(Cards);
             TgtEraCatalog.Bind(Cards);
+            KrakenEraCatalog.Bind(Cards);
             CardIdentity.Build(Cards.Values, Cards);
 		}
 

@@ -183,8 +183,8 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 			IEqualityComparer<Card> sameCard = pool.Legacy ? (IEqualityComparer<Card>)EqualityComparer<Card>.Default : CardIdentity.Comparer;
 
 			// Random Discover cannot offer its source; copies from existing zones and fixed choices are exempt. The Classic
-			// era through The League of Explorers could (the exclusion is the hotfix of 13 August 2020).
-			if (!pool.Legacy && IsDiscover && !Loader.TgtEraCatalog.Active(game) && _discoverType != DiscoverType.BASIC_HEROPOWERS
+			// eras through The League of Explorers and the Year of the Kraken could (the exclusion is the hotfix of 13 August 2020).
+			if (!pool.Legacy && IsDiscover && !Loader.HistoricEras.Active(game) && _discoverType != DiscoverType.BASIC_HEROPOWERS
 				&& _discoverType != DiscoverType.ARTIFACT && _discoverType != DiscoverType.DECK_MINION
 				&& _discoverType != DiscoverType.OP_DECK_MINION && _discoverType != DiscoverType.OP_DECK
 				&& _discoverType != DiscoverType.OWN_SPELL && _discoverType != DiscoverType.DIED_THIS_GAME)
@@ -358,7 +358,7 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 						// (hearthstone.wiki.gg, Sir Finley Mrrgglton: patches 17.0 and 25.0 made them Discoverable); appended after the nine.
 						Cards.HeroCards().Where(p => !p.ExcludeFromLegacyRandomPools && p.Class != CardClass.NEUTRAL && p.Class != CardClass.INVALID)
 							.GroupBy(p => p.Class).Select(group => group.OrderBy(p => p.Id, StringComparer.Ordinal).First())
-							.Concat(Loader.TgtEraCatalog.Active(controller.Game) ? new Card[0]   // 2015: the nine classes only
+							.Concat(Loader.HistoricEras.Active(controller.Game) ? new Card[0]   // 2015-2017: the nine classes only
 								: new[] { Cards.FromId("HERO_10"), Cards.FromId("HERO_11") }.Where(h => h != null))
 							.Select(p => Cards.FromAssetId(p[GameTag.HERO_POWER])).Where(power => power.Class != heldClass).ToArray()
 					};

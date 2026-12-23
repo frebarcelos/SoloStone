@@ -28,7 +28,7 @@ namespace SabberStoneCore.Actions
             FormatType format, bool complete = true, bool drafted = false) =>
             Validate(main, sideboards, format, Config.ClassicEra.Launch, complete, drafted);
 
-        /// <summary>As Validate, for a Classic era: the TGT era also takes the Naxx, GvG, BRM and TGT cards it plays.</summary>
+        /// <summary>As Validate, for a Classic era: a later era also takes the expansion cards it plays.</summary>
         public static void Validate(IEnumerable<string> main, IReadOnlyDictionary<string, string[]> sideboards,
             FormatType format, Config.ClassicEra era, bool complete = true, bool drafted = false)
         {
@@ -45,7 +45,7 @@ namespace SabberStoneCore.Actions
                 {
                     var card = copies.Key == null ? null : Cards.FromId(copies.Key);
                     if (card == null || !copies.Key.StartsWith("VAN_", StringComparison.Ordinal)
-                        && !(era == Config.ClassicEra.GrandTournament && Loader.TgtEraCatalog.IsExpansionCard(card)))
+                        && !Loader.HistoricEras.IsExpansionCard(card, era))
                         throw new InvalidOperationException("Invalid Classic card: " + copies.Key);
                     if (!Cards.IsFormatLegal(card, format, era) || (!drafted && copies.Count() > card.MaxAllowedInDeck))
                         throw new InvalidOperationException("Invalid Classic deck entry: " + copies.Key);

@@ -44,6 +44,8 @@ namespace SabberStoneCore.Model.Snapshots
                 Visit(card, "classic/" + card.Id + "/v1", seen);
             foreach (Card card in Loader.TgtEraCatalog.ScopedDefinitions.OrderBy(c => c.Id, StringComparer.Ordinal))
                 Visit(card, "classic-tgt/" + card.Id + "/v1", seen);
+            foreach (Card card in Loader.KrakenEraCatalog.ScopedDefinitions.OrderBy(c => c.Id, StringComparer.Ordinal))
+                Visit(card, "classic-kraken/" + card.Id + "/v1", seen);
             // These definitions formerly had a Beast predicate under the graveyard task chain.
             Visit(ComplexTask.LegacySummonRandomDeadMinionChain(), "card/GIL_571/v1/<Power>k__BackingField/<PowerTask>k__BackingField", seen);
             Visit(ComplexTask.LegacySummonRandomDeadMinionChain(), "card/ICC_825/v1/<Power>k__BackingField/<DeathrattleTask>k__BackingField", seen);

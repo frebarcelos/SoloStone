@@ -81,6 +81,7 @@ internal static class SyntheticCatalog
             baneGame.StartGame();
             TestBaneOfDoom(baneGame, variant);
             TgtEraScenarios.Run(deck);
+            KrakenEraScenarios.Run();
         }
         finally { File.Delete(path); }
     }

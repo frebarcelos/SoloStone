@@ -156,7 +156,7 @@ namespace SabberStoneCore.Model
 		/// <summary>The era a Classic match plays (<see cref="GameConfig.ClassicEra"/>); Launch outside Classic. Once the
 		/// match's pools are pinned, the pool manifest decides, so a restored snapshot keeps its era.</summary>
 		public ClassicEra ClassicEra => FormatType != FormatType.FT_CLASSIC ? ClassicEra.Launch
-			: OfflinePools != null ? (OfflinePools.PolicyVersion == Loader.TgtEraCatalog.Policy ? ClassicEra.GrandTournament : ClassicEra.Launch)
+			: OfflinePools != null ? Loader.HistoricEras.FromPolicy(OfflinePools.PolicyVersion)
 			: _gameConfig.ClassicEra;
 
 		internal Util.DeepCloneableRandom Random { get; set; }

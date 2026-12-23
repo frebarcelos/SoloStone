@@ -31,6 +31,10 @@ namespace SabberStoneCore.Model
         public string CatalogDigest { get; }
         public string Hash { get; }
 
+        /// <summary>A later Classic era generates as its time did: the retail generation bans (Old Gods, C'Thun and its
+        /// followers, 2024 on) do not apply.</summary>
+        internal bool HistoricGeneration => Loader.HistoricEras.FromPolicy(PolicyVersion) != ClassicEra.Launch;
+
         internal static Card Definition(OfflinePoolPolicy.Member member)
         {
             var card = Cards.FromId(member.CardId);
@@ -43,12 +47,9 @@ namespace SabberStoneCore.Model
             return qualified;
         }
 
-        /// <summary>The card a pool member plays in this manifest's matches: the TGT era plays its own printings.</summary>
-        internal Card MemberCard(OfflinePoolPolicy.Member member)
-        {
-            var card = Definition(member);
-            return PolicyVersion == Loader.TgtEraCatalog.Policy ? Loader.TgtEraCatalog.Variant(card) : card;
-        }
+        /// <summary>The card a pool member plays in this manifest's matches: a later Classic era plays its own printings.</summary>
+        internal Card MemberCard(OfflinePoolPolicy.Member member) =>
+            Loader.HistoricEras.Variant(Definition(member), Loader.HistoricEras.FromPolicy(PolicyVersion));
 
         private static readonly Lazy<OfflinePoolManifest> ClassicCache = new Lazy<OfflinePoolManifest>(() =>
             new OfflinePoolManifest(Cards.All.Where(c => Cards.IsFormatLegal(c, FormatType.FT_CLASSIC)).OrderBy(c => c.AssetId).ToArray(),
@@ -66,7 +67,18 @@ namespace SabberStoneCore.Model
                     .Select(Loader.TgtEraCatalog.Variant).OrderBy(c => c.AssetId)));
         internal static OfflinePoolManifest ClassicTgt => ClassicTgtCache.Value;
 
-        internal static OfflinePoolManifest ForClassic(ClassicEra era) => era == ClassicEra.GrandTournament ? ClassicTgt : Classic;
+        // The Year of the Kraken: the Classic printings plus Blackrock Mountain through Mean Streets of Gadgetzan, each member
+        // as the era plays it.
+        private static readonly Lazy<OfflinePoolManifest> ClassicKrakenCache = new Lazy<OfflinePoolManifest>(() =>
+            new OfflinePoolManifest(Cards.All.Where(c => Cards.IsFormatLegal(c, FormatType.FT_CLASSIC, ClassicEra.Kraken))
+                    .Select(Loader.KrakenEraCatalog.Variant).OrderBy(c => c.AssetId).ToArray(),
+                Loader.KrakenEraCatalog.Policy, Loader.KrakenEraCatalog.ManifestSets.ToArray(), (int)CardSet.GANGS,
+                Cards.All.Where(c => Loader.ClassicMatchCatalog.Contains(c.Id) || Loader.KrakenEraCatalog.IsExpansionCard(c))
+                    .Select(Loader.KrakenEraCatalog.Variant).OrderBy(c => c.AssetId)));
+        internal static OfflinePoolManifest ClassicKraken => ClassicKrakenCache.Value;
+
+        internal static OfflinePoolManifest ForClassic(ClassicEra era) =>
+            era == ClassicEra.GrandTournament ? ClassicTgt : era == ClassicEra.Kraken ? ClassicKraken : Classic;
 
         private OfflinePoolManifest(Card[] cards, string policy, string[] sets, int newestSetId, IEnumerable<Card> catalog)
         {
@@ -145,7 +157,8 @@ namespace SabberStoneCore.Model
         {
             try
             {
-                var installed = policyVersion == "classic-v2" ? Classic : policyVersion == Loader.TgtEraCatalog.Policy ? ClassicTgt : Installed;
+                var installed = policyVersion == "classic-v2" ? Classic : policyVersion == Loader.TgtEraCatalog.Policy ? ClassicTgt
+                    : policyVersion == Loader.KrakenEraCatalog.Policy ? ClassicKraken : Installed;
                 if (policyVersion != installed.PolicyVersion || manifestHash != installed.Hash)
                     throw new SerializationException("Snapshot offline pool policy/hash missing or mismatched.");
                 return installed;

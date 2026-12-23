@@ -18,8 +18,10 @@ namespace SabberStoneCore.Model.Snapshots
     // Collections store logical contents (including order), never CLR hash tables/capacities.
     internal sealed class SnapshotCodec
     {
-        // A TGT era definition (Loader/TgtEraCatalog) is shared by every era match, so it is written by id, as a catalogue card.
+        // An era definition (Loader/TgtEraCatalog, Loader/KrakenEraCatalog) is shared by every match of its era, so it is
+        // written by id, as a catalogue card.
         private const string EraVariantPrefix = "$classic-tgt:";
+        private const string KrakenVariantPrefix = "$classic-kraken:";
         private const int MaxItems = 1000000;
         internal const int MaxBytes = 64 * 1024 * 1024;
         private readonly Dictionary<object, int> _written = new Dictionary<object, int>(ReferenceEquality.Instance);
@@ -270,11 +272,12 @@ namespace SabberStoneCore.Model.Snapshots
             // Legacy card scripts use reference equality (notably Kazakus exclusion sampling).
             // Only generated cards are materialized; catalogue identities must stay canonical.
             if (value is Card card && (ReferenceEquals(card, Card.CardGame) || ReferenceEquals(card, Card.CardPlayer) ||
-                ReferenceEquals(card, Cards.FromId(card.Id)) || Loader.TgtEraCatalog.IsVariant(card)))
+                ReferenceEquals(card, Cards.FromId(card.Id)) || Loader.TgtEraCatalog.IsVariant(card) || Loader.KrakenEraCatalog.IsVariant(card)))
             {
                 _writer.Write((byte)Kind.CardDefinition);
                 _writer.Write(ReferenceEquals(card, Card.CardGame) ? "$game" : ReferenceEquals(card, Card.CardPlayer) ? "$player"
-                    : Loader.TgtEraCatalog.IsVariant(card) ? EraVariantPrefix + card.Id : card.Id);
+                    : Loader.TgtEraCatalog.IsVariant(card) ? EraVariantPrefix + card.Id
+                    : Loader.KrakenEraCatalog.IsVariant(card) ? KrakenVariantPrefix + card.Id : card.Id);
                 return;
             }
             if (Scalar(type))
@@ -403,6 +406,12 @@ namespace SabberStoneCore.Model.Snapshots
                 {
                     var variant = Loader.TgtEraCatalog.Variant(Cards.FromId(id.Substring(EraVariantPrefix.Length)));
                     return variant != null && Loader.TgtEraCatalog.IsVariant(variant) ? variant
+                        : throw new SerializationException("Unknown snapshot era definition: " + id);
+                }
+                if (id.StartsWith(KrakenVariantPrefix, StringComparison.Ordinal))
+                {
+                    var variant = Loader.KrakenEraCatalog.Variant(Cards.FromId(id.Substring(KrakenVariantPrefix.Length)));
+                    return variant != null && Loader.KrakenEraCatalog.IsVariant(variant) ? variant
                         : throw new SerializationException("Unknown snapshot era definition: " + id);
                 }
                 return id == "$game" ? Card.CardGame : id == "$player" ? Card.CardPlayer :

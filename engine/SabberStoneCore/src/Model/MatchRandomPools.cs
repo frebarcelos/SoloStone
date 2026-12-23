@@ -86,7 +86,7 @@ namespace SabberStoneCore.Model.RandomPools
                 // Retail-banned groups (#481): always-banned groups (Old Gods, quests, Fabled, three-rune, ...) never
                 // roll; conditional groups (Herald, Imbue, C'Thun, Galakrond/Invoke) roll only for a controller whose
                 // starting deck unlocked them.
-                if (GenerationBans.Banned(card, m, unlocked)) continue;
+                if (!manifest.HistoricGeneration && GenerationBans.Banned(card, m, unlocked)) continue;
                 members.Add(m); cards.Add(card);
             }
             _members = members.ToArray(); _all = cards.ToArray();

@@ -71,12 +71,13 @@ namespace SabberStoneCore.Model
                     // Tag 2247 marks a Colossal body; a Herald Colossal is conditionally banned with every other Herald card.
                     (!m.Tags.TryGetValue(2247, out int colossal) || colossal <= 0 ||
                         destination == PoolDestination.Hand || destination == PoolDestination.Deck)).ToArray();
-                var selected = eligible.Where(m => Matches(m, heroClass, filter, unlocked)).ToArray();
+                bool unbanned = manifest.HistoricGeneration;
+                var selected = eligible.Where(m => Matches(m, heroClass, filter, unlocked, unbanned)).ToArray();
                 if (selected.Length == 0 && allowDiscoverFallback && filter.DiscoverFallback &&
                     filter.ClassMode == PoolClassMode.ControllerAndNeutral)
                 {
                     // Unpinned empty-pool fallback; never fill a nonempty hero pool with source-class cards.
-                    selected = eligible.Where(m => PlayableClasses.Any(c => (classes & 1 << ((int)c - 1)) != 0 && Matches(m, c, filter, unlocked))).ToArray();
+                    selected = eligible.Where(m => PlayableClasses.Any(c => (classes & 1 << ((int)c - 1)) != 0 && Matches(m, c, filter, unlocked, unbanned))).ToArray();
                 }
                 return Array.AsReadOnly(selected.Select(OfflinePoolManifest.Definition).ToArray());
             });

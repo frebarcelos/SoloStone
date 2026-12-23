@@ -23,9 +23,11 @@ namespace SabberStoneCore.Config
 	public enum GenerationFormat { Standard, Wild, Classic }
 
 	/// <summary>Which point in Hearthstone's history a Classic (FT_CLASSIC) match plays. Launch is the June 2014
-	/// Classic cards alone. GrandTournament adds Curse of Naxxramas, Goblins vs Gnomes, Blackrock Mountain and The Grand
-	/// Tournament, with every card as it played on 24 August 2015 (Loader/TgtEraRules).</summary>
-	public enum ClassicEra { Launch = 0, GrandTournament = 1 }
+	/// Classic cards alone. GrandTournament adds Curse of Naxxramas, Goblins vs Gnomes, Blackrock Mountain, The Grand
+	/// Tournament and The League of Explorers, with every card as it played on 12 November 2015 (Loader/TgtEraRules).
+	/// Kraken is the Year of the Kraken Standard: the Classic cards with Blackrock Mountain through Mean Streets of
+	/// Gadgetzan, as of 5 April 2017 without the October 2016 changes (Loader/KrakenEraCatalog).</summary>
+	public enum ClassicEra { Launch = 0, GrandTournament = 1, Kraken = 2 }
 
 	/// <summary>
 	/// Holds all configuration values to create a new <see cref="Game"/> instance.

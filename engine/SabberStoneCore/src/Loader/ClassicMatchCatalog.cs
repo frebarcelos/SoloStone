@@ -188,12 +188,12 @@ namespace SabberStoneCore.Loader
 
         private static readonly Dictionary<string, Card> ScopedCards = new Dictionary<string, Card>(StringComparer.Ordinal);
         internal static IEnumerable<Card> ScopedDefinitions => ScopedCards.Values;
-        // A Classic match plays the VAN_ printing of every card it creates; the TGT era then plays that card as it was in
-        // August 2015 (TgtEraCatalog).
+        // A Classic match plays the VAN_ printing of every card it creates; a later era then plays that card as it was in
+        // its time (TgtEraCatalog, KrakenEraCatalog).
         internal static Card Resolve(Game game, Card card)
         {
             if (game?.FormatType != FormatType.FT_CLASSIC || card == null) return card;
-            return TgtEraCatalog.Resolve(game, ResolveClassic(card));
+            return HistoricEras.Resolve(game, ResolveClassic(card));
         }
 
         private static Card ResolveClassic(Card card)
