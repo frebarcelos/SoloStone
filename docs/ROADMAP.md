@@ -75,13 +75,18 @@ above its opponents a win gains 2 or 3 points while a loss costs about 30, so #1
 
 - **#1 reachable.** At Legend, pair the player with Legend NPCs around their Legend number, above and below, so a win
   against a better-placed NPC moves them up. Tune it so that a player winning a bit over half of their games reaches #1
-  in a sensible number of games. **Open:** the target (for example 40 to 60 net wins from first Legend at the Normie
-  pace).
-- **Ascension after #1.** Reaching Legend 1 on a ladder unlocks an ascension. The ladder goes back to Bronze 10 at
-  difficulty level +1. A higher level means stronger NPCs on that ladder: a stronger skill profile, fewer mistakes and
-  top-tier meta decks earlier in the climb. The level is kept per ladder, is shown beside the rank, and a monthly
-  season reset never lowers it. **Open:** whether ascension is automatic or the player's choice, how many levels there
-  are, and whether a level pays anything (a title, a card back, extra gold).
+  in about 50 net wins (below).
+- **Ascension after #1 (decided 2026-12-23).** Reaching Legend 1 on a ladder unlocks **Ascend**, the player's choice:
+  they may stay at Legend as long as they like. Ascending sends that ladder back to Bronze 10 at the next ascension
+  level, where its NPCs play stronger. The level is kept per ladder, is shown as a badge beside the rank (the only
+  reward), and a monthly season reset never lowers it.
+- **A finer AI difficulty scale.** Today the NPC's strength comes from four difficulty settings (Easy, Medium, Hard and
+  a locked Extreme, `NpcDifficultyIds`) and seven skill tiers picked by rating (novice up to elite,
+  `data/npc/skills-v1.json`). The owner asked for more, finer levels instead of a fixed few, so that each ascension is a
+  real but modest step up: scale search budget, mistake rate and noise, and deck quality (how early top-tier meta decks
+  appear) as continuous values, and let each ascension level raise them a step. **Open:** the number of steps and
+  where the top lies.
+- **The climb to #1:** about 50 net wins from first Legend at the Normie pace (decided 2026-12-23).
 
 ## Ranked seasons (decided 2026-12-23)
 
