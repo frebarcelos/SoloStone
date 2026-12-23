@@ -170,6 +170,28 @@ The launcher already updates without touching the copy, but only from a signed G
 - Until then, Battle.net's own setting "Only update this game when I play it" keeps the original install from changing
   between reinstalls.
 
+## Later: new hero cards built on existing cards
+
+**Asked 2026-12-23, for the future.** Cards like Lord Jaraxxus or the Death Knight heroes replace the player's hero; the
+engine already plays them. New ones can be made without new art:
+
+- **A shell card.** Take a hero card the client already has and a player cannot otherwise get (an adventure or Tavern
+  Brawl boss hero, for example). Its art, frame and hero-replacement animation come from the client at run time; nothing
+  from the client is committed.
+- **Our numbers.** Cost, Armor or Health and the weapon's Attack are ours, shown in the client the way the Classic era
+  shows its 2015 stats.
+- **Effects that already exist.** The card is assembled from engine tasks other cards use: the Battlecry of one card,
+  the Hero Power of another, a passive of a third.
+- **Our text,** in English and Portuguese, the way the era's 2015 texts are.
+- **Only in custom formats** (#221), so Standard, Wild, Classic and the era stay true to the game.
+
+Each card needs engine proofs and a live check with a real mouse drag (admission rule R7), because the client predicts
+a dragged play. **Open:** whether the shell card's name can be replaced in the client as its text can.
+
+A new class (a twelfth, with its own cards) is not planned: the client's class picker, collection filters and deck rules
+are fixed per class. Wholly new art would have to be original and built for the client's Unity version; not planned
+either.
+
 ## Translation
 
 A Portuguese (Brazil) UI string file needs every key of the English file (178 today), because the deck UI check requires
