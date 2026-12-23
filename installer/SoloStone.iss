@@ -34,8 +34,12 @@ ArchitecturesAllowed=x64compatible
 UninstallDisplayIcon={app}\SoloStone.exe
 CloseApplications=no
 RestartApplications=no
+; Over an existing install this setup only hands its files to the launcher's updater (IsUpgrade), which keeps the client
+; copy and the saves; the uninstaller already there stays, since the launcher never rewrites it on an update either.
+Uninstallable=not IsUpgrade
 [Files]
-Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#StageDir}\*"; DestDir: "{app}"; Check: not IsUpgrade; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#StageDir}\*"; DestDir: "{tmp}\bundle"; Check: IsUpgrade; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#StageDir}\SoloStone.exe"; Flags: dontcopy
 [Icons]
 ; No arguments: the launcher finds its own folder, opens the launcher window, or the setup window when no copy exists yet.
@@ -87,12 +91,19 @@ function GetRoot(Param: String): String;
 begin
   Result := ExtractFileDir(ExpandConstant('{app}'));
 end;
+{ An install record means a finished install: this setup updates it in place instead of refusing (feature: install over). }
+function IsUpgrade: Boolean;
+begin
+  Result := FileExists(GetRoot('') + '\install.json');
+end;
 // Exit codes come from SoloStone.exe's Program.Main (3 busy, 4 occupied, 5 unreadable folder, anything else = unsafe).
 // Uninstall also reads 6 = firewall prompt cancelled.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var Code: Integer;
 begin
   Result := '';
+  { The launcher's updater checks the install, the version and that nothing is running when it is handed the files. }
+  if IsUpgrade then exit;
   ExtractTemporaryFile('SoloStone.exe');
   Code := 1;
   if not ExecAsOriginalUser(ExpandConstant('{tmp}\SoloStone.exe'),
@@ -118,9 +129,40 @@ begin
     end;
   end;
 end;
+// Exit codes from SoloStone.exe's RunLocalUpdate: 0 handed to the updater, 7 not newer, 8 needs the client warning
+// accepted, 9 needs an updated client copy, 10 refused for now, anything else failed. Its message is in the --out file.
+function RunUpdate(AcceptWarning: Boolean; var Message: AnsiString): Integer;
+var Params: String; OutFile: String; Code: Integer;
+begin
+  OutFile := ExpandConstant('{tmp}\update-result.txt');
+  DeleteFile(OutFile);
+  Params := 'update-local --quiet --root "' + GetRoot('') + '" --out "' + OutFile + '"';
+  if AcceptWarning then Params := Params + ' --accept-warning';
+  if not ExecAsOriginalUser(ExpandConstant('{tmp}\bundle\SoloStone.exe'), Params, '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Code := 1;
+  Result := Code;
+  Message := '';
+  if not LoadStringFromFile(OutFile, Message) then Message := 'See the SoloStone installer log.';
+end;
+procedure UpdateInPlace;
+var Message: AnsiString;
+begin
+  SetupResult := RunUpdate(False, Message);
+  if (SetupResult = 8) and (WizardSilent or (MsgBox(Message + #13#10#13#10 + 'Update anyway?', mbConfirmation, MB_YESNO) = IDYES)) then
+    SetupResult := RunUpdate(True, Message);
+  if SetupResult = 7 then SetupResult := 0;
+  if (SetupResult <> 0) and not WizardSilent then
+    MsgBox('SoloStone was not updated. Your version, your copy of Hearthstone and your saves were not changed.' + #13#10#13#10 + Message, mbInformation, MB_OK)
+  else if not WizardSilent then
+    MsgBox(Message, mbInformation, MB_OK);
+end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var Params: String; Source: String;
 begin
+  if (CurStep = ssPostInstall) and IsUpgrade then begin
+    UpdateInPlace;
+    exit;
+  end;
   if (CurStep = ssPostInstall) and (ExpandConstant('{param:SKIPWIZARD|0}') <> '1') then begin
     Source := ExpandConstant('{param:SOURCE|}');
     if Source <> '' then

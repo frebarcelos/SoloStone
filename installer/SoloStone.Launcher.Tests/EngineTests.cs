@@ -1136,10 +1136,47 @@ static partial class Program
             "refused automatic rollback keeps the current pair intact");
     }
 
+    // A newer setup run over an existing install hands its own app folder to the updater (update-local): it installs like a
+    // downloaded update, keeping the client copy and the saves, with the same file checks.
+    static void LocalFolderTests(string temp) {
+        var f=NewFixture(temp);
+        string cfg=Path.Combine(f.Client,"BepInEx","config","player.cfg"), save=Path.Combine(f.Saves,"profile.xml"), savedText=File.ReadAllText(save);
+        string setup=Path.Combine(f.Base,"setup-2.0.0");
+        WriteAppTree(setup,"2.0.0",15,"plugin 2.0.0",new[]{"NewOnly.dll"},new[]{"BepInEx/plugins/newextra.dll"});
+        // A setup's bundle never holds these, but a folder that does must not carry them into the app.
+        WriteRel(setup,"unins000.exe","stray uninstaller"); WriteRel(setup,".solostone-app","stray marker");
+        var engine=f.Engine();
+        var latest=engine.StageFolder(setup);
+        Check(latest.Version=="2.0.0" && latest.SaveSchema==15,"a setup folder stages under its own release file");
+        f.Host.HelperResult=null;
+        var applied=engine.Apply(latest,false);
+        var result=f.Host.HelperResult??applied;
+        Check(result.Outcome==UpdateOutcome.Swapped && InstallRecord.Load(f.Root).ReleaseVersion=="2.0.0","a setup folder installs over the old version");
+        Check(File.ReadAllText(Path.Combine(f.App,"SoloStone.exe"))=="launcher 2.0.0" && File.Exists(Path.Combine(f.App,"NewOnly.dll")),"the new launcher is in place");
+        Check(File.ReadAllText(Path.Combine(f.App,"unins000.exe"))=="inno uninstaller" && File.ReadAllText(Path.Combine(f.App,".solostone-app"))==f.Record.InstallId,"the installed uninstaller and ownership marker stay");
+        Check(File.ReadAllText(Path.Combine(f.Client,"BepInEx","plugins","SoloStone.Plugin.dll"))=="plugin 2.0.0","the client copy gets the new mod");
+        Check(File.ReadAllText(cfg)=="player settings" && InstallRecord.Load(f.Root).ClientPath==f.Client && File.ReadAllText(save)==savedText,"the client copy and the saves are kept");
+        // Not newer: refused before anything changes.
+        string code=f.Code;
+        string same=Path.Combine(f.Base,"setup-same");
+        WriteAppTree(same,"2.0.0",15,"plugin again",null,null);
+        var again=f.Engine();
+        Throws<InvalidOperationException>(()=>again.Apply(again.StageFolder(same),false),"the same version is never installed again");
+        Check(f.Code==code,"a refused setup folder leaves the installed version alone");
+        // A tampered bundle fails the same checks as a tampered zip.
+        string bad=Path.Combine(f.Base,"setup-bad");
+        WriteAppTree(bad,"3.0.0",15,"plugin 3.0.0",null,null);
+        File.WriteAllText(Path.Combine(bad,"payload","winhttp.dll"),"changed");
+        Throws<InvalidOperationException>(()=>f.Engine().StageFolder(bad),"a setup folder whose files fail their list is refused");
+        Throws<InvalidOperationException>(()=>f.Engine().StageFolder(f.App),"the installed app folder is not a setup");
+        // The 2.0.0 swap still waits for its first start; a refused folder must leave that as it is.
+        Check(f.Code==code && f.Engine().Journal?.Phase==SwapJournal.Swapped && f.Engine().Journal.To=="2.0.0","refused setup folders touch nothing");
+    }
     static void EngineTests(string temp) {
         Atomic.FlushToDisk=false;
         SaveScanTests(temp);
         StageRefusals(temp);
+        LocalFolderTests(temp);
         CoupledTests(temp);
         HoldAndGateTests(temp);
         BackupTests(temp);

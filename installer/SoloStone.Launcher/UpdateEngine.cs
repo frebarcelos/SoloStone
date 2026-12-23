@@ -570,6 +570,39 @@ namespace SoloStone
             } catch { FsOps.DeleteTree(unpack); throw; }
             return staged;
         }
+        // A newer build's own app folder, run by its setup over an existing install: staged like a downloaded update, with the
+        // same checks, so the swap that follows keeps the client copy and the saves and can be rolled back. The player chose
+        // to run that setup, so it needs no signed manifest; the release file inside names the version.
+        public LatestRelease StageFolder(string folder,CancellationToken cancel=default(CancellationToken)) {
+            if(!NoSwapInProgress) throw new InvalidOperationException("Another update is still finishing. Start SoloStone again.");
+            folder=Safety.Canonical(folder);
+            if(Safety.Within(folder,root)) throw new InvalidOperationException("Run the new setup itself, not a launcher from the SoloStone folder.");
+            Safety.NoLinks(folder);
+            var info=ReleaseInfo.TryRead(folder);
+            if(info==null || !SemVer.Valid(info.Version)) throw new InvalidOperationException("This build has no valid release file.");
+            var latest=new LatestRelease { Version=info.Version, SaveSchema=info.SaveSchema };
+            var record=InstallRecord.Load(root);
+            string versionFolder=Path.Combine(Updates,latest.Version), staged=StagedApp(latest.Version), unpack=staged+".unpacking";
+            if(Directory.Exists(Updates)) foreach(string other in Directory.GetDirectories(Updates)) if(!Safety.Same(other,versionFolder)) FsOps.DeleteTree(other);
+            FsOps.DeleteTree(unpack); FsOps.DeleteTree(staged); Directory.CreateDirectory(unpack);
+            try {
+                string prefix=folder+Path.DirectorySeparatorChar; long total=0; int count=0;
+                foreach(string file in Safety.Tree(folder).Where(File.Exists)) {
+                    cancel.ThrowIfCancellationRequested();
+                    string name=Path.GetFileName(file);
+                    // What the update zip leaves out too (build.ps1): Inno's uninstaller and the install's ownership marker.
+                    if(name.StartsWith("unins",StringComparison.OrdinalIgnoreCase) || name==".solostone-app") continue;
+                    if(++count>MaxEntries) throw new InvalidOperationException("The update contains too many files.");
+                    total+=new FileInfo(file).Length; if(total>MaxUnpacked) throw new InvalidOperationException("The update is larger than SoloStone allows.");
+                    string target=EntryPath(unpack,file.Substring(prefix.Length).Replace(Path.DirectorySeparatorChar,'/'));
+                    Directory.CreateDirectory(Path.GetDirectoryName(target));
+                    File.Copy(file,target);
+                }
+                CheckStagedFiles(unpack,latest,record);
+                Directory.Move(unpack,staged);
+            } catch { FsOps.DeleteTree(unpack); throw; }
+            return latest;
+        }
         static void CheckStagedFiles(string unpack,LatestRelease latest,InstallRecord record) {
             var info=ReleaseInfo.TryRead(unpack);
             if(info==null || info.Version!=latest.Version || info.SaveSchema!=latest.SaveSchema)

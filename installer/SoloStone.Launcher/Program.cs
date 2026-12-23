@@ -29,7 +29,8 @@ namespace SoloStone
             if(quiet) AttachConsole(uint.MaxValue);
             // Exit codes SoloStone.iss reads (preflight and uninstall): 3 another SoloStone operation or update is
             // running, 4 the folder holds another or incomplete installation, 5 the folder could not be read
-            // (IO/access), 6 the firewall permission prompt was cancelled, 1 anything else. Keep SoloStone.iss in step.
+            // (IO/access), 6 the firewall permission prompt was cancelled, 1 anything else; update-local adds 7 to 10
+            // (RunLocalUpdate). Keep SoloStone.iss in step.
             Options options=null;
             try {
                 options=Options.Parse(args);
@@ -144,6 +145,7 @@ namespace SoloStone
                     if(!o.DryRun) progress("Firewall rules verified."); return 0;
                 }
                 if(o.Command=="update") return RunUpdate(o,engine,progress);
+                if(o.Command=="update-local") return RunLocalUpdate(o,engine,bundle,progress);
                 if(o.Command=="upgrade-client") {
                     WindowsHost.RequireIdle(o.Root);
                     var upgraded=ClientUpgrade.Upgrade(new ClientUpgradeOptions { Root=o.Root, Source=o.Source, Bundle=bundle, SaveRoot=WindowsHost.SaveRoot,
@@ -244,6 +246,36 @@ namespace SoloStone
             var result=service.Apply(o.AcceptWarning,CancellationToken.None,source:o.Source);
             progress(result.Outcome==UpdateOutcome.NeedsClientUpgrade?result.Message+" Run update --source <folder> to continue.":result.Message);
             return result.Outcome==UpdateOutcome.Failed || result.Outcome==UpdateOutcome.Refused || result.Outcome==UpdateOutcome.NeedsConfirmation || result.Outcome==UpdateOutcome.NeedsClientUpgrade?1:0;
+        }
+        // Exit codes SoloStone.iss reads after a setup run over an existing install: 0 the swap was handed off (the launcher
+        // opens again when it finishes), 7 this build is not newer than the installed one, 8 the new version warns about the
+        // client and needs --accept-warning, 9 it needs an updated client copy, 10 refused for now (a game, Battle.net or
+        // another update is running), 1 failed. The message also goes to --out, for setup to show.
+        public const int LocalNotNewer=7, LocalNeedsConfirmation=8, LocalNeedsClient=9, LocalRefused=10;
+        static int RunLocalUpdate(Options o,UpdateEngine engine,string bundle,Action<string> progress) {
+            Func<int,string,int> done=(code,message)=>{
+                InstallerLog.Write(o.Root,"update-local: "+message);
+                progress(message);
+                if(o.OutFolder!=null) File.WriteAllText(o.OutFolder,message);
+                return code;
+            };
+            var info=ReleaseInfo.TryRead(bundle);
+            if(info==null) return done(1,"This setup has no valid release file.");
+            string installed=InstallRecord.Load(o.Root).ReleaseVersion;
+            if(SemVer.Valid(installed) && !SemVer.Newer(info.Version,installed))
+                return done(LocalNotNewer,"SoloStone "+installed+" is installed, and this setup holds "+info.Version+". Nothing was changed.");
+            UpdateResult result;
+            try { result=engine.Apply(engine.StageFolder(bundle),o.AcceptWarning,source:o.Source); }
+            catch(Exception e) when(e is InvalidOperationException || e is IOException || e is UnauthorizedAccessException || e is System.ComponentModel.Win32Exception) {
+                return done(1,"The update did not install. The current version keeps working. "+Friendly(e));
+            }
+            switch(result.Outcome) {
+                case UpdateOutcome.Swapped: return done(0,result.Message);
+                case UpdateOutcome.NeedsConfirmation: return done(LocalNeedsConfirmation,result.Message);
+                case UpdateOutcome.NeedsClientUpgrade: return done(LocalNeedsClient,result.Message+" Then open SoloStone and choose Update client copy.");
+                case UpdateOutcome.Refused: return done(LocalRefused,result.Message);
+                default: return done(1,result.Message);
+            }
         }
         static int CheckPayload(Options o,string app,Action<string> progress) {
             var payload=Json.Read<Payload>(Path.Combine(app,"payload.json")); payload.Verify(Path.Combine(app,"payload"));

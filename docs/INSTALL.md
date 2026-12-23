@@ -160,6 +160,10 @@ yours, the SoloStone version, update status, **Play**, **Roll back**, the update
   version and stops asking about it; a newer version is offered again. To install a skipped version anyway, run
   `SoloStone.exe update`, or wait for a newer version. You can play the current version in all
   three cases.
+- **A newer setup over an existing install** updates it the same way: run `SoloStone-Setup-<version>.exe` while
+  SoloStone, Hearthstone and Battle.net are closed. It swaps only SoloStone's files, keeps your copy of Hearthstone and
+  your saves, and **Roll back** works as after any update. You do not need to uninstall first. A setup that holds the
+  same or an older version changes nothing.
 - On the first launch after an update, SoloStone checks that the mod loads. Some failures, including a startup
   timeout, can trigger automatic rollback. Closing the game early or failing an offline protection check can
   leave the update in place for another attempt. The launcher keeps the new version if the old one cannot

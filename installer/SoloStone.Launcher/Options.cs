@@ -77,8 +77,8 @@ namespace SoloStone
                 case "--no-rollback": o.NoRollback=true; break;
                 default: throw new InvalidOperationException("Unknown option: "+args[i]);
             }
-            if(!new[]{"setup","wizard","launch","firewall","uninstall","update","upgrade-client","delete-client-backup","rollback","restore-backup","check-client","status","settings","check-payload","check-release","finish-swap","finish-undo","preflight","preflight-uninstall","recover"}.Contains(o.Command))
-                throw new InvalidOperationException("Commands: wizard, launch, setup, recover, firewall, uninstall, update, upgrade-client, delete-client-backup, rollback, restore-backup, check-client, status, settings.");
+            if(!new[]{"setup","wizard","launch","firewall","uninstall","update","update-local","upgrade-client","delete-client-backup","rollback","restore-backup","check-client","status","settings","check-payload","check-release","finish-swap","finish-undo","preflight","preflight-uninstall","recover"}.Contains(o.Command))
+                throw new InvalidOperationException("Commands: wizard, launch, setup, recover, firewall, uninstall, update, update-local, upgrade-client, delete-client-backup, rollback, restore-backup, check-client, status, settings.");
             if(o.Command=="wizard" && (o.Quiet || o.Json)) throw new InvalidOperationException("The setup wizard is a window. Use setup --quiet --source <folder> from a script.");
             if(o.Source!=null && o.Command!="setup" && o.Command!="check-client" && o.Command!="upgrade-client" && o.Command!="update" && o.Command!="finish-swap") throw new InvalidOperationException("--source requires setup, upgrade-client, update, finish-swap or check-client.");
             if(o.ClientPath!=null && o.Command!="setup") throw new InvalidOperationException("--client is only valid with setup.");
@@ -88,14 +88,16 @@ namespace SoloStone
             if(o.Json && o.Command!="check-client" && o.Command!="status") throw new InvalidOperationException("--json requires check-client or status.");
             if(o.Prepared && (o.Command!="check-client" || o.Source==null)) throw new InvalidOperationException("--prepared requires check-client --source.");
             if(o.CheckOnly && o.Command!="update") throw new InvalidOperationException("--check-only requires the update command.");
-            if(o.AcceptWarning && o.Command!="setup" && o.Command!="launch" && o.Command!="update" && o.Command!="upgrade-client" && o.Command!="finish-swap") throw new InvalidOperationException("--accept-warning requires setup, launch, update, upgrade-client or finish-swap.");
+            if(o.AcceptWarning && o.Command!="setup" && o.Command!="launch" && o.Command!="update" && o.Command!="update-local" && o.Command!="upgrade-client" && o.Command!="finish-swap") throw new InvalidOperationException("--accept-warning requires setup, launch, update, update-local, upgrade-client or finish-swap.");
             if(o.NoRollback && o.Command!="upgrade-client") throw new InvalidOperationException("--no-rollback requires upgrade-client.");
             if(o.BackupId!=null && o.Command!="restore-backup") throw new InvalidOperationException("--id requires restore-backup.");
             if(o.Command=="settings" && o.UpdatesSwitch!="on" && o.UpdatesSwitch!="off") throw new InvalidOperationException("Use settings --updates on or off.");
             if(o.Command=="firewall" && ((o.Apply&&o.Remove) || (!o.Apply&&!o.Remove&&!o.DryRun)))
                 throw new InvalidOperationException("Use firewall --apply, --remove or --dry-run.");
             if(o.AfterHelper && o.Command!="launch") throw new InvalidOperationException("--after-helper requires launch.");
-            if((o.OutFolder!=null || o.NoSetup) && o.Command!="check-release") throw new InvalidOperationException("--out and --no-setup require check-release.");
+            if(o.NoSetup && o.Command!="check-release") throw new InvalidOperationException("--no-setup requires check-release.");
+            // update-local writes its result to --out for the setup that started it.
+            if(o.OutFolder!=null && o.Command!="check-release" && o.Command!="update-local") throw new InvalidOperationException("--out requires check-release or update-local.");
             if(o.Command=="check-release" && (o.OutFolder==null || o.Version==null)) throw new InvalidOperationException("Use check-release --out <build folder> --version <version>.");
             if (o.Sandbox != null) {
                 if (!new[]{"setup","launch","recover","uninstall"}.Contains(o.Command)
