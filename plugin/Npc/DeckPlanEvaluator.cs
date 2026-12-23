@@ -205,8 +205,14 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
         int count = cards.Count();
         return (Math.Min(4, count) * Brain.HandFlat.Value + Math.Max(0, Math.Min(7, count) - 4) * Brain.HandTail) * k.Hand;
     }
+    // The Coin is a mana crystal for a later turn, which a one-turn search never sees. Priced as a 0-cost card it was
+    // spent on the first turn in 167 of 216 era bench games on the draw, 31 of them only to use the hero power.
+    // Held, it is worth a bit more than a card drawn (5.5), so it is spent when the play it enables beats that. On the same
+    // bench 5.5 left 90 first-turn Coins (15 for the hero power) and 7 left 61 (8), with no change in errors or balance.
+    internal const double CoinHeld = 7;
     private double HandCard(FairCard card, int turn = -1)
     {
+        if (card.CardId == "GAME_005") return CoinHeld * k.UnknownCard;
         double generic = 2 + Math.Min(8, Math.Max(card.Cost, Cards.FromId(card.CardId).Cost)) * W.Hand;
         if (HeldSpellValue) generic = Math.Max(generic, HeldSpellFloor(card, turn));
         if (DeathHeld && card.Held != null) return Math.Max(generic, HeldValue(card, true));
