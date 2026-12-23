@@ -192,6 +192,21 @@ A new class (a twelfth, with its own cards) is not planned: the client's class p
 are fixed per class. Wholly new art would have to be original and built for the client's Unity version; not planned
 either.
 
+## Later: card backs from the player's own images
+
+**Asked 2026-12-23, for the future.** A card back in the client is not an image file: its id names a prefab in the
+client's Unity asset bundles, with a material, a compressed texture and, for animated backs, particles and shaders.
+SoloStone only stores the ids a player owns; the client draws them.
+
+- The plugin runs inside the client, so it can load a PNG from a folder in the player's SoloStone data and put it on a
+  plain card back's material in place of its texture. The frame, and any animation, still come from that back.
+- Each image the player adds shows as a card back of their own in the collection and the deck picker, with its own
+  local id that cannot collide with a client id.
+- Only static images: an animated back would need Unity asset bundles built for the client's Unity version.
+- Nothing of the kind ships with SoloStone unless it is original art. The repository holds no images cut from the game.
+- **Open:** where the folder lives, the accepted size and aspect, and how an owned image back is saved (its own save
+  field, never a client card back id, so ownership validation stays simple).
+
 ## Translation
 
 A Portuguese (Brazil) UI string file needs every key of the English file (178 today), because the deck UI check requires
