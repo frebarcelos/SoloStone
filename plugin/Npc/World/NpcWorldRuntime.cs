@@ -135,7 +135,8 @@ public static class NpcWorldRuntime
         {
             if (!entry.IsClassic || entry.IsClassicTgt != tgt || entry.Sideboards.Count != 0
                 || !entry.Cards.All(c => tgt ? LocalDecks.IsLegalClassicTgtCard(c.Id) : LocalDecks.IsLegalClassicCard(c.Id)))
-                throw new InvalidOperationException("Illegal Classic NPC deck: " + entry.Id);
+                throw new InvalidOperationException("Illegal Classic NPC deck: " + entry.Id + " (" + string.Join(", ", entry.Cards
+                    .Where(c => !(tgt ? LocalDecks.IsLegalClassicTgtCard(c.Id) : LocalDecks.IsLegalClassicCard(c.Id))).Select(c => c.Id)) + ")");
             NpcDeckLibrary.ToLocalDeck(entry, entry.Name).Build();
         }
         // Stable identities and ratings keep saved head-to-head and Legend numbers meaningful across formats.

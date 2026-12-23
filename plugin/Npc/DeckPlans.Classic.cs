@@ -7,8 +7,9 @@ public static partial class DeckPlans
     internal const string Miracle = "npc-classic-miracle-rogue", Savage = "npc-classic-savage-combo",
         Freeze = "npc-classic-alexstrasza-freeze", Handlock = "npc-classic-molten-handlock";
 
-    // The era through The Grand Tournament's lists of the same archetypes play the same hand-written plans (on the era
-    // bench they helped Freeze and Handlock).
+    // The era through The League of Explorers' lists of the same archetypes play the same hand-written plans (on the era
+    // bench they helped Freeze and Handlock). The era's warlock is Renolock since the League of Explorers lists: it keeps
+    // its derived plan, as the Handlock plan holds its hand for giants and never plans Reno Jackson.
     internal static string ClassicArchetype(string deckId)
     {
         switch (deckId)
@@ -17,7 +18,7 @@ public static partial class DeckPlans
             case Miracle: return Miracle;
             case Savage: case "npc-classic-tgt-combo-druid": return Savage;
             case Freeze: case "npc-classic-tgt-freeze-mage": return Freeze;
-            case Handlock: case "npc-classic-tgt-handlock": return Handlock;
+            case Handlock: return Handlock;
             default: return null;
         }
     }

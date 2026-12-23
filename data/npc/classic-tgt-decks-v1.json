@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "libraryVersion": 1,
+ "libraryVersion": 2,
  "activeMeta": "classic-tgt",
- "_source": "Lists of the Classic era through The Grand Tournament (Naxxramas, Goblins vs Gnomes, Blackrock Mountain, The Grand Tournament; August 2014 to August 2015), written from the period's known archetypes, with a budget list per class for the lower bands and one Casual list per class.",
- "_bench": "2026-12-18 TGT-era stability gauntlet: 216 Skilled games in the era, each list paired with three others on both seats; 0 errors, 0 unfinished, 0 driver fallbacks. The pilot plays the combo lists weakest (Miracle Rogue 2 of 12, Tempo Mage 3 of 12, Freeze Mage 2 of 10 before it took the Launch Freeze plan).",
+ "_source": "Lists of the Classic era through The League of Explorers (Naxxramas, Goblins vs Gnomes, Blackrock Mountain, The Grand Tournament, The League of Explorers; August 2014 to April 2016), written from the period's known archetypes, with a budget list per class for the lower bands and one Casual list per class. The top lists of the League of Explorers period (Secret Paladin, Aggro Shaman, Renolock, Tempo and Freeze Mage, Patron and Control Warrior, Midrange Druid, Face and Midrange Hunter, Zoolock, Dragon Priest) follow ladder lists published on HearthPwn between December 2015 and March 2016. Grim Patron is the list after the October 2015 Warsong Commander nerf: no Warsong, no one-turn kill.",
+ "_bench": "LOE-era gauntlet of 2026-12-23: 216 Skilled games (every deck 12 games), 0 errors, 0 unfinished, 0 fallbacks; strongest control-warrior and secret-paladin (10/12), weakest freeze-mage, face-warrior and deathrattle-rogue (1/12). TGT-era bench of 2026-12-18 (before the League of Explorers lists): 216 Skilled games in the era, each list paired with three others on both seats; 0 errors, 0 unfinished, 0 driver fallbacks. The pilot plays the combo lists weakest (Miracle Rogue 2 of 12, Tempo Mage 3 of 12, Freeze Mage 2 of 10 before it took the Launch Freeze plan).",
  "decks": [
   {
    "id": "npc-classic-tgt-shield-wall",
@@ -175,7 +175,7 @@
   },
   {
    "id": "npc-classic-tgt-control-warrior",
-   "version": 1,
+   "version": 2,
    "name": "Control Warrior",
    "hero": "HERO_01",
    "class": "WARRIOR",
@@ -202,27 +202,27 @@
      "count": 2
     },
     {
+     "id": "VAN_EX1_402",
+     "count": 2
+    },
+    {
+     "id": "AT_064",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_603",
+     "count": 1
+    },
+    {
      "id": "VAN_CS2_106",
      "count": 2
     },
     {
+     "id": "BRM_015",
+     "count": 1
+    },
+    {
      "id": "VAN_EX1_606",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_407",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_391",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_402",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_603",
      "count": 1
     },
     {
@@ -230,7 +230,7 @@
      "count": 2
     },
     {
-     "id": "VAN_EX1_007",
+     "id": "VAN_EX1_407",
      "count": 2
     },
     {
@@ -238,8 +238,12 @@
      "count": 2
     },
     {
-     "id": "FP1_012",
-     "count": 2
+     "id": "VAN_EX1_414",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_007",
+     "count": 1
     },
     {
      "id": "VAN_EX1_005",
@@ -250,19 +254,19 @@
      "count": 1
     },
     {
+     "id": "AT_132",
+     "count": 1
+    },
+    {
+     "id": "FP1_012",
+     "count": 2
+    },
+    {
      "id": "VAN_EX1_016",
      "count": 1
     },
     {
-     "id": "VAN_EX1_110",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_414",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_561",
+     "id": "VAN_EX1_249",
      "count": 1
     },
     {
@@ -270,18 +274,14 @@
      "count": 1
     },
     {
-     "id": "VAN_EX1_298",
-     "count": 1
-    },
-    {
-     "id": "AT_132",
+     "id": "VAN_EX1_561",
      "count": 1
     }
    ]
   },
   {
    "id": "npc-classic-tgt-grim-patron",
-   "version": 1,
+   "version": 2,
    "name": "Grim Patron",
    "hero": "HERO_01",
    "class": "WARRIOR",
@@ -308,23 +308,11 @@
      "count": 2
     },
     {
-     "id": "VAN_EX1_400",
-     "count": 2
-    },
-    {
-     "id": "VAN_CS2_106",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_392",
-     "count": 2
-    },
-    {
      "id": "VAN_EX1_391",
      "count": 2
     },
     {
-     "id": "FP1_021",
+     "id": "VAN_EX1_400",
      "count": 2
     },
     {
@@ -332,39 +320,51 @@
      "count": 2
     },
     {
-     "id": "VAN_EX1_007",
+     "id": "VAN_EX1_392",
      "count": 2
     },
     {
-     "id": "FP1_024",
-     "count": 1
+     "id": "VAN_CS2_106",
+     "count": 2
     },
     {
      "id": "VAN_EX1_604",
      "count": 2
     },
     {
-     "id": "VAN_EX1_084",
+     "id": "FP1_021",
      "count": 2
+    },
+    {
+     "id": "VAN_NEW1_011",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_414",
+     "count": 1
+    },
+    {
+     "id": "LOE_076",
+     "count": 1
+    },
+    {
+     "id": "FP1_024",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_007",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_022",
+     "count": 1
     },
     {
      "id": "BRM_019",
      "count": 2
     },
     {
-     "id": "BRM_028",
-     "count": 1
-    },
-    {
      "id": "GVG_110",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_096",
-     "count": 2
-    },
-    {
-     "id": "VAN_CS2_147",
      "count": 1
     }
    ]
@@ -456,12 +456,12 @@
    ]
   },
   {
-   "id": "npc-classic-tgt-mech-shaman",
+   "id": "npc-classic-tgt-aggro-shaman",
    "version": 1,
-   "name": "Mech Shaman",
+   "name": "Aggro Shaman",
    "hero": "HERO_02",
    "class": "SHAMAN",
-   "origin": "candidate:classic-tgt-mech-shaman",
+   "origin": "candidate:classic-tgt-aggro-shaman",
    "admission": "admitted",
    "tags": {
     "archetype": "aggro",
@@ -476,31 +476,19 @@
    },
    "cards": [
     {
-     "id": "GVG_006",
+     "id": "VAN_EX1_245",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_238",
      "count": 2
     },
     {
-     "id": "GVG_013",
+     "id": "LOE_018",
      "count": 2
     },
     {
-     "id": "GVG_085",
-     "count": 2
-    },
-    {
-     "id": "GVG_037",
-     "count": 2
-    },
-    {
-     "id": "GVG_044",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_556",
-     "count": 2
-    },
-    {
-     "id": "VAN_CS2_045",
+     "id": "AT_053",
      "count": 2
     },
     {
@@ -508,39 +496,59 @@
      "count": 2
     },
     {
+     "id": "VAN_EX1_565",
+     "count": 1
+    },
+    {
+     "id": "BRM_011",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_045",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_247",
+     "count": 1
+    },
+    {
+     "id": "AT_052",
+     "count": 2
+    },
+    {
+     "id": "AT_046",
+     "count": 1
+    },
+    {
+     "id": "GVG_037",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_248",
+     "count": 2
+    },
+    {
      "id": "VAN_EX1_241",
      "count": 2
     },
     {
-     "id": "GVG_016",
-     "count": 2
-    },
-    {
-     "id": "GVG_096",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_238",
-     "count": 2
-    },
-    {
-     "id": "GVG_110",
-     "count": 1
-    },
-    {
-     "id": "GVG_036",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_245",
-     "count": 1
-    },
-    {
      "id": "VAN_EX1_567",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_188",
      "count": 1
     },
     {
-     "id": "VAN_CS2_046",
+     "id": "VAN_EX1_029",
+     "count": 2
+    },
+    {
+     "id": "LOE_076",
+     "count": 1
+    },
+    {
+     "id": "AT_087",
      "count": 1
     }
    ]
@@ -1291,7 +1299,7 @@
   },
   {
    "id": "npc-classic-tgt-secret-paladin",
-   "version": 1,
+   "version": 2,
    "name": "Secret Paladin",
    "hero": "HERO_04",
    "class": "PALADIN",
@@ -1310,7 +1318,39 @@
    },
    "cards": [
     {
+     "id": "FP1_020",
+     "count": 2
+    },
+    {
+     "id": "AT_073",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_130",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_136",
+     "count": 1
+    },
+    {
      "id": "GVG_058",
+     "count": 2
+    },
+    {
+     "id": "GVG_059",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_093",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_349",
+     "count": 1
+    },
+    {
+     "id": "LOE_017",
      "count": 2
     },
     {
@@ -1318,55 +1358,27 @@
      "count": 2
     },
     {
-     "id": "FP1_002",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_349",
-     "count": 1
-    },
-    {
-     "id": "FP1_020",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_130",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_379",
-     "count": 1
-    },
-    {
-     "id": "AT_073",
-     "count": 1
-    },
-    {
-     "id": "GVG_059",
+     "id": "VAN_CS2_092",
      "count": 1
     },
     {
      "id": "VAN_CS2_097",
-     "count": 2
-    },
-    {
-     "id": "VAN_CS2_093",
-     "count": 2
-    },
-    {
-     "id": "GVG_096",
-     "count": 2
+     "count": 1
     },
     {
      "id": "AT_079",
      "count": 2
     },
     {
-     "id": "GVG_110",
+     "id": "VAN_EX1_383",
      "count": 1
     },
     {
-     "id": "VAN_EX1_383",
+     "id": "VAN_EX1_080",
+     "count": 2
+    },
+    {
+     "id": "FP1_002",
      "count": 1
     },
     {
@@ -1374,19 +1386,19 @@
      "count": 2
     },
     {
-     "id": "VAN_EX1_382",
+     "id": "GVG_096",
      "count": 2
-    },
-    {
-     "id": "FP1_030",
-     "count": 1
     },
     {
      "id": "FP1_012",
-     "count": 2
+     "count": 1
     },
     {
-     "id": "GVG_069",
+     "id": "GVG_110",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_298",
      "count": 1
     }
    ]
@@ -1573,7 +1585,7 @@
   },
   {
    "id": "npc-classic-tgt-face-hunter",
-   "version": 1,
+   "version": 2,
    "name": "Face Hunter",
    "hero": "HERO_05",
    "class": "HUNTER",
@@ -1592,56 +1604,28 @@
    },
    "cards": [
     {
-     "id": "VAN_CS2_188",
+     "id": "AT_060",
      "count": 1
-    },
-    {
-     "id": "VAN_EX1_029",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_010",
-     "count": 2
-    },
-    {
-     "id": "FP1_004",
-     "count": 2
-    },
-    {
-     "id": "FP1_002",
-     "count": 2
-    },
-    {
-     "id": "VAN_NEW1_019",
-     "count": 2
-    },
-    {
-     "id": "VAN_CS2_203",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_089",
-     "count": 2
-    },
-    {
-     "id": "VAN_CS2_124",
-     "count": 2
-    },
-    {
-     "id": "BRM_013",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_536",
-     "count": 2
     },
     {
      "id": "VAN_EX1_610",
      "count": 1
     },
     {
-     "id": "VAN_EX1_611",
+     "id": "GVG_043",
      "count": 1
+    },
+    {
+     "id": "BRM_013",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_031",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_536",
+     "count": 2
     },
     {
      "id": "VAN_EX1_539",
@@ -1652,22 +1636,46 @@
      "count": 2
     },
     {
-     "id": "VAN_NEW1_031",
+     "id": "VAN_CS2_188",
      "count": 2
     },
     {
-     "id": "VAN_EX1_116",
-     "count": 1
+     "id": "VAN_EX1_029",
+     "count": 2
     },
     {
-     "id": "VAN_DS1_185",
+     "id": "VAN_EX1_010",
+     "count": 2
+    },
+    {
+     "id": "AT_094",
+     "count": 2
+    },
+    {
+     "id": "VAN_NEW1_019",
+     "count": 2
+    },
+    {
+     "id": "FP1_004",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_089",
+     "count": 2
+    },
+    {
+     "id": "AT_087",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_203",
      "count": 1
     }
    ]
   },
   {
    "id": "npc-classic-tgt-midrange-hunter",
-   "version": 1,
+   "version": 2,
    "name": "Midrange Hunter",
    "hero": "HERO_05",
    "class": "HUNTER",
@@ -1686,19 +1694,19 @@
    },
    "cards": [
     {
+     "id": "VAN_EX1_544",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_084",
+     "count": 1
+    },
+    {
      "id": "FP1_011",
      "count": 2
     },
     {
-     "id": "FP1_004",
-     "count": 2
-    },
-    {
-     "id": "FP1_002",
-     "count": 2
-    },
-    {
-     "id": "VAN_NEW1_019",
+     "id": "AT_060",
      "count": 1
     },
     {
@@ -1706,19 +1714,15 @@
      "count": 1
     },
     {
-     "id": "VAN_EX1_610",
-     "count": 1
-    },
-    {
      "id": "BRM_013",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_536",
      "count": 1
     },
     {
      "id": "VAN_NEW1_031",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_536",
      "count": 2
     },
     {
@@ -1727,10 +1731,6 @@
     },
     {
      "id": "VAN_EX1_538",
-     "count": 1
-    },
-    {
-     "id": "GVG_096",
      "count": 2
     },
     {
@@ -1742,31 +1742,35 @@
      "count": 2
     },
     {
-     "id": "GVG_110",
+     "id": "FP1_002",
      "count": 1
     },
     {
-     "id": "FP1_030",
-     "count": 1
+     "id": "VAN_NEW1_019",
+     "count": 2
     },
     {
-     "id": "VAN_CS2_084",
-     "count": 1
+     "id": "FP1_004",
+     "count": 2
     },
     {
      "id": "VAN_CS2_203",
      "count": 1
     },
     {
-     "id": "GVG_043",
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "FP1_030",
      "count": 1
     },
     {
-     "id": "VAN_EX1_016",
+     "id": "FP1_012",
      "count": 1
     },
     {
-     "id": "AT_060",
+     "id": "GVG_110",
      "count": 1
     }
    ]
@@ -2047,7 +2051,7 @@
   },
   {
    "id": "npc-classic-tgt-combo-druid",
-   "version": 1,
+   "version": 2,
    "name": "Combo Druid",
    "hero": "HERO_06",
    "class": "DRUID",
@@ -2070,6 +2074,10 @@
      "count": 2
     },
     {
+     "id": "AT_038",
+     "count": 2
+    },
+    {
      "id": "VAN_CS2_013",
      "count": 2
     },
@@ -2078,11 +2086,7 @@
      "count": 2
     },
     {
-     "id": "VAN_CS2_012",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_571",
+     "id": "LOE_050",
      "count": 2
     },
     {
@@ -2090,7 +2094,15 @@
      "count": 2
     },
     {
+     "id": "VAN_CS2_012",
+     "count": 2
+    },
+    {
      "id": "VAN_EX1_166",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_571",
      "count": 2
     },
     {
@@ -2102,24 +2114,16 @@
      "count": 2
     },
     {
+     "id": "VAN_EX1_005",
+     "count": 1
+    },
+    {
      "id": "GVG_096",
      "count": 2
     },
     {
-     "id": "FP1_005",
-     "count": 1
-    },
-    {
      "id": "VAN_EX1_284",
-     "count": 1
-    },
-    {
-     "id": "FP1_012",
-     "count": 1
-    },
-    {
-     "id": "GVG_110",
-     "count": 1
+     "count": 2
     },
     {
      "id": "BRM_028",
@@ -2130,16 +2134,8 @@
      "count": 1
     },
     {
-     "id": "VAN_EX1_005",
+     "id": "GVG_110",
      "count": 1
-    },
-    {
-     "id": "VAN_EX1_178",
-     "count": 1
-    },
-    {
-     "id": "FP1_001",
-     "count": 2
     }
    ]
   },
@@ -2321,7 +2317,7 @@
   },
   {
    "id": "npc-classic-tgt-zoolock",
-   "version": 1,
+   "version": 2,
    "name": "Zoolock",
    "hero": "HERO_07",
    "class": "WARLOCK",
@@ -2340,35 +2336,19 @@
    },
    "cards": [
     {
-     "id": "VAN_EX1_319",
+     "id": "VAN_EX1_316",
      "count": 2
     },
     {
      "id": "VAN_CS2_065",
-     "count": 1
-    },
-    {
-     "id": "VAN_CS2_188",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_316",
-     "count": 1
-    },
-    {
-     "id": "FP1_002",
      "count": 2
     },
     {
-     "id": "FP1_007",
+     "id": "LOE_023",
      "count": 2
     },
     {
-     "id": "VAN_NEW1_019",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_046",
+     "id": "GVG_015",
      "count": 2
     },
     {
@@ -2377,34 +2357,30 @@
     },
     {
      "id": "GVG_045",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_093",
      "count": 2
     },
     {
-     "id": "GVG_096",
-     "count": 2
-    },
-    {
-     "id": "GVG_110",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_310",
+     "id": "VAN_CS2_188",
      "count": 2
     },
     {
      "id": "VAN_EX1_162",
+     "count": 1
+    },
+    {
+     "id": "FP1_002",
      "count": 2
     },
     {
-     "id": "VAN_EX1_008",
+     "id": "VAN_NEW1_019",
      "count": 2
     },
     {
-     "id": "VAN_EX1_586",
+     "id": "FP1_007",
+     "count": 2
+    },
+    {
+     "id": "LOE_077",
      "count": 1
     },
     {
@@ -2412,22 +2388,34 @@
      "count": 1
     },
     {
-     "id": "VAN_EX1_302",
+     "id": "VAN_EX1_595",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_093",
+     "count": 2
+    },
+    {
+     "id": "AT_122",
      "count": 1
     },
     {
-     "id": "VAN_EX1_308",
+     "id": "FP1_030",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
      "count": 1
     }
    ]
   },
   {
-   "id": "npc-classic-tgt-handlock",
+   "id": "npc-classic-tgt-renolock",
    "version": 1,
-   "name": "Handlock",
+   "name": "Renolock",
    "hero": "HERO_07",
    "class": "WARLOCK",
-   "origin": "candidate:classic-tgt-handlock",
+   "origin": "candidate:classic-tgt-renolock",
    "admission": "admitted",
    "tags": {
     "archetype": "control",
@@ -2442,11 +2430,23 @@
    },
    "cards": [
     {
-     "id": "VAN_EX1_302",
-     "count": 2
+     "id": "VAN_NEW1_003",
+     "count": 1
     },
     {
-     "id": "VAN_EX1_303",
+     "id": "VAN_EX1_302",
+     "count": 1
+    },
+    {
+     "id": "LOE_023",
+     "count": 1
+    },
+    {
+     "id": "GVG_015",
+     "count": 1
+    },
+    {
+     "id": "BRM_005",
      "count": 1
     },
     {
@@ -2454,35 +2454,71 @@
      "count": 1
     },
     {
+     "id": "BRM_006",
+     "count": 1
+    },
+    {
+     "id": "GVG_045",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_303",
+     "count": 1
+    },
+    {
      "id": "VAN_EX1_309",
      "count": 1
     },
     {
-     "id": "VAN_EX1_045",
-     "count": 2
+     "id": "FP1_022",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_323",
+     "count": 1
+    },
+    {
+     "id": "GVG_021",
+     "count": 1
+    },
+    {
+     "id": "FP1_001",
+     "count": 1
     },
     {
      "id": "VAN_EX1_058",
-     "count": 2
+     "count": 1
+    },
+    {
+     "id": "LOE_077",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS2_203",
+     "count": 1
+    },
+    {
+     "id": "VAN_EX1_005",
+     "count": 1
     },
     {
      "id": "VAN_EX1_093",
      "count": 1
     },
     {
+     "id": "LOE_079",
+     "count": 1
+    },
+    {
+     "id": "GVG_096",
+     "count": 1
+    },
+    {
+     "id": "AT_111",
+     "count": 1
+    },
+    {
      "id": "VAN_EX1_043",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_620",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_105",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_323",
      "count": 1
     },
     {
@@ -2494,7 +2530,11 @@
      "count": 1
     },
     {
-     "id": "GVG_110",
+     "id": "FP1_012",
+     "count": 1
+    },
+    {
+     "id": "LOE_011",
      "count": 1
     },
     {
@@ -2502,31 +2542,11 @@
      "count": 1
     },
     {
-     "id": "VAN_EX1_005",
+     "id": "GVG_110",
      "count": 1
     },
     {
-     "id": "VAN_CS2_117",
-     "count": 1
-    },
-    {
-     "id": "VAN_CS2_203",
-     "count": 1
-    },
-    {
-     "id": "FP1_001",
-     "count": 2
-    },
-    {
-     "id": "FP1_012",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_316",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_116",
+     "id": "VAN_EX1_620",
      "count": 1
     }
    ]
@@ -2811,7 +2831,7 @@
   },
   {
    "id": "npc-classic-tgt-tempo-mage",
-   "version": 1,
+   "version": 2,
    "name": "Tempo Mage",
    "hero": "HERO_08",
    "class": "MAGE",
@@ -2830,67 +2850,19 @@
    },
    "cards": [
     {
-     "id": "VAN_NEW1_012",
-     "count": 2
-    },
-    {
      "id": "VAN_EX1_277",
      "count": 2
     },
     {
-     "id": "VAN_CS2_027",
-     "count": 1
-    },
-    {
-     "id": "VAN_CS2_024",
-     "count": 2
-    },
-    {
-     "id": "GVG_003",
-     "count": 1
-    },
-    {
-     "id": "VAN_CS2_023",
+     "id": "VAN_NEW1_012",
      "count": 2
     },
     {
      "id": "GVG_001",
-     "count": 1
-    },
-    {
-     "id": "BRM_002",
      "count": 2
     },
     {
-     "id": "VAN_CS2_029",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_284",
-     "count": 2
-    },
-    {
-     "id": "GVG_096",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_559",
-     "count": 1
-    },
-    {
-     "id": "GVG_110",
-     "count": 1
-    },
-    {
-     "id": "BRM_028",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_096",
-     "count": 2
-    },
-    {
-     "id": "FP1_004",
+     "id": "VAN_CS2_024",
      "count": 2
     },
     {
@@ -2898,18 +2870,58 @@
      "count": 2
     },
     {
-     "id": "VAN_CS2_033",
+     "id": "GVG_003",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_023",
      "count": 1
     },
     {
-     "id": "VAN_EX1_012",
+     "id": "BRM_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_294",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_029",
+     "count": 2
+    },
+    {
+     "id": "LOE_003",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_559",
+     "count": 1
+    },
+    {
+     "id": "FP1_004",
+     "count": 2
+    },
+    {
+     "id": "GVG_096",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_284",
+     "count": 2
+    },
+    {
+     "id": "FP1_030",
+     "count": 1
+    },
+    {
+     "id": "GVG_110",
      "count": 1
     }
    ]
   },
   {
    "id": "npc-classic-tgt-freeze-mage",
-   "version": 1,
+   "version": 2,
    "name": "Freeze Mage",
    "hero": "HERO_08",
    "class": "MAGE",
@@ -2940,6 +2952,14 @@
      "count": 2
     },
     {
+     "id": "LOE_002",
+     "count": 2
+    },
+    {
+     "id": "VAN_CS2_026",
+     "count": 2
+    },
+    {
      "id": "VAN_EX1_289",
      "count": 2
     },
@@ -2948,15 +2968,7 @@
      "count": 2
     },
     {
-     "id": "VAN_CS2_027",
-     "count": 1
-    },
-    {
-     "id": "VAN_NEW1_021",
-     "count": 2
-    },
-    {
-     "id": "VAN_CS2_026",
+     "id": "VAN_CS2_029",
      "count": 2
     },
     {
@@ -2964,39 +2976,39 @@
      "count": 2
     },
     {
-     "id": "VAN_CS2_029",
-     "count": 2
-    },
-    {
      "id": "VAN_CS2_032",
      "count": 1
     },
     {
-     "id": "VAN_EX1_007",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_096",
-     "count": 2
+     "id": "VAN_EX1_279",
+     "count": 1
     },
     {
      "id": "VAN_EX1_012",
      "count": 1
     },
     {
-     "id": "VAN_EX1_559",
+     "id": "VAN_NEW1_021",
+     "count": 2
+    },
+    {
+     "id": "GVG_076",
+     "count": 2
+    },
+    {
+     "id": "FP1_004",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_007",
+     "count": 1
+    },
+    {
+     "id": "BRM_028",
      "count": 1
     },
     {
      "id": "VAN_EX1_561",
-     "count": 1
-    },
-    {
-     "id": "GVG_069",
-     "count": 2
-    },
-    {
-     "id": "BRM_028",
      "count": 1
     }
    ]
@@ -3093,7 +3105,7 @@
   },
   {
    "id": "npc-classic-tgt-dragon-priest",
-   "version": 1,
+   "version": 2,
    "name": "Dragon Priest",
    "hero": "HERO_09",
    "class": "PRIEST",
@@ -3120,24 +3132,52 @@
      "count": 2
     },
     {
-     "id": "GVG_010",
+     "id": "BRM_004",
      "count": 2
+    },
+    {
+     "id": "LOE_006",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_622",
+     "count": 1
     },
     {
      "id": "AT_116",
      "count": 2
     },
     {
-     "id": "BRM_004",
+     "id": "FP1_023",
+     "count": 1
+    },
+    {
+     "id": "VAN_CS1_112",
      "count": 2
+    },
+    {
+     "id": "GVG_010",
+     "count": 2
+    },
+    {
+     "id": "VAN_EX1_091",
+     "count": 1
+    },
+    {
+     "id": "LOE_104",
+     "count": 2
+    },
+    {
+     "id": "GVG_008",
+     "count": 1
     },
     {
      "id": "BRM_033",
-     "count": 2
+     "count": 1
     },
     {
-     "id": "BRM_034",
-     "count": 2
+     "id": "LOE_077",
+     "count": 1
     },
     {
      "id": "AT_017",
@@ -3148,47 +3188,15 @@
      "count": 2
     },
     {
-     "id": "VAN_CS1_112",
-     "count": 1
+     "id": "BRM_034",
+     "count": 2
     },
     {
-     "id": "VAN_CS2_234",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_622",
-     "count": 1
-    },
-    {
-     "id": "GVG_008",
-     "count": 1
-    },
-    {
-     "id": "GVG_110",
-     "count": 1
-    },
-    {
-     "id": "AT_123",
+     "id": "BRM_031",
      "count": 1
     },
     {
      "id": "VAN_EX1_572",
-     "count": 1
-    },
-    {
-     "id": "VAN_EX1_091",
-     "count": 1
-    },
-    {
-     "id": "VAN_NEW1_020",
-     "count": 1
-    },
-    {
-     "id": "FP1_001",
-     "count": 2
-    },
-    {
-     "id": "VAN_EX1_016",
      "count": 1
     }
    ]
