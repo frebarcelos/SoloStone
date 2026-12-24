@@ -528,7 +528,7 @@ internal static partial class NativeUIProbe
 #endif
         foreach (string key in NativeUIProjection.VisibleLoanerKeys(
             NativeUIProjection.ProjectedLoanerKeys(decks.Count, testLoanerGroup)
-                .Concat(LocalDecks.ClassicStarters.Select(deck => deck.Id)),
+                .Concat(NativeUIProjection.FormatStarters.Select(deck => deck.Id)),
             Profile.HiddenLoaners))
             decks.Add(NativeUIProjection.DeckId(key), LocalDecks.Get(key));
 #if !SOLOSTONE_RELEASE
@@ -651,7 +651,7 @@ internal static partial class NativeUIProbe
 #if !STANDARD_PROOF
     private static bool CorePlayable(string __0, ref bool __result)
     {
-        if (!(active && (LocalDecks.IsLegalClassicCard(__0) || LocalDecks.IsClassicTgtExpansionCard(__0))) && !NativeUIProjection.ForcesCorePlayability(active, __0)
+        if (!(active && (LocalDecks.IsLegalClassicCard(__0) || LocalDecks.IsEraExpansionCard(__0))) && !NativeUIProjection.ForcesCorePlayability(active, __0)
             && !NativeUIProjection.ForcesTestPlayability(active, __0)
             && !NativeUIProjection.ForcesWildPlayability(active, __0)
             && !NativeUIProjection.ForcesHeroPlayability(active, __0)) return true;
@@ -1535,10 +1535,11 @@ internal static partial class NativeUIProbe
                 return;
             }
             var selectedFormat = Options.GetFormatType();
+            // Standard is the Year of the Kraken: it plays Kraken decks only, and a deck of today's Standard plays Wild.
             bool formatMismatch = !NativeUIProjection.CasualPlayMode && (
                 selectedFormat == FormatType.FT_CLASSIC ? !local.IsClassic
-                : selectedFormat == FormatType.FT_WILD ? local.IsClassic
-                : (local.IsClassic || local.IsWild));
+                : selectedFormat == FormatType.FT_WILD ? local.IsClassic || local.IsKraken
+                : LocalDecks.KrakenEnabled ? !local.IsKraken : (local.IsClassic || local.IsWild));
             if (formatMismatch) {
                 DialogManager.Get()?.ShowPopup(new AlertPopup.PopupInfo {
                     m_headerText = NativeStandardText.FormatDeckHeader, m_text = "Choose a deck for the selected ranked format.",
@@ -1566,7 +1567,8 @@ internal static partial class NativeUIProbe
                     NativeBaseHero(native), native.GetCardsWithCardID().ToArray(), NativeUIProjection.TotalOwned(Profile), custom.Format);
             lastSelectedId = native.ID;
             bool casual = NativeUIProjection.CasualPlayMode;
-            bool wildQueue = !local.IsClassic && (local.IsWild || (!casual && selectedFormat == FormatType.FT_WILD));
+            bool wildQueue = !local.IsClassic && !local.IsKraken
+                && (local.IsWild || casual && LocalDecks.KrakenEnabled || (!casual && selectedFormat == FormatType.FT_WILD));
             log.LogInfo((rematch ? "NATIVE_PICKER_REMATCH " : "NATIVE_PICKER_START ") + selected + (casual ? " mode=Casual" : wildQueue ? " mode=Wild" : ""));
             LocalLadder.StartSelected(LocalDeckRecord.KeyFor(custom != null, native.ID, local.Id), local, custom != null,
                 nativeMatchmaking: true, rematch: rematch, casual: casual, wild: wildQueue);

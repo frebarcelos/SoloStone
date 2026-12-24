@@ -1,0 +1,77 @@
+# Standard is the Year of the Kraken
+
+For anyone who changes the cards, the decks or the client gates of Standard. SoloStone's Standard is not today's Standard:
+it is Standard as it stood at the end of the Year of the Kraken, after Mean Streets of Gadgetzan (5 April 2017).
+
+How to test it: [TESTING.md](TESTING.md#standard-the-year-of-the-kraken).
+
+## Cards and balance
+
+Standard plays Basic and Classic (their 2014 printings, the `VAN_` cards), Blackrock Mountain, The Grand Tournament,
+The League of Explorers, Whispers of the Old Gods, One Night in Karazhan and Mean Streets of Gadgetzan. Naxxramas and
+Goblins vs Gnomes are not in it; cards a player owns from them stay owned and play in Wild and in Classic through The
+League of Explorers.
+
+Every card plays as it did on 5 April 2017, with one choice by the owner (2026-12-23): the nerfs of October 2016
+(Call of the Wild, Execute, Rockbiter Weapon, Abusive Sergeant, Charge, Tuskarr Totemic, Yogg-Saron and the Murloc
+wording) are left out. So the cards take:
+
+- the Standard-launch nerfs of April 2016 (5.0.0.12574): Ancient of Lore, Arcane Golem, Big Game Hunter, Blade Flurry,
+  Force of Nature, Hunter's Mark, Ironbeak Owl, Keeper of the Grove, Knife Juggler, Leper Gnome, Master of Disguise and
+  Molten Giant;
+- the 7.1 nerfs of 28 February 2017: Small-Time Buccaneer and Spirit Claws;
+- nothing later: a Whispers, Karazhan or Gadgetzan card that changed after 5 April 2017 plays its version of that day.
+
+Cursed Blade (`LOE_118`) is left out, as in the Classic era: the engine has no hero damage multiplier.
+
+## One list decides
+
+| Layer | Where | What it decides |
+| --- | --- | --- |
+| Engine | `KrakenEraCatalog` ([KrakenEra.cs](../engine/SabberStoneCore/src/Loader/KrakenEra.cs)) | The expansion sets and which of their collectible cards Standard plays (policy `kraken-v1`) |
+| Engine | `KrakenEraRules` ([KrakenEraRules.cs](../engine/SabberStoneCore/src/CardSets/KrakenEraRules.cs)) | April 2017 stats, text, tribes and scripted effects |
+| Engine | `HistoricEras` | Era questions for every historic era (variants, legality, pools, Discover) |
+| Plugin | `LocalDecks.KrakenExpansionCards`, `IsLegalKrakenCard`, `IsKrakenExpansionCard` ([LocalDecks.cs](../plugin/LocalDecks.cs)) | Standard's cards, from engine legality |
+| Plugin | `LocalDecks.EraExpansionCards`, `IsEraExpansionCard` | Every historic era's expansion cards: what the collection holds, shows and crafts |
+| Plugin | `NativeUIProbe.KrakenSets`, `IsKrakenDeck`, `KrakenContext` ([NativeClassicEra.cs](../plugin/NativeClassicEra.cs)) | The client sets Standard shows, and where the client's Standard means the Year of the Kraken |
+
+## Decks and matches
+
+- A Standard deck is saved with the format `Kraken` (`LocalProfile.KrakenFormat`, `LocalDeck.IsKraken`). The client
+  shows it as Standard. Its match runs in the engine as `FT_CLASSIC` with `ClassicEra.Kraken`, so its Basic and
+  Classic cards are the `VAN_` printings and its heroes are the nine original classes.
+- A deck of today's Standard (`StandardFormat`, from a save before V24 or a shop recipe) stays in the save. The client
+  shows it as Wild (`NativeUIProbe.ClientFormat`), and it plays Wild.
+- Standard ranked and Casual are the old Standard ladder, Casual rating and milestones. Only a Kraken deck plays them.
+- The nine Standard starters (`LocalDecks.KrakenStarters`, ids `kraken-*`) are the Classic starters' Basic cards.
+- Opponents come from `data/npc/kraken-decks-v1.json` (ids `npc-kraken-*`): four lists per class, a budget list for
+  Bronze to Gold, a ladder list for Silver to Diamond, a Gadgetzan meta list for Platinum to Legend, and a Casual list.
+- Save V24 brings the `Kraken` format. A V23 save upgrades with a `.v23.bak` backup and keeps every deck.
+- A Core reprint the player owns also owns its Kraken printing, as in the Classic era ([CLASSIC-ERA.md](CLASSIC-ERA.md#cards-reprinted-in-core)).
+
+## The client's gates
+
+The client knows only today's Standard. Two kinds of patch make its Standard the Year of the Kraken:
+
+1. The client's format answers (`GameUtils.IsSetRotated`, `IsCardRotated`, `IsWildCard`, `IsStandardCard`) give the
+   Kraken answer inside `KrakenContext`: the collection, the deck picker and a match. In the hub, the shop and pack
+   opening they keep today's answers, because the packs still sell today's sets. `IsCardValidForFormat(FT_STANDARD)`
+   always answers with Kraken legality.
+2. The patches of the Classic era (gates 1 and 3 to 7 in [CLASSIC-ERA.md](CLASSIC-ERA.md#the-clients-gates)) also
+   admit a Kraken card into a deck the client shows as Standard. A Classic printing in a Standard deck is checked
+   again as a Classic card, an expansion card as a Wild card.
+
+The collection filter for a Standard deck logs `NATIVE_CLASSIC_ERA deck=… era=kraken filter=…`.
+
+While a Standard deck is edited, the collection shows Standard, or a Standard match is played, cards show their April
+2017 cost, stats, tribe and text (`KrakenDisplayContext`). The rewritten cards have their own Brazilian Portuguese text
+in `KrakenPortuguese`.
+
+## Not yet
+
+- The client gates have not been tested live. Test the collection filter, a Standard deck with Classic printings and
+  Old Gods cards, the league lock, the deck tray and a mouse-dragged play before a release.
+- Packs, the shop, Arena and class rewards still use today's sets. Kraken packs (Old Gods, Karazhan, Gadgetzan) are a
+  roadmap item.
+- A pasted deck code of Standard makes a Wild deck: deck codes of the Year of the Kraken are not read as Standard yet.
+- The client gates are not yet checked by `native-bindings` beyond the methods they patch.

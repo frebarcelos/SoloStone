@@ -66,6 +66,14 @@ internal static class NpcWorldBoot
                 }
             }
         }
+        // Standard's Year of the Kraken meta decks; without them Standard matches cannot start (two Kraken decks are required).
+        if (installed && ClassicCompatibility.Enabled && LocalDecks.KrakenEnabled)
+        {
+            try { NpcWorldRuntime.InstallKraken(NpcDeckLibrary.Parse(Read("SoloStone.Npc.kraken-decks-v1.json"))); }
+            catch (Exception failure) when (!(failure is OutOfMemoryException)) {
+                limited?.Invoke("npc-world Kraken catalog unavailable: " + failure.Message);
+            }
+        }
         if (installed && LocalDecks.WildEnabled)
         {
             try { InstallWild(); }

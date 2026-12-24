@@ -41,9 +41,9 @@ public static class LocalCrafting
         Cards.All.ToDictionary(card => card.Id, StringComparer.Ordinal);
     private static readonly HashSet<string> CraftableIds = new HashSet<string>(
         // Fabled primaries and sideboard owners are ordinary legendaries here (owner 2026-10-30).
-        // The TGT-era expansion cards outside the Wild catalog are crafted for era decks, like every other Classic card.
+        // The historic eras' expansion cards outside the Wild catalog are crafted for era decks, like every other Classic card.
         LocalShop.StandardCollectionCards.Concat(LocalDecks.ClassicCards.Value).Concat(LocalDecks.WildCards.Value)
-            .Concat(LocalDecks.ClassicTgtExpansionCards.Value).Select(card => card.Id), StringComparer.Ordinal);
+            .Concat(LocalDecks.EraExpansionCards.Value).Select(card => card.Id), StringComparer.Ordinal);
 
     private static readonly HashSet<string> GrantOnlyIds = new HashSet<string>(
         LocalWelcomeGift.HistoricalCardIds, StringComparer.Ordinal);

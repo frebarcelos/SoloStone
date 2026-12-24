@@ -250,7 +250,7 @@ public sealed partial class LocalProfile
             return (lookup == null ? null : Seam(() => lookup(milestoneId)?.Where(LocalShop.ValidId).Distinct(StringComparer.Ordinal).ToArray()))
                 ?? Array.Empty<string>();
         }
-        private static IEnumerable<LocalDeck> Decks => LocalDecks.ClassicStarters.Concat(LocalDecks.All).Concat(LocalDecks.TestLoaners).Concat(LocalDecks.TestOpponents)
+        private static IEnumerable<LocalDeck> Decks => LocalDecks.ClassicStarters.Concat(LocalDecks.KrakenStarters).Concat(LocalDecks.All).Concat(LocalDecks.TestLoaners).Concat(LocalDecks.TestOpponents)
             .Concat(LocalDecks.PlayerStarterDecks).Concat(LocalDecks.NpcDecks);
 
         internal MatchMilestoneContext(LocalProfileData profile, LocalMatchRecord match)

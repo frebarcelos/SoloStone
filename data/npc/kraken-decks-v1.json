@@ -1,0 +1,3260 @@
+{
+  "schema": 1,
+  "libraryVersion": 1,
+  "activeMeta": "kraken",
+  "_source": "Lists of Standard in the Year of the Kraken (Basic, Classic, Blackrock Mountain, The Grand Tournament, The League of Explorers, Whispers of the Old Gods, One Night in Karazhan, Mean Streets of Gadgetzan; April 2016 to April 2017), written for SoloStone from the period's known archetypes: a budget list per class for the lower bands, one Casual list per class, and the Mean Streets of Gadgetzan ladder decks at the top (Pirate Warrior, Jade Druid, Jade and Aggro Shaman, Reno Mage, Renolock, Dragon Priest, Miracle and Jade Rogue, Midrange Hunter, Grimy Paladin).",
+  "decks": [
+    {
+      "id": "npc-kraken-shield-wall",
+      "version": 1,
+      "name": "Shield Wall",
+      "hero": "HERO_01",
+      "class": "WARRIOR",
+      "origin": "candidate:kraken-shield-wall",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 1,
+        "annoyance": 1,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_106",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_108",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_391",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_606",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_402",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_603",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_604",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_011",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_398",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_112",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_182",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_179",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_200",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_222",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-dragon-warrior",
+      "version": 1,
+      "name": "Dragon Warrior",
+      "hero": "HERO_01",
+      "class": "WARRIOR",
+      "origin": "candidate:kraken-dragon-warrior",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 2,
+        "pilotDifficulty": 3,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_106",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_108",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_391",
+          "count": 2
+        },
+        {
+          "id": "AT_064",
+          "count": 2
+        },
+        {
+          "id": "CFM_756",
+          "count": 2
+        },
+        {
+          "id": "BRM_034",
+          "count": 2
+        },
+        {
+          "id": "AT_017",
+          "count": 2
+        },
+        {
+          "id": "OG_149",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_011",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_604",
+          "count": 2
+        },
+        {
+          "id": "BRM_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_407",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_414",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_410",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_007",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-pirate-warrior",
+      "version": 1,
+      "name": "Pirate Warrior",
+      "hero": "HERO_01",
+      "class": "WARRIOR",
+      "origin": "candidate:kraken-pirate-warrior",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "aggro",
+        "powerTier": 1,
+        "pilotDifficulty": 2,
+        "annoyance": 3,
+        "fun": 3,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "OG_312",
+          "count": 2
+        },
+        {
+          "id": "CFM_637",
+          "count": 1
+        },
+        {
+          "id": "CFM_325",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_146",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_106",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_105",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_018",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_604",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_409",
+          "count": 2
+        },
+        {
+          "id": "OG_315",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_011",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_408",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_112",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_022",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "CFM_651",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-cthun-warrior",
+      "version": 1,
+      "name": "C'Thun Warrior",
+      "hero": "HERO_01",
+      "class": "WARRIOR",
+      "origin": "candidate:kraken-cthun-warrior",
+      "admission": "casual",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 3,
+        "pilotDifficulty": 3,
+        "annoyance": 2,
+        "fun": 4,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "OG_281",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_106",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_108",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_391",
+          "count": 2
+        },
+        {
+          "id": "OG_149",
+          "count": 2
+        },
+        {
+          "id": "OG_162",
+          "count": 2
+        },
+        {
+          "id": "OG_314",
+          "count": 2
+        },
+        {
+          "id": "OG_286",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_606",
+          "count": 2
+        },
+        {
+          "id": "OG_218",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_410",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_407",
+          "count": 1
+        },
+        {
+          "id": "OG_280",
+          "count": 1
+        },
+        {
+          "id": "OG_255",
+          "count": 1
+        },
+        {
+          "id": "OG_131",
+          "count": 1
+        },
+        {
+          "id": "OG_301",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_007",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-totem-circle",
+      "version": 1,
+      "name": "Totem Circle",
+      "hero": "HERO_02",
+      "class": "SHAMAN",
+      "origin": "candidate:kraken-totem-circle",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 2,
+        "annoyance": 1,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_238",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_045",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_565",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_248",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_246",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_259",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_042",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_245",
+          "count": 2
+        },
+        {
+          "id": "AT_052",
+          "count": 2
+        },
+        {
+          "id": "AT_046",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_008",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_182",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_179",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_200",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-aggro-shaman",
+      "version": 1,
+      "name": "Aggro Shaman",
+      "hero": "HERO_02",
+      "class": "SHAMAN",
+      "origin": "candidate:kraken-aggro-shaman",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "aggro",
+        "powerTier": 2,
+        "pilotDifficulty": 2,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "CFM_325",
+          "count": 2
+        },
+        {
+          "id": "CFM_637",
+          "count": 1
+        },
+        {
+          "id": "LOE_018",
+          "count": 2
+        },
+        {
+          "id": "KAR_063",
+          "count": 2
+        },
+        {
+          "id": "AT_052",
+          "count": 2
+        },
+        {
+          "id": "OG_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_248",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_238",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_241",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_045",
+          "count": 2
+        },
+        {
+          "id": "CFM_717",
+          "count": 2
+        },
+        {
+          "id": "OG_028",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_567",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_565",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_010",
+          "count": 1
+        },
+        {
+          "id": "KAR_073",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-jade-shaman",
+      "version": 1,
+      "name": "Jade Shaman",
+      "hero": "HERO_02",
+      "class": "SHAMAN",
+      "origin": "candidate:kraken-jade-shaman",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 1,
+        "pilotDifficulty": 4,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "LOE_018",
+          "count": 2
+        },
+        {
+          "id": "CFM_717",
+          "count": 2
+        },
+        {
+          "id": "AT_052",
+          "count": 2
+        },
+        {
+          "id": "KAR_073",
+          "count": 2
+        },
+        {
+          "id": "CFM_707",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_565",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_246",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_259",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_248",
+          "count": 2
+        },
+        {
+          "id": "OG_028",
+          "count": 2
+        },
+        {
+          "id": "CFM_312",
+          "count": 2
+        },
+        {
+          "id": "CFM_902",
+          "count": 1
+        },
+        {
+          "id": "KAR_063",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_575",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_042",
+          "count": 1
+        },
+        {
+          "id": "OG_209",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-evolve-totems",
+      "version": 1,
+      "name": "Evolve Totems",
+      "hero": "HERO_02",
+      "class": "SHAMAN",
+      "origin": "candidate:kraken-evolve-totems",
+      "admission": "casual",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 2,
+        "annoyance": 2,
+        "fun": 4,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "OG_027",
+          "count": 2
+        },
+        {
+          "id": "CFM_668",
+          "count": 2
+        },
+        {
+          "id": "OG_028",
+          "count": 2
+        },
+        {
+          "id": "AT_052",
+          "count": 2
+        },
+        {
+          "id": "LOE_018",
+          "count": 2
+        },
+        {
+          "id": "OG_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_248",
+          "count": 2
+        },
+        {
+          "id": "OG_328",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_575",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_246",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_259",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_565",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_042",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_046",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-cutthroat-crew",
+      "version": 1,
+      "name": "Cutthroat Crew",
+      "hero": "HERO_03",
+      "class": "ROGUE",
+      "origin": "candidate:kraken-cutthroat-crew",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "tempo",
+        "powerTier": 4,
+        "pilotDifficulty": 2,
+        "annoyance": 1,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_072",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_074",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_134",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_581",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_124",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_129",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_076",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_080",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_131",
+          "count": 2
+        },
+        {
+          "id": "BRM_008",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_182",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_179",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_147",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_200",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-jade-rogue",
+      "version": 1,
+      "name": "Jade Rogue",
+      "hero": "HERO_03",
+      "class": "ROGUE",
+      "origin": "candidate:kraken-jade-rogue",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "tempo",
+        "powerTier": 2,
+        "pilotDifficulty": 4,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "CFM_690",
+          "count": 2
+        },
+        {
+          "id": "CFM_691",
+          "count": 2
+        },
+        {
+          "id": "CFM_902",
+          "count": 1
+        },
+        {
+          "id": "CFM_715",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_095",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_129",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_072",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_145",
+          "count": 2
+        },
+        {
+          "id": "CFM_630",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_134",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_124",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_581",
+          "count": 1
+        },
+        {
+          "id": "KAR_069",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "BRM_007",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_144",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-miracle-rogue",
+      "version": 1,
+      "name": "Miracle Rogue",
+      "hero": "HERO_03",
+      "class": "ROGUE",
+      "origin": "candidate:kraken-miracle-rogue",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "combo",
+        "powerTier": 1,
+        "pilotDifficulty": 5,
+        "annoyance": 2,
+        "fun": 4,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_072",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_145",
+          "count": 2
+        },
+        {
+          "id": "CFM_630",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_073",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_128",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_134",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_124",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_581",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_129",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_095",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_613",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_044",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "KAR_069",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_012",
+          "count": 1
+        },
+        {
+          "id": "LOE_012",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-deathrattle-rogue",
+      "version": 1,
+      "name": "Deathrattle Rogue",
+      "hero": "HERO_03",
+      "class": "ROGUE",
+      "origin": "candidate:kraken-deathrattle-rogue",
+      "admission": "casual",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 3,
+        "annoyance": 1,
+        "fun": 4,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "OG_330",
+          "count": 2
+        },
+        {
+          "id": "OG_291",
+          "count": 2
+        },
+        {
+          "id": "LOE_019",
+          "count": 2
+        },
+        {
+          "id": "LOE_012",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_072",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_134",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_124",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_581",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_129",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_096",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_556",
+          "count": 2
+        },
+        {
+          "id": "CFM_120",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_110",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_074",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-silver-recruits",
+      "version": 1,
+      "name": "Silver Recruits",
+      "hero": "HERO_04",
+      "class": "PALADIN",
+      "origin": "candidate:kraken-silver-recruits",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 1,
+        "annoyance": 1,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_008",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_130",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_619",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_093",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_097",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_382",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_092",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_094",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_088",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_556",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_182",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_179",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_200",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_222",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-grimy-paladin",
+      "version": 1,
+      "name": "Grimy Paladin",
+      "hero": "HERO_04",
+      "class": "PALADIN",
+      "origin": "candidate:kraken-grimy-paladin",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "aggro",
+        "powerTier": 2,
+        "pilotDifficulty": 2,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_008",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_188",
+          "count": 2
+        },
+        {
+          "id": "CFM_321",
+          "count": 2
+        },
+        {
+          "id": "CFM_905",
+          "count": 2
+        },
+        {
+          "id": "CFM_753",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_349",
+          "count": 2
+        },
+        {
+          "id": "CFM_759",
+          "count": 2
+        },
+        {
+          "id": "CFM_639",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_092",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_382",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_097",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_093",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_383",
+          "count": 1
+        },
+        {
+          "id": "CFM_815",
+          "count": 1
+        },
+        {
+          "id": "OG_222",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-nzoth-paladin",
+      "version": 1,
+      "name": "N'Zoth Paladin",
+      "hero": "HERO_04",
+      "class": "PALADIN",
+      "origin": "candidate:kraken-nzoth-paladin",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "control",
+        "powerTier": 2,
+        "pilotDifficulty": 4,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_619",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_093",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_097",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_382",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_020",
+          "count": 2
+        },
+        {
+          "id": "OG_198",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_021",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_383",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_110",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        },
+        {
+          "id": "OG_310",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_354",
+          "count": 1
+        },
+        {
+          "id": "KAR_057",
+          "count": 2
+        },
+        {
+          "id": "BRM_001",
+          "count": 2
+        },
+        {
+          "id": "OG_133",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "KAR_114",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_298",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_094",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-anyfin-paladin",
+      "version": 1,
+      "name": "Anyfin Paladin",
+      "hero": "HERO_04",
+      "class": "PALADIN",
+      "origin": "candidate:kraken-anyfin-paladin",
+      "admission": "casual",
+      "tags": {
+        "archetype": "combo",
+        "powerTier": 3,
+        "pilotDifficulty": 4,
+        "annoyance": 2,
+        "fun": 4,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "LOE_026",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_507",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_173",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_062",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_103",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_619",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_093",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_097",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_382",
+          "count": 2
+        },
+        {
+          "id": "BRM_001",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_354",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_349",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_020",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_021",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_383",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_094",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-beast-trackers",
+      "version": 1,
+      "name": "Beast Trackers",
+      "hero": "HERO_05",
+      "class": "HUNTER",
+      "origin": "candidate:kraken-beast-trackers",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "aggro",
+        "powerTier": 4,
+        "pilotDifficulty": 1,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_084",
+          "count": 2
+        },
+        {
+          "id": "VAN_DS1_185",
+          "count": 2
+        },
+        {
+          "id": "VAN_DS1_184",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_031",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_539",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_538",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_536",
+          "count": 2
+        },
+        {
+          "id": "VAN_DS1_070",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_534",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_203",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_120",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_196",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_125",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_028",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-face-hunter",
+      "version": 1,
+      "name": "Face Hunter",
+      "hero": "HERO_05",
+      "class": "HUNTER",
+      "origin": "candidate:kraken-face-hunter",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "aggro",
+        "powerTier": 2,
+        "pilotDifficulty": 1,
+        "annoyance": 3,
+        "fun": 2,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_188",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_029",
+          "count": 2
+        },
+        {
+          "id": "OG_179",
+          "count": 2
+        },
+        {
+          "id": "CFM_315",
+          "count": 2
+        },
+        {
+          "id": "BRM_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_536",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_539",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_538",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_031",
+          "count": 2
+        },
+        {
+          "id": "LOE_046",
+          "count": 2
+        },
+        {
+          "id": "CFM_316",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_019",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_162",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_534",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_084",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-midrange-hunter",
+      "version": 1,
+      "name": "Midrange Hunter",
+      "hero": "HERO_05",
+      "class": "HUNTER",
+      "origin": "candidate:kraken-midrange-hunter",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 2,
+        "pilotDifficulty": 3,
+        "annoyance": 3,
+        "fun": 3,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "CFM_315",
+          "count": 2
+        },
+        {
+          "id": "OG_179",
+          "count": 2
+        },
+        {
+          "id": "KAR_005",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_031",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_539",
+          "count": 2
+        },
+        {
+          "id": "CFM_316",
+          "count": 2
+        },
+        {
+          "id": "OG_216",
+          "count": 2
+        },
+        {
+          "id": "VAN_DS1_070",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_534",
+          "count": 2
+        },
+        {
+          "id": "OG_211",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_536",
+          "count": 2
+        },
+        {
+          "id": "BRM_013",
+          "count": 2
+        },
+        {
+          "id": "LOE_046",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_084",
+          "count": 1
+        },
+        {
+          "id": "OG_309",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-beast-masters",
+      "version": 1,
+      "name": "Beast Masters",
+      "hero": "HERO_05",
+      "class": "HUNTER",
+      "origin": "candidate:kraken-beast-masters",
+      "admission": "casual",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 2,
+        "annoyance": 1,
+        "fun": 4,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_DS1_184",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_237",
+          "count": 2
+        },
+        {
+          "id": "VAN_DS1_175",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_531",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_538",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_031",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_539",
+          "count": 2
+        },
+        {
+          "id": "VAN_DS1_070",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_534",
+          "count": 2
+        },
+        {
+          "id": "AT_010",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_041",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_203",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_084",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_543",
+          "count": 1
+        },
+        {
+          "id": "LOE_020",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-grove-wardens",
+      "version": 1,
+      "name": "Grove Wardens",
+      "hero": "HERO_06",
+      "class": "DRUID",
+      "origin": "candidate:kraken-grove-wardens",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 2,
+        "annoyance": 1,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_169",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_005",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_154",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_012",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_009",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_165",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_166",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_173",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_556",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_182",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_179",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_200",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_232",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-ramp-druid",
+      "version": 1,
+      "name": "Ramp Druid",
+      "hero": "HERO_06",
+      "class": "DRUID",
+      "origin": "candidate:kraken-ramp-druid",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "control",
+        "powerTier": 2,
+        "pilotDifficulty": 3,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_169",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_154",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_012",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_164",
+          "count": 2
+        },
+        {
+          "id": "OG_047",
+          "count": 2
+        },
+        {
+          "id": "OG_202",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_165",
+          "count": 2
+        },
+        {
+          "id": "OG_044",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_008",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_178",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_573",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_298",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_166",
+          "count": 2
+        },
+        {
+          "id": "AT_037",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-jade-druid",
+      "version": 1,
+      "name": "Jade Druid",
+      "hero": "HERO_06",
+      "class": "DRUID",
+      "origin": "candidate:kraken-jade-druid",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "control",
+        "powerTier": 1,
+        "pilotDifficulty": 4,
+        "annoyance": 3,
+        "fun": 3,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "CFM_602",
+          "count": 2
+        },
+        {
+          "id": "CFM_713",
+          "count": 2
+        },
+        {
+          "id": "CFM_715",
+          "count": 2
+        },
+        {
+          "id": "CFM_343",
+          "count": 2
+        },
+        {
+          "id": "CFM_902",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_169",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_154",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_012",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_164",
+          "count": 2
+        },
+        {
+          "id": "OG_044",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_008",
+          "count": 2
+        },
+        {
+          "id": "OG_047",
+          "count": 2
+        },
+        {
+          "id": "OG_202",
+          "count": 2
+        },
+        {
+          "id": "LOE_115",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_178",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-malygos-druid",
+      "version": 1,
+      "name": "Malygos Druid",
+      "hero": "HERO_06",
+      "class": "DRUID",
+      "origin": "candidate:kraken-malygos-druid",
+      "admission": "casual",
+      "tags": {
+        "archetype": "combo",
+        "powerTier": 3,
+        "pilotDifficulty": 5,
+        "annoyance": 2,
+        "fun": 4,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_169",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_008",
+          "count": 2
+        },
+        {
+          "id": "AT_037",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_012",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_164",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_563",
+          "count": 1
+        },
+        {
+          "id": "BRM_028",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_008",
+          "count": 2
+        },
+        {
+          "id": "OG_202",
+          "count": 2
+        },
+        {
+          "id": "LOE_115",
+          "count": 2
+        },
+        {
+          "id": "AT_038",
+          "count": 2
+        },
+        {
+          "id": "OG_044",
+          "count": 1
+        },
+        {
+          "id": "OG_134",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_154",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_012",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_007",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-imp-swarm",
+      "version": 1,
+      "name": "Imp Swarm",
+      "hero": "HERO_07",
+      "class": "WARLOCK",
+      "origin": "candidate:kraken-imp-swarm",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "aggro",
+        "powerTier": 4,
+        "pilotDifficulty": 1,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_319",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_065",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_302",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_308",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_057",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_062",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_064",
+          "count": 2
+        },
+        {
+          "id": "BRM_006",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_019",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_556",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_046",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_182",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_179",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_310",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-zoolock",
+      "version": 1,
+      "name": "Zoolock",
+      "hero": "HERO_07",
+      "class": "WARLOCK",
+      "origin": "candidate:kraken-zoolock",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "aggro",
+        "powerTier": 2,
+        "pilotDifficulty": 3,
+        "annoyance": 3,
+        "fun": 3,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_319",
+          "count": 2
+        },
+        {
+          "id": "OG_241",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_188",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_162",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_019",
+          "count": 2
+        },
+        {
+          "id": "BRM_006",
+          "count": 2
+        },
+        {
+          "id": "OG_113",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_093",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_310",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_316",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_308",
+          "count": 1
+        },
+        {
+          "id": "OG_114",
+          "count": 2
+        },
+        {
+          "id": "KAR_205",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_065",
+          "count": 2
+        },
+        {
+          "id": "CFM_120",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_302",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-renolock",
+      "version": 1,
+      "name": "Renolock",
+      "hero": "HERO_07",
+      "class": "WARLOCK",
+      "origin": "candidate:kraken-renolock",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "control",
+        "powerTier": 1,
+        "pilotDifficulty": 4,
+        "annoyance": 3,
+        "fun": 3,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "LOE_011",
+          "count": 1
+        },
+        {
+          "id": "CFM_621",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_302",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_308",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_057",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_062",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_309",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_303",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_312",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_012",
+          "count": 1
+        },
+        {
+          "id": "CFM_751",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_323",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_005",
+          "count": 1
+        },
+        {
+          "id": "BRM_028",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_043",
+          "count": 1
+        },
+        {
+          "id": "LOE_023",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_117",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_058",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_093",
+          "count": 1
+        },
+        {
+          "id": "CFM_649",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_298",
+          "count": 1
+        },
+        {
+          "id": "CFM_120",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_066",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_021",
+          "count": 1
+        },
+        {
+          "id": "CFM_619",
+          "count": 1
+        },
+        {
+          "id": "BRM_006",
+          "count": 1
+        },
+        {
+          "id": "OG_113",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_564",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-demonlock",
+      "version": 1,
+      "name": "Demonlock",
+      "hero": "HERO_07",
+      "class": "WARLOCK",
+      "origin": "candidate:kraken-demonlock",
+      "admission": "casual",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 3,
+        "pilotDifficulty": 3,
+        "annoyance": 2,
+        "fun": 4,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_065",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_302",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_057",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_062",
+          "count": 2
+        },
+        {
+          "id": "OG_241",
+          "count": 2
+        },
+        {
+          "id": "BRM_006",
+          "count": 2
+        },
+        {
+          "id": "OG_113",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_064",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_310",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_301",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_313",
+          "count": 2
+        },
+        {
+          "id": "AT_022",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_323",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_309",
+          "count": 1
+        },
+        {
+          "id": "CFM_751",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_093",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-apprentice-flames",
+      "version": 1,
+      "name": "Apprentice Flames",
+      "hero": "HERO_08",
+      "class": "MAGE",
+      "origin": "candidate:kraken-apprentice-flames",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "tempo",
+        "powerTier": 4,
+        "pilotDifficulty": 2,
+        "annoyance": 1,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_277",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_027",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_023",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_608",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_029",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_022",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_033",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_032",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_556",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_182",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_179",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_200",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_222",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-tempo-mage",
+      "version": 1,
+      "name": "Tempo Mage",
+      "hero": "HERO_08",
+      "class": "MAGE",
+      "origin": "candidate:kraken-tempo-mage",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "tempo",
+        "powerTier": 2,
+        "pilotDifficulty": 4,
+        "annoyance": 3,
+        "fun": 4,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_NEW1_012",
+          "count": 2
+        },
+        {
+          "id": "KAR_076",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_029",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_608",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_612",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_287",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_294",
+          "count": 1
+        },
+        {
+          "id": "BRM_002",
+          "count": 2
+        },
+        {
+          "id": "KAR_009",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_023",
+          "count": 2
+        },
+        {
+          "id": "LOE_002",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_277",
+          "count": 2
+        },
+        {
+          "id": "KAR_092",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_559",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-reno-mage",
+      "version": 1,
+      "name": "Reno Mage",
+      "hero": "HERO_08",
+      "class": "MAGE",
+      "origin": "candidate:kraken-reno-mage",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "control",
+        "powerTier": 1,
+        "pilotDifficulty": 5,
+        "annoyance": 3,
+        "fun": 3,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "LOE_011",
+          "count": 1
+        },
+        {
+          "id": "CFM_621",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_024",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_029",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_022",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_023",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_032",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_295",
+          "count": 1
+        },
+        {
+          "id": "KAR_009",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_021",
+          "count": 1
+        },
+        {
+          "id": "CFM_649",
+          "count": 1
+        },
+        {
+          "id": "KAR_076",
+          "count": 1
+        },
+        {
+          "id": "OG_090",
+          "count": 1
+        },
+        {
+          "id": "CFM_065",
+          "count": 1
+        },
+        {
+          "id": "LOE_002",
+          "count": 1
+        },
+        {
+          "id": "BRM_028",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_561",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_559",
+          "count": 1
+        },
+        {
+          "id": "OG_134",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_005",
+          "count": 1
+        },
+        {
+          "id": "KAR_092",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_066",
+          "count": 1
+        },
+        {
+          "id": "CFM_066",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_012",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_031",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_608",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_033",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_298",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-freeze-mage",
+      "version": 1,
+      "name": "Freeze Mage",
+      "hero": "HERO_08",
+      "class": "MAGE",
+      "origin": "candidate:kraken-freeze-mage",
+      "admission": "casual",
+      "tags": {
+        "archetype": "combo",
+        "powerTier": 2,
+        "pilotDifficulty": 5,
+        "annoyance": 3,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_031",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_295",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_023",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_021",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_026",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_028",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_029",
+          "count": 2
+        },
+        {
+          "id": "LOE_002",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_007",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_012",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_559",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_561",
+          "count": 1
+        },
+        {
+          "id": "BRM_028",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_096",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_279",
+          "count": 1
+        },
+        {
+          "id": "CFM_065",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_027",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-cleric-circle",
+      "version": 1,
+      "name": "Cleric Circle",
+      "hero": "HERO_09",
+      "class": "PRIEST",
+      "origin": "candidate:kraken-cleric-circle",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 2,
+        "annoyance": 1,
+        "fun": 3,
+        "bands": [
+          "bronze",
+          "gold"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_004",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS1_130",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_235",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_234",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_622",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS1_112",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_339",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_335",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_091",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS1_113",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_172",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_556",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_182",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_179",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_200",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_623",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-cthun-priest",
+      "version": 1,
+      "name": "C'Thun Priest",
+      "hero": "HERO_09",
+      "class": "PRIEST",
+      "origin": "candidate:kraken-cthun-priest",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "control",
+        "powerTier": 2,
+        "pilotDifficulty": 4,
+        "annoyance": 2,
+        "fun": 3,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_004",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_234",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_622",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_020",
+          "count": 2
+        },
+        {
+          "id": "OG_281",
+          "count": 2
+        },
+        {
+          "id": "OG_162",
+          "count": 2
+        },
+        {
+          "id": "OG_096",
+          "count": 2
+        },
+        {
+          "id": "OG_286",
+          "count": 2
+        },
+        {
+          "id": "LOE_111",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_591",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_621",
+          "count": 1
+        },
+        {
+          "id": "LOE_104",
+          "count": 2
+        },
+        {
+          "id": "OG_255",
+          "count": 1
+        },
+        {
+          "id": "OG_280",
+          "count": 1
+        },
+        {
+          "id": "OG_131",
+          "count": 1
+        },
+        {
+          "id": "OG_334",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_235",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS1_112",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-dragon-priest",
+      "version": 1,
+      "name": "Dragon Priest",
+      "hero": "HERO_09",
+      "class": "PRIEST",
+      "origin": "candidate:kraken-dragon-priest",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 1,
+        "pilotDifficulty": 3,
+        "annoyance": 2,
+        "fun": 4,
+        "bands": [
+          "platinum",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_235",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_004",
+          "count": 2
+        },
+        {
+          "id": "BRM_004",
+          "count": 2
+        },
+        {
+          "id": "KAR_062",
+          "count": 2
+        },
+        {
+          "id": "KAR_033",
+          "count": 2
+        },
+        {
+          "id": "AT_116",
+          "count": 2
+        },
+        {
+          "id": "BRM_034",
+          "count": 2
+        },
+        {
+          "id": "AT_017",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_234",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_622",
+          "count": 1
+        },
+        {
+          "id": "CFM_626",
+          "count": 2
+        },
+        {
+          "id": "CFM_605",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "CFM_662",
+          "count": 2
+        },
+        {
+          "id": "CFM_603",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_572",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_023",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-light-wardens",
+      "version": 1,
+      "name": "Light Wardens",
+      "hero": "HERO_09",
+      "class": "PRIEST",
+      "origin": "candidate:kraken-light-wardens",
+      "admission": "casual",
+      "tags": {
+        "archetype": "midrange",
+        "powerTier": 4,
+        "pilotDifficulty": 3,
+        "annoyance": 1,
+        "fun": 4,
+        "bands": [
+          "bronze",
+          "legend"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_235",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_004",
+          "count": 2
+        },
+        {
+          "id": "AT_055",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS1_130",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_341",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_234",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_020",
+          "count": 2
+        },
+        {
+          "id": "AT_011",
+          "count": 2
+        },
+        {
+          "id": "AT_105",
+          "count": 2
+        },
+        {
+          "id": "KAR_035",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS1_112",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_335",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_623",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_001",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_591",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_621",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

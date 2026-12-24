@@ -27,6 +27,9 @@ public static class NpcWorldRuntime
     // The Classic era through The Grand Tournament (LocalProfile.ClassicTgtFormat): its own meta decks (npc-classic-tgt-*).
     public static LadderMatchmaker ClassicTgtRanked { get; private set; }
     public static CasualMatchmaker ClassicTgtCasual { get; private set; }
+    // Standard is the Year of the Kraken (LocalDeck.IsKraken): its own meta decks (npc-kraken-*).
+    public static LadderMatchmaker KrakenRanked { get; private set; }
+    public static CasualMatchmaker KrakenCasual { get; private set; }
     public static LadderMatchmaker WildRanked { get; private set; }
     public static CasualMatchmaker WildCasual { get; private set; }
     private static Func<string, LocalDeck> classicResolver;
@@ -34,6 +37,8 @@ public static class NpcWorldRuntime
     private static Func<string, LocalDeck> classicTgtResolver;
     private static Func<IReadOnlyList<PopulationDeck>> classicTgtPopulation;
     private static Func<string, LocalDeck> wildResolver;
+    private static Func<string, LocalDeck> krakenResolver;
+    private static Func<IReadOnlyList<PopulationDeck>> krakenPopulation;
     private static Func<string, LocalDeck> deckResolver;
     private static bool clientSeams;
 
@@ -44,6 +49,7 @@ public static class NpcWorldRuntime
     internal static bool HasClassicOpponents => ClassicRanked != null && ClassicCasual != null;
     internal static bool HasClassicTgtOpponents => ClassicTgtRanked != null && ClassicTgtCasual != null;
     internal static bool HasWildOpponents => WildRanked != null && WildCasual != null;
+    internal static bool HasKrakenOpponents => KrakenRanked != null && KrakenCasual != null;
 
     public static bool Installed { get { return World != null; } }
 
@@ -194,11 +200,49 @@ public static class NpcWorldRuntime
         wildResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
     }
 
+    // Standard's Year of the Kraken: nine classes of meta decks, with the same NPC identities as the other worlds.
+    public static void InstallKraken(NpcDeckLibrary library)
+    {
+        if (World == null || library.ActiveMeta != "kraken") throw new InvalidOperationException("The Kraken world requires a Kraken library.");
+        var errors = library.Validate();
+        if (errors.Count != 0) throw new InvalidOperationException(string.Join("; ", errors));
+        foreach (var entry in library.Decks)
+        {
+            if (!entry.IsKraken || entry.Sideboards.Count != 0 || !entry.Cards.All(c => LocalDecks.IsLegalKrakenCard(c.Id)))
+                throw new InvalidOperationException("Illegal Kraken NPC deck: " + entry.Id + " (" + string.Join(", ", entry.Cards
+                    .Where(c => !LocalDecks.IsLegalKrakenCard(c.Id)).Select(c => c.Id)) + ")");
+            NpcDeckLibrary.ToLocalDeck(entry, entry.Name).Build();
+        }
+        var classes = library.Admitted.Select(d => d.Class).Distinct().OrderBy(c => c, StringComparer.Ordinal).ToArray();
+        if (classes.Length != 9) throw new InvalidOperationException("Expected nine Kraken NPC classes.");
+        var identities = World.All.Select((npc, index) => {
+            var preferred = npc.FavoriteClasses.FirstOrDefault(classes.Contains) ?? classes[index % classes.Length];
+            var second = classes[(Array.IndexOf(classes, preferred) + 1 + index % (classes.Length - 1)) % classes.Length];
+            var decks = library.Admitted.Where(d => d.Class == preferred || d.Class == second).Select(d => d.Id);
+            return new NpcIdentity(npc.Id, npc.Version, npc.DisplayName, npc.Bio, npc.Notable, npc.HomeRating,
+                npc.PersonalityId, npc.Taste, new[] { preferred, second }, decks, null, null, npc.CardBack, npc.SkillId);
+        }).ToArray();
+        var original = World.Catalogs;
+        var catalogs = new NpcWorldCatalogs(library, original.Skills, original.Personalities, identities.Where(n => n.Notable), original.Names, original.Cosmetics);
+        var world = new NpcWorld(World.WorldVersion, World.WorldSeed, catalogs, identities);
+        var ranked = new LadderMatchmaker(world);
+        var casualDecks = library.Decks.Where(d => d.Admission == "casual").ToArray();
+        var casualLibrary = new NpcDeckLibrary(library.Schema, library.LibraryVersion, library.ActiveMeta,
+            casualDecks.Length != 0 ? casualDecks : library.Admitted);
+        KrakenRanked = ranked;
+        KrakenCasual = new CasualMatchmaker(world, new CasualDeckCatalog(casualLibrary, null), ranked.Legend);
+        krakenResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
+        var population = GoldenData.Copy(library.Decks.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
+            .Concat(LocalDecks.KrakenStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds))));
+        krakenPopulation = () => population;
+    }
+
     private static void ClearClassic()
     {
         ClassicRanked = null; ClassicCasual = null; classicResolver = null; classicPopulation = null; ClassicArena = null;
         ClassicTgtRanked = null; ClassicTgtCasual = null; classicTgtResolver = null; classicTgtPopulation = null;
         WildRanked = null; WildCasual = null; wildResolver = null;
+        KrakenRanked = null; KrakenCasual = null; krakenResolver = null; krakenPopulation = null;
         NpcWorldHooks.ClassicPopulation = null;
     }
 
@@ -341,7 +385,7 @@ public static class NpcWorldRuntime
     {
         if (encounter == null) throw new ArgumentNullException(nameof(encounter));
         NpcWorldHooks.ClassicPopulation = encounter.Deck?.IsClassicTgt == true ? classicTgtPopulation
-            : encounter.Deck?.IsClassic == true ? classicPopulation : null;
+            : encounter.Deck?.IsClassic == true ? classicPopulation : encounter.Deck?.IsKraken == true ? krakenPopulation : null;
         bool inferred = InferredReplyPrior?.Invoke() == true;
         // Broken inference lists must not refuse the match: it runs the shipping prior, and NPC_REPLY_PRIOR says so.
         try { if (InferredReplyPrior != null) DeckInference.NewMatch(inferred); }
@@ -396,7 +440,8 @@ public static class NpcWorldRuntime
                 var id = planId.Substring(AutoDeckPlan.Prefix.Length);
                 deck = world.Catalogs.Decks.Find(id) ?? ClassicRanked?.World.Catalogs.Decks.Find(id)
                     ?? ClassicTgtRanked?.World.Catalogs.Decks.Find(id)
-                    ?? WildRanked?.World.Catalogs.Decks.Find(id) ?? ClassicArena?.Catalog.Library.Find(id);
+                    ?? WildRanked?.World.Catalogs.Decks.Find(id) ?? KrakenRanked?.World.Catalogs.Decks.Find(id)
+                    ?? ClassicArena?.Catalog.Library.Find(id);
             }
             else deck = world.Catalogs.Decks.Decks.FirstOrDefault(d => d.PlanId == planId);
             if (deck == null) return null;
@@ -474,7 +519,7 @@ public static class NpcWorldRuntime
     {
         var resolver = deckResolver;
         return deckId == null ? null : resolver?.Invoke(deckId) ?? classicResolver?.Invoke(deckId) ?? classicTgtResolver?.Invoke(deckId)
-            ?? wildResolver?.Invoke(deckId);
+            ?? wildResolver?.Invoke(deckId) ?? krakenResolver?.Invoke(deckId);
     }
 
     private static bool IsReferencedDeck(string deckId)

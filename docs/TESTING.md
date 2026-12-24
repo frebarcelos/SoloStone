@@ -50,6 +50,20 @@ era's English for those.
 The client gates an era card must pass (collection filter, deck rules, league lock, deck validity), with the symptom
 of each one missed, are in [CLASSIC-ERA.md](CLASSIC-ERA.md). Read it before changing the era's cards.
 
+### Standard: the Year of the Kraken
+
+Standard is Standard as it stood after Mean Streets of Gadgetzan (5 April 2017): Classic printings and the Blackrock,
+TGT, League of Explorers, Old Gods, Karazhan and Gadgetzan cards, played by the engine's Classic rules in
+`ClassicEra.Kraken`. What it holds and why: [KRAKEN-STANDARD.md](KRAKEN-STANDARD.md).
+
+- The `classic-cards` CI suite plays the era's rewritten cards and checks its legality, pools and snapshots on synthetic
+  definitions (`KrakenEraScenarios`). The April 2016 nerfs of Classic cards need the real Classic printings:
+  `classic-cards-client` (`kraken-*` cases).
+- `classic-profile-client` checks Standard legality, the April 2017 display, the starters, a Kraken deck's save,
+  refusals, match, mode checks and Standard ladder, the V23 upgrade (`KrakenProfileProof`), and the Kraken opponent
+  queues (`NpcWorldIntegrationTests.KrakenQueues`): every list is legal and builds, each band gets an admitted list,
+  and a Standard starter plays the world NPC.
+
 ### Testing the default Classic facts overlay
 
 The game verifies the installed Classic gameplay definitions against HearthSim build `254477`, then stores a sparse

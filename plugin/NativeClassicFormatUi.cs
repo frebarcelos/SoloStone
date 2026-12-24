@@ -114,6 +114,13 @@ internal static class NativeClassicFormatUi
 
     private static void FilterClassicDeck(CollectionPageManager __instance, CollectionDeck __0)
     {
+        if (NativeUIProbe.IsolatedLaunch && NativeUIProbe.IsKrakenDeck(__0))
+        {
+            if (__0.ID != lastFilterDeck) log?.LogInfo("NATIVE_CLASSIC_ERA deck=" + __0.ID + " era=kraken filter=" + string.Join(",", NativeUIProbe.KrakenSets));
+            lastFilterDeck = __0.ID;
+            __instance.FilterByCardSets(new System.Collections.Generic.List<TAG_CARD_SET>(NativeUIProbe.KrakenSets), false);
+            return;
+        }
         if (NativeUIProbe.IsolatedLaunch && __0?.FormatType == FormatType.FT_CLASSIC)
         {
             bool tgt = NativeUIProbe.IsClassicTgtDeck(__0);

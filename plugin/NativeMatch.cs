@@ -580,7 +580,7 @@ public sealed class NativeMatch
         if (player == null) throw new ArgumentNullException(nameof(player));
         playerDeck = LocalProfile.PlayableDeck(player.Name, player.Hero, player.CardIds,
             player.Sideboards.Select(row => new LocalSideboard { Source = row.Key, Cards = row.Value.ToList() }), player.IsClassicTgt ? LocalProfile.ClassicTgtFormat
-            : player.IsClassic ? LocalProfile.ClassicFormat : player.IsWild ? LocalProfile.WildFormat : null);
+            : player.IsClassic ? LocalProfile.ClassicFormat : player.IsWild ? LocalProfile.WildFormat : player.IsKraken ? LocalProfile.KrakenFormat : null);
         opponentDeck = LocalDecks.Get(opponent);
         playerHero = ResolveHero(playerDeck.Hero);
         playerCards = playerDeck.Build();
@@ -750,8 +750,10 @@ public sealed class NativeMatch
     public string EngineStartCards { get; private set; }
     internal bool IsClassic => playerDeck?.IsClassic == true;
     internal bool IsClassicTgt => playerDeck?.IsClassicTgt == true;
+    // A Standard match: the Year of the Kraken, played by the engine's Classic rules.
+    internal bool IsKraken => playerDeck?.IsKraken == true;
     internal bool IsWild { get; set; }
-    private bool WildMatch => !IsClassic && (IsWild || playerDeck?.IsWild == true);
+    private bool WildMatch => !IsClassic && !IsKraken && (IsWild || playerDeck?.IsWild == true);
     public int EngineStartCount { get; private set; }
     public int Seed => seed;
     // The pending record supplies this on launch/replay; null rolls only for a new standalone match.
@@ -988,9 +990,11 @@ public sealed class NativeMatch
 #endif
                 firstPlayer = StableSeed.ApplyFirstPlayerRules(firstPlayer, humanCards.Select(card => card.Id), botCards.Select(card => card.Id));
 #if ENGINE_SOURCE
-            bool classic = IsClassic;
-            if (classic != (opponentDeck?.IsClassic == true) || (classic && setup != null))
+            bool classic = IsClassic || IsKraken;
+            if (IsClassic != (opponentDeck?.IsClassic == true) || (classic && setup != null))
                 throw new InvalidOperationException("Classic matches require two Classic decks.");
+            if (IsKraken != (opponentDeck?.IsKraken == true))
+                throw new InvalidOperationException("Standard matches require two Year of the Kraken decks.");
             if (opponentDeck?.IsClassicTgt == true && playerDeck?.IsClassicTgt != true)
                 throw new InvalidOperationException("The Grand Tournament era decks play only in that era.");
 #endif
@@ -1010,8 +1014,7 @@ public sealed class NativeMatch
                 FormatType = classic ? FormatType.FT_CLASSIC : FormatType.FT_WILD,
                 // A Classic deck of the era through The Grand Tournament plays the 2015 rules; its opponent's Classic deck
                 // (every Classic card is legal in the era) plays them too.
-                ClassicEra = classic && playerDeck?.IsClassicTgt == true ? SabberStoneCore.Config.ClassicEra.GrandTournament
-                    : SabberStoneCore.Config.ClassicEra.Launch,
+                ClassicEra = classic ? playerDeck.Era : SabberStoneCore.Config.ClassicEra.Launch,
                 DraftedDecks = playerDeck?.Drafted == true && opponentDeck?.Drafted == true,
 #else
                 FormatType = FormatType.FT_WILD,

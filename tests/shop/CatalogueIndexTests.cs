@@ -14,6 +14,8 @@ internal static class CatalogueIndexTests
             .Concat(all.Where(card => Cards.IsFormatLegal(card, SabberStoneCore.Enums.FormatType.FT_CLASSIC)))
             .Concat(all.Where(card => card.Collectible
                 && Cards.IsFormatLegal(card, SabberStoneCore.Enums.FormatType.FT_CLASSIC, SabberStoneCore.Config.ClassicEra.GrandTournament)))
+            .Concat(all.Where(card => card.Collectible
+                && Cards.IsFormatLegal(card, SabberStoneCore.Enums.FormatType.FT_CLASSIC, SabberStoneCore.Config.ClassicEra.Kraken)))
             .Concat(FairPackRules.WildAdmittedIds.Select(Cards.FromId))
             .Concat(OfflinePoolPolicy.Load().Members.Where(row => row.Scope == "Standard").Select(row => row.CardId)
                 .Concat(SabberStoneCore.CardSets.Client.StandardSets.CollectibleIds).Select(Cards.FromId).Where(IsStandard))

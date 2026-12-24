@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -671,15 +671,21 @@ public sealed partial class LocalProfile : IDisposable
     // Every V21 save upgrades with a .v21.bak backup, and the launcher will not roll back to V21 over a V22 save.
     // V23: Classic decks of the era through The Grand Tournament (ClassicTgtFormat), their match modes and their ladder,
     // which the V22 release cannot read. Every V22 save upgrades with a .v22.bak backup.
-    private const int CurrentVersion = 23;
+    // V24: the client's Standard is the Year of the Kraken (KrakenFormat, LocalDeck.IsKraken), which the V23 release
+    // cannot read. Saved decks of today's Standard stay, and the client shows them as Wild decks. Every V23 save upgrades
+    // with a .v23.bak backup.
+    private const int CurrentVersion = 24;
     internal const int SaveVersion = CurrentVersion;
     internal const string ClassicFormat = "Classic";
     internal const string StandardFormat = "Standard";
     internal const string WildFormat = "Wild";
     // A Classic deck of the era through The Grand Tournament: shown as Classic by the client, with its own ladder.
     internal const string ClassicTgtFormat = "ClassicTgt";
+    // The client's Standard: a deck of the Year of the Kraken (LocalDeck.IsKraken). It plays the Standard ladder.
+    // StandardFormat, today's Standard, is no longer offered by the client: its saved decks show and play as Wild decks.
+    internal const string KrakenFormat = "Kraken";
     internal static bool IsDeckFormat(string format) =>
-        format == ClassicFormat || format == StandardFormat || format == WildFormat || format == ClassicTgtFormat;
+        format == ClassicFormat || format == StandardFormat || format == WildFormat || format == ClassicTgtFormat || format == KrakenFormat;
     internal static bool IsClassicFormat(string format) => format == ClassicFormat || format == ClassicTgtFormat;
     // The format a ranked or Casual match mode's ladder belongs to; null for Arena and other modes without one.
     internal static string LadderFormat(string mode) => mode == null || CasualRules.IsStandardCasual(mode) ? StandardFormat
@@ -696,14 +702,15 @@ public sealed partial class LocalProfile : IDisposable
     internal const string ClassicStarterLoanerPrefix = "classic-";
     internal static bool IsHideableLoaner(string key) => key != null && (LocalDecks.PlayerCoreStarterDecks.Count != 0
         ? LocalDecks.PlayerCoreStarterDecks.Any(deck => deck.Id == key)
-            || LocalDecks.ClassicStarters.Any(deck => deck.Id == key)
+            || LocalDecks.ClassicStarters.Any(deck => deck.Id == key) || LocalDecks.KrakenStarters.Any(deck => deck.Id == key)
         : IsStarterLoanerShape(key));
     // Stored hides keep the shape check only: a later build that renames or drops a starter (or runs with Classic
     // disabled) must not make the save unloadable; an id with no current deck simply hides nothing.
     private static bool IsStarterLoanerShape(string key) =>
         key != null
         && (key.StartsWith(StarterLoanerPrefix, StringComparison.Ordinal)
-            || key.StartsWith(ClassicStarterLoanerPrefix, StringComparison.Ordinal))
+            || key.StartsWith(ClassicStarterLoanerPrefix, StringComparison.Ordinal)
+            || key.StartsWith(LocalDecks.KrakenStarterPrefix, StringComparison.Ordinal))
         && key.Length <= 64 && ValidName(key, 64);
     public IReadOnlyList<string> HiddenLoaners => data.HiddenLoaners.ToArray();
     public bool IsLoanerHidden(string key) => key != null && data.HiddenLoaners.Contains(key);
@@ -870,7 +877,7 @@ public sealed partial class LocalProfile : IDisposable
 
     // Versions the constructor loads (older ones are upgraded in place). The startup preflight shares this so the two cannot drift.
     internal static bool IsSupportedVersion(int version) =>
-        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == CurrentVersion;
+        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == 23 || version == CurrentVersion;
 
     public LocalProfile(string path) : this(path, false) { }
 
@@ -1045,6 +1052,11 @@ public sealed partial class LocalProfile : IDisposable
         bool classicDeck = classicTgtDeck || deck == LocalDecks.ClassicProofId || LocalDecks.ClassicStarters.Any(d => d.Id == deck)
             || data.CustomDecks.Any(d => d.Format == ClassicFormat && ("custom:" + d.Id == deck || deck == "custom" && d.Id == CustomDeck?.Id));
         bool wildDeck = data.CustomDecks.Any(d => d.Format == WildFormat && ("custom:" + d.Id == deck || deck == "custom" && d.Id == CustomDeck?.Id));
+        bool krakenDeck = LocalDecks.KrakenStarters.Any(d => d.Id == deck)
+            || data.CustomDecks.Any(d => d.Format == KrakenFormat && ("custom:" + d.Id == deck || deck == "custom" && d.Id == CustomDeck?.Id));
+        if (krakenDeck && !LocalDecks.KrakenEnabled) throw new InvalidOperationException("Standard is unavailable on this client.");
+        if (krakenDeck && (CasualRules.IsClassic(mode) || CasualRules.IsWild(mode) || ArenaRules.IsArena(mode)))
+            throw new InvalidOperationException("Standard decks require a Standard mode.");
         if (classicDeck && LocalDecks.ClassicStarters.Count == 0) throw new InvalidOperationException("Classic is unavailable on this client.");
         if (wildDeck && !LocalDecks.WildEnabled) throw new InvalidOperationException("Wild is unavailable on this client.");
         if (classicDeck != CasualRules.IsClassic(mode) || classicTgtDeck != CasualRules.IsClassicTgt(mode))
@@ -1510,6 +1522,8 @@ public sealed partial class LocalProfile : IDisposable
         if (!data.OwnedRecipes.Contains(recipeId)) throw new InvalidOperationException("Recipe is not owned.");
         var recipe = LocalShop.Default.Recipe(recipeId);
         if (deck == null) throw new ArgumentNullException(nameof(deck));
+        // A recipe of today's Standard cards keeps that format; the client shows such decks as Wild
+        // (NativeUIProbe.ClientFormat), since its Standard is the Year of the Kraken.
         string format = recipe.IsClassic ? ClassicFormat : recipe.IsWild ? WildFormat : StandardFormat;
         LocalDeck draft = LedgerDeck(deck.Name, deck.Hero, deck.Cards, deck.Sideboards, false, format);
         if (!recipe.IsClassic && !LocalCardCatalog.WithinCopyLimits(draft.CardIds))
@@ -1707,6 +1721,8 @@ public sealed partial class LocalProfile : IDisposable
     {
         var deck = GetDraft(id);
         if (deck == null || IsClassicFormat(deck.Format) || deck.Format == WildFormat) return Array.Empty<string>();
+        if (deck.Format == KrakenFormat)
+            return (deck.Cards ?? new LocalDeckCards()).Where(card => !LocalDecks.IsLegalKrakenCard(card)).Distinct(StringComparer.Ordinal).ToList();
         return LocalCardCatalog.NonStandardIds((deck.Cards ?? new LocalDeckCards()).Concat((deck.Sideboards ?? new List<LocalSideboard>())
             .SelectMany(board => (IEnumerable<string>)board?.Cards ?? Array.Empty<string>())));
     }
@@ -1719,8 +1735,11 @@ public sealed partial class LocalProfile : IDisposable
         string format = deck.Format ?? StandardFormat;
         if (IsClassicFormat(format)) return "The Classic deck is incomplete or contains unowned cards.";
         if (format == WildFormat) return "The Wild deck is incomplete or contains unowned or unadmitted cards.";
-        if (format != StandardFormat) return "The saved deck is a " + format + " deck; only Standard, Wild and Classic decks can be played.";
         var wild = WildCards(id);
+        if (format == KrakenFormat)
+            return wild.Count != 0 ? "The saved deck holds cards outside the Year of the Kraken (" + string.Join(", ", wild) + "); replace them to play Standard."
+                : "The Standard deck is incomplete or contains unowned cards.";
+        if (format != StandardFormat) return "The saved deck is a " + format + " deck; only Standard, Wild and Classic decks can be played.";
         if (wild.Count != 0) return "The saved deck holds Wild cards (" + string.Join(", ", wild) + "); replace them to play Standard.";
         return "The saved deck is incomplete. Acquire missing cards before playing.";
     }
@@ -2157,7 +2176,7 @@ public sealed partial class LocalProfile : IDisposable
         return owned;
     }
 
-    // Classic through The Grand Tournament plays only the original printings, so a Core reprint the player owns also
+    // Classic through The League of Explorers and Standard's Year of the Kraken play only the original printings, so a Core reprint the player owns also
     // counts as its era printing (Muster for Battle: CORE_GVG_061 owns GVG_061), up to the playset. Derived on every read
     // and never stored: crafting commits against the stored collection, so these copies cannot be disenchanted.
     internal static void AddEraPrintings(Dictionary<string, int> owned)
@@ -2173,13 +2192,14 @@ public sealed partial class LocalProfile : IDisposable
     // The one exception to "the collection is the stored ledger plus Core grants" (owner 2026-10-30, era exception
     // 2026-12-23): an era printing whose Core reprint is owned. Collection checks ask this, not a copy of the rule.
     internal static bool IsEraPrinting(string id, IReadOnlyDictionary<string, int> owned) =>
-        ClassicReprints.TryGetValue(id, out string core) && LocalDecks.IsClassicTgtExpansionCard(id)
+        ClassicReprints.TryGetValue(id, out string core) && LocalDecks.IsEraExpansionCard(id)
         && owned.TryGetValue(core, out int copies) && copies > 0;
 
     private static IEnumerable<LocalCustomDeck> VisibleDrafts(LocalProfileData profile)
     {
         return profile.CustomDecks.Where(deck => (!IsClassicFormat(deck.Format) || LocalDecks.ClassicStarters.Count != 0)
-            && (deck.Format != ClassicTgtFormat || LocalDecks.ClassicTgtEnabled) && LocalDecks.PlayerHeroes.Contains(deck.Hero)
+            && (deck.Format != ClassicTgtFormat || LocalDecks.ClassicTgtEnabled) && (deck.Format != KrakenFormat || LocalDecks.KrakenEnabled)
+            && LocalDecks.PlayerHeroes.Contains(deck.Hero)
             && deck.Cards.All(id => LedgerCardIndex.ContainsKey(id) || LocalDecks.IsCustomCard(id))
             && deck.Sideboards.SelectMany(row => row.Cards).All(id => LocalCardCatalog.InActiveMeta(SabberStoneCore.Model.Cards.FromId(id))))
             .OrderBy(deck => deck.SortOrder).ThenBy(deck => deck.Id).Take(MaximumCustomDecks);
@@ -2202,7 +2222,7 @@ public sealed partial class LocalProfile : IDisposable
     {
         if (ArenaRules.IsDeckKey(key)) return profile.FindArenaRunByDeckKey(key)?.Hero;
         LocalDeck loaner = LocalDecks.Resolve(
-            LocalDecks.ClassicStarters.Concat(LocalDecks.All).Concat(LocalDecks.TestLoaners).Concat(LocalDecks.PlayerStarterDecks), key);
+            LocalDecks.ClassicStarters.Concat(LocalDecks.KrakenStarters).Concat(LocalDecks.All).Concat(LocalDecks.TestLoaners).Concat(LocalDecks.PlayerStarterDecks), key);
         if (loaner != null) return loaner.Hero;
         if (key == "custom") return profile.CustomDecks.Count == 1 ? profile.CustomDecks[0].Hero : null;
         if (key != null && key.StartsWith("custom:", StringComparison.Ordinal)
@@ -2699,6 +2719,8 @@ public sealed partial class LocalProfile : IDisposable
                 if (saved.Format == ClassicFormat) LocalDecks.ClassicDraft(saved.Name, saved.Hero, saved.Cards.ToArray(), saved.Sideboards, false, stored: true);
                 else if (saved.Format == ClassicTgtFormat) LocalDecks.ClassicTgtDraft(saved.Name, saved.Hero, saved.Cards.ToArray(), saved.Sideboards, false, stored: true);
                 else if (saved.Format == WildFormat) LocalDecks.WildDraft(saved.Name, saved.Hero, saved.Cards.ToArray(), saved.Sideboards, false, stored: true);
+                else if (saved.Format == KrakenFormat)
+                    LocalDecks.KrakenDraft(saved.Name, saved.Hero, saved.Cards.ToArray(), saved.Sideboards, false, stored: true);
                 else if (saved.Cards.Any(LocalDecks.StoredClassicCard)) throw new InvalidOperationException("Classic cards require a Classic deck.");
                 else if (profile.Version >= 10 && NeedsExpandedDeckCatalog(saved.Cards))
                     LocalShop.ValidateDeck(saved.Name, saved.Hero, saved.Cards.Where(id => !LocalCardCatalog.IsCore(id)), saved.Sideboards, false, true, standardOnly: false);

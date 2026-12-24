@@ -92,7 +92,7 @@ internal static class NativeUIProjection
     // unreleased meta set never becomes displayable, in any collection or crafting filter.
     internal static IEnumerable<int> DisplayableSetIds(IEnumerable<int> sets, IEnumerable<LocalCardCount> owned) =>
         DisplayableSetIds(sets.Concat(LocalDecks.ClassicCards.Value.Select(c => (int)c.Set))
-            .Concat(LocalDecks.WildCards.Value.Select(c => (int)c.Set)).Concat(LocalDecks.ClassicTgtExpansionCards.Value.Select(c => (int)c.Set)))
+            .Concat(LocalDecks.WildCards.Value.Select(c => (int)c.Set)).Concat(LocalDecks.EraExpansionCards.Value.Select(c => (int)c.Set)))
             .Concat(OwnedGrantOnlyIds(owned).Select(id => GrantPresentationSet((int)SabberStoneCore.Model.Cards.FromId(id).Set)))
             .Distinct();
     // The set an owned admitted grant-only card presents under: EVENT when its own set is an unreleased meta set
@@ -241,7 +241,9 @@ internal static class NativeUIProjection
     internal const int MaximumPersonalDecks = LocalProfile.MaximumCustomDecks;
     // Most loaners a normal tray projects (the eleven Core starters; the vendor build pins eight).
     internal const int PlayerLoanerCapacity = 11;
-    internal static int NativeDeckLimit => MaximumPersonalDecks + PlayerLoanerCapacity + LocalDecks.ClassicStarters.Count;
+    internal static int NativeDeckLimit => MaximumPersonalDecks + PlayerLoanerCapacity + FormatStarters.Count;
+    // The Classic starters and Standard's Year of the Kraken starters: loaners that every save sees in their format.
+    internal static IReadOnlyList<LocalDeck> FormatStarters => LocalDecks.ClassicStarters.Concat(LocalDecks.KrakenStarters).ToList();
     // The native tray literals 25/26/27 (last/limit slots) and 29 (sections incl. 2 spare) shift by the same amount.
     internal static int TraySlots(int retail)
     {
@@ -296,7 +298,7 @@ internal static class NativeUIProjection
     // owned version, so they never list as missing and CanUpgradeCardToGolden answers NotUpgradable.
     internal static List<string> NativeCollectiblePool(IEnumerable<string> craftable, IEnumerable<LocalCardCount> owned = null) => Supported.Concat(CosmeticHeroPool)
         .Concat(LocalDecks.ClassicCards.Value.Select(card => card.Id)).Concat(LocalDecks.WildCards.Value.Select(card => card.Id))
-        .Concat(LocalDecks.ClassicTgtExpansionCards.Value.Select(card => card.Id)).Concat((craftable ?? Enumerable.Empty<string>()).Where(id => !LocalDecks.HiddenClassicCard(id))).Concat(OwnedGrantOnlyIds(owned))
+        .Concat(LocalDecks.EraExpansionCards.Value.Select(card => card.Id)).Concat((craftable ?? Enumerable.Empty<string>()).Where(id => !LocalDecks.HiddenClassicCard(id))).Concat(OwnedGrantOnlyIds(owned))
         .Distinct(StringComparer.Ordinal).OrderBy(id => id).ToList();
     private static bool AdmittedGrantOnly(string id) => LocalWelcomeGift.HistoricalCardIds.Contains(id)
         && LocalProfile.KnownLedgerCard(id) && LocalCardCatalog.InActiveMeta(SabberStoneCore.Model.Cards.FromId(id));
@@ -305,7 +307,7 @@ internal static class NativeUIProjection
     // Deck-slot collectibility: native EvaluateSlot checks it before ownership, so narrowing it turns missing cards
     // (blue ghosts) into invalid ones. Keep the historical predicate and only add owned admitted grants.
     internal static bool IsNativeCollectible(string id, LocalProfile profile) =>
-        LocalDecks.IsLegalClassicCard(id) || LocalDecks.IsClassicTgtExpansionCard(id) || LocalDecks.IsAdmittedWildCard(id) || Supported.Contains(id) || LocalDecks.TestStandardCardIds.Contains(id) || CosmeticHeroPool.Contains(id)
+        LocalDecks.IsLegalClassicCard(id) || LocalDecks.IsEraExpansionCard(id) || LocalDecks.IsAdmittedWildCard(id) || Supported.Contains(id) || LocalDecks.TestStandardCardIds.Contains(id) || CosmeticHeroPool.Contains(id)
         || (AdmittedGrantOnly(id) && profile.TotalOwnedCount(id) > 0);
     internal static readonly HashSet<string> Supported = new HashSet<string>(LocalEconomy.Catalog.Select(c => c.Id)
 #if STANDARD_PROOF
@@ -463,6 +465,8 @@ internal static class NativeUIProjection
         // 900000050..900000079 and keyword band 900000130..149, card-state band 900000150..158, batch-11 band 900000170..179; personal IDs start at 910000010. Mechanic-families seats: 900000029..39 and 900000047; Azalina 20-card loaner: 900000049.
         for (int i = 0; i < LocalDecks.ClassicStarters.Count; i++)
             if (key == LocalDecks.ClassicStarters[i].Id) return 900000251L + i;
+        for (int i = 0; i < LocalDecks.KrakenStarters.Count; i++)
+            if (key == LocalDecks.KrakenStarters[i].Id) return 900000271L + i;
         if (key == LocalDecks.ClassicProofId) return 900000250L;
         if (key == "test-standard-azalina-priest") return 900000049L;
         if (key == "test-keywords-cfa-paladin") return 900000130L;
@@ -603,7 +607,7 @@ internal static class NativeUIProjection
     }
     internal static bool IsPersonalId(long deckId) => deckId == LegacyPersonalDeckId
         || deckId >= FirstAllocatedPersonalDeckId;
-    private static IEnumerable<string> LoanerKeys => DeckKeys.Skip(1).Concat(LocalDecks.ClassicStarters.Select(deck => deck.Id));
+    private static IEnumerable<string> LoanerKeys => DeckKeys.Skip(1).Concat(FormatStarters.Select(deck => deck.Id));
     internal static bool IsLoanerId(long deckId) => LoanerKeys.Any(key => DeckId(key) == deckId);
     internal static bool TryProjectDeckBoxLock(bool probeActive, bool collectionContext, long deckId,
         out bool locked)
@@ -623,7 +627,7 @@ internal static class NativeUIProjection
     }
     // Core and Classic starter loaners can be "deleted" from the tray: that hides them for the save (LocalProfile.HideLoaner).
     internal static string HideableLoanerKey(long deckId) =>
-        LocalDecks.PlayerCoreStarterDecks.Concat(LocalDecks.ClassicStarters)
+        LocalDecks.PlayerCoreStarterDecks.Concat(FormatStarters)
             .Select(deck => deck.Id).FirstOrDefault(key => DeckId(key) == deckId);
     internal static bool CanMutatePersonal(long deckId, IEnumerable<long> persistedIds) => IsPersonalId(deckId)
         && persistedIds != null && persistedIds.Contains(deckId);
@@ -847,7 +851,7 @@ internal static class NativeUIProjection
         loanerStart += 2;
 #endif
         // Starter loaners keep their PlayerLoanerKeys slot, so hiding one never re-ranks the others mid-session.
-        var classic = LocalDecks.ClassicStarters.Select(deck => deck.Id).ToList();
+        var classic = FormatStarters.Select(deck => deck.Id).ToList();
         var standard = loaners.Except(classic).ToArray();
         bool starters = standard.All(key => PlayerLoanerKeys.Contains(key));
         for (int i = 0; i < standard.Length; i++)
@@ -866,7 +870,7 @@ internal static class NativeUIProjection
         if (!personal)
         {
             if (profile.IsLoanerHidden(selected)) throw new InvalidOperationException("That starter deck is hidden. Restore starter decks in Options > SoloStone Options.");
-            if (!PlayerLoanerKeys.Contains(selected) && !LocalDecks.ClassicStarters.Any(d => d.Id == selected) && !AllowsTestLoaners(profile)) throw new InvalidOperationException(TestLoanerRefusal);
+            if (!PlayerLoanerKeys.Contains(selected) && !FormatStarters.Any(d => d.Id == selected) && !AllowsTestLoaners(profile)) throw new InvalidOperationException(TestLoanerRefusal);
             ValidateSelection(selected, resolved.Hero, resolved.CardIds.ToArray(), new Dictionary<string, int>());
             ValidateMatchDeckBinding(selected, null);
             return null;
@@ -894,7 +898,7 @@ internal static class NativeUIProjection
             // Same universe as deck saving and completeness (LocalProfile.PlayableDeck), never the narrower Custom list.
             LocalProfile.PlayableDeck(personalSnapshot.Name, personalSnapshot.Hero, personalSnapshot.CardIds,
                 personalSnapshot.Sideboards.Select(row => new LocalSideboard { Source = row.Key, Cards = row.Value.ToList() }), personalSnapshot.IsClassicTgt ? LocalProfile.ClassicTgtFormat
-                    : personalSnapshot.IsClassic ? LocalProfile.ClassicFormat : personalSnapshot.IsWild ? LocalProfile.WildFormat : null);
+                    : personalSnapshot.IsClassic ? LocalProfile.ClassicFormat : personalSnapshot.IsWild ? LocalProfile.WildFormat : personalSnapshot.IsKraken ? LocalProfile.KrakenFormat : null);
             return;
         }
         if (personalSnapshot != null || key == "custom")

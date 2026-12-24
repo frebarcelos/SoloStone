@@ -13,6 +13,34 @@ internal static partial class NativeUIProbe
     internal static readonly List<TAG_CARD_SET> ClassicTgtSets = new List<TAG_CARD_SET> {
         TAG_CARD_SET.VANILLA, TAG_CARD_SET.FP1, TAG_CARD_SET.PE1, TAG_CARD_SET.BRM, TAG_CARD_SET.TGT, TAG_CARD_SET.LOE };
 
+    // Standard is the Year of the Kraken (LocalProfile.KrakenFormat): the client's Standard format admits the Classic set's
+    // printings and the Blackrock Mountain, TGT, League of Explorers, Old Gods, Karazhan and Gadgetzan cards. Every deck the
+    // client shows as Standard is a Kraken deck (a deck of today's Standard shows as Wild: NativeUIProbe.ClientFormat).
+    internal static readonly List<TAG_CARD_SET> KrakenSets = new List<TAG_CARD_SET> {
+        TAG_CARD_SET.VANILLA, TAG_CARD_SET.BRM, TAG_CARD_SET.TGT, TAG_CARD_SET.LOE, TAG_CARD_SET.OG, TAG_CARD_SET.KARA, TAG_CARD_SET.GANGS };
+    internal static bool KrakenActive => active && LocalDecks.KrakenEnabled;
+    internal static bool IsKrakenDeck(CollectionDeck deck) => KrakenActive && deck != null && deck.FormatType == FormatType.FT_STANDARD;
+    internal static bool EditingKraken => KrakenActive && IsKrakenDeck(CollectionManager.Get()?.GetEditedDeck());
+    // Where the client's Standard means the Year of the Kraken: the collection, the deck picker and a match. The hub, the
+    // shop and pack opening keep today's Standard and Wild labels (the packs still sell today's sets).
+    internal static bool KrakenContext
+    {
+        get
+        {
+            if (!KrakenActive) return false;
+            var mode = SceneMgr.Get()?.GetMode();
+            return mode == SceneMgr.Mode.COLLECTIONMANAGER || mode == SceneMgr.Mode.TOURNAMENT || mode == SceneMgr.Mode.GAMEPLAY;
+        }
+    }
+    // A collectible card's Standard answer in the Kraken context: Standard when the era plays it, else Wild. Null leaves it.
+    internal static bool? KrakenCardIsWild(EntityDef def)
+    {
+        if (def == null || !KrakenContext) return null;
+        string id = def.GetCardId();
+        if (LocalDecks.IsLegalKrakenCard(id)) return false;
+        return NativeUIProjection.NativeCardIsWild(active, id) != null || def.GetCardSet() == TAG_CARD_SET.VANILLA ? true : (bool?)null;
+    }
+
     internal static bool IsClassicTgtDeck(CollectionDeck deck) =>
         active && deck != null && deck.FormatType == FormatType.FT_CLASSIC && decks.TryGetValue(deck.ID, out LocalDeck local) && local.IsClassicTgt;
 
@@ -32,7 +60,9 @@ internal static partial class NativeUIProbe
     {
         try
         {
-            if (__result || !active || __0 == null || !LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !IsClassicTgtDeck(__1)) return;
+            if (__result || !active || __0 == null) return;
+            bool kraken = IsKrakenDeck(__1) && LocalDecks.IsLegalKrakenCard(__0.GetCardId());
+            if (!kraken && (!LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !IsClassicTgtDeck(__1))) return;
             __result = true;
             string rule = __instance.GetType().Name;
             if (classicTgtRulesLogged.Add(rule)) log.LogInfo("NATIVE_CLASSIC_ERA admitted " + __0.GetCardId() + " past " + rule);
@@ -56,7 +86,7 @@ internal static partial class NativeUIProbe
     {
         try
         {
-            if (__result || !IsClassicTgtDeck(__0)) return;
+            if (__result || !IsClassicTgtDeck(__0) && !IsKrakenDeck(__0)) return;
             Type type = __instance.GetType();
             if (!classicTgtFilters.TryGetValue(type, out var filter))
                 classicTgtFilters[type] = filter = HarmonyLib.AccessTools.Method(type, "Filter", new[] { typeof(EntityDef), typeof(CollectionDeck), typeof(List<DeckRule.RuleType>) });
@@ -80,12 +110,16 @@ internal static partial class NativeUIProbe
     private static void ClassicTgtEntityValid(CollectionDeck __instance, EntityDef __0, CollectionDeckSlot __1, bool __2, bool __3, bool __4,
         FormatType? __5, ref bool __result)
     {
-        if (__result || classicTgtRevalidating || __0 == null || (__5 ?? __instance.FormatType) != FormatType.FT_CLASSIC
-            || !LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !IsClassicTgtDeck(__instance)) return;
+        if (__result || classicTgtRevalidating || __0 == null) return;
+        FormatType format = __5 ?? __instance.FormatType;
+        bool kraken = format == FormatType.FT_STANDARD && IsKrakenDeck(__instance) && LocalDecks.IsLegalKrakenCard(__0.GetCardId());
+        if (!kraken && (format != FormatType.FT_CLASSIC || !LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !IsClassicTgtDeck(__instance))) return;
         classicTgtRevalidating = true;
         try
         {
-            __result = __instance.IsEntityDefValid(__0, __1, __2, __3, __4, FormatType.FT_WILD);
+            // A Kraken deck's Classic printing is checked as the Classic card it is; its expansion cards as Wild cards.
+            __result = __instance.IsEntityDefValid(__0, __1, __2, __3, __4,
+                kraken && __0.GetCardSet() == TAG_CARD_SET.VANILLA ? FormatType.FT_CLASSIC : FormatType.FT_WILD);
             if (__result && classicTgtRulesLogged.Add("entity")) log.LogInfo("NATIVE_CLASSIC_ERA valid " + __0.GetCardId() + " in era deck " + __instance.ID);
         }
         catch (Exception error) { log.LogWarning("NATIVE_CLASSIC_ERA card validity unchanged: " + error.Message); }
@@ -98,7 +132,9 @@ internal static partial class NativeUIProbe
     {
         try
         {
-            if (!__result || !active || __0 == null || !LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !EditingClassicTgt) return;
+            if (!__result || !active || __0 == null) return;
+            bool kraken = EditingKraken && LocalDecks.IsLegalKrakenCard(__0.GetCardId());
+            if (!kraken && (!LocalDecks.IsClassicTgtExpansionCard(__0.GetCardId()) || !EditingClassicTgt)) return;
             __result = false;
             if (classicTgtRulesLogged.Add("league")) log.LogInfo("NATIVE_CLASSIC_ERA unlocked " + __0.GetCardId() + " past the league lock");
         }
@@ -139,19 +175,43 @@ internal static partial class NativeUIProbe
         ["VAN_EX1_084"] = "Seus lacaios com <b>Investida</b> tÃªm +1 de Ataque.",
     };
 
+    // Standard's Year of the Kraken: the April 2017 text of its rewritten cards, in Brazilian Portuguese (written for SoloStone).
+    private static readonly Dictionary<string, string> KrakenPortuguese = new Dictionary<string, string>(StringComparer.Ordinal) {
+        ["VAN_CS2_233"] = "Destrua sua arma e cause o dano dela a todos os lacaios inimigos.",
+        ["VAN_EX1_089"] = "<b>Grito de Guerra:</b> Dê um Cristal de Mana ao seu oponente.",
+        ["VAN_EX1_571"] = "Evoque três Treants 2/2.",
+        ["VAN_NEW1_008"] = "<b>Escolha Um -</b> Compre um card; ou restaure #5 de Vida.",
+        ["VAN_NEW1_008a"] = "Compre um card.",
+        ["VAN_NEW1_014"] = "<b>Grito de Guerra:</b> Conceda <b>Furtividade</b> a um lacaio aliado até o seu próximo turno.",
+        ["OG_044"] = "Seus cards de <b>Escolha Um</b> têm os dois efeitos combinados.",
+        ["OG_116"] = "Cause $9 de dano dividido aleatoriamente entre TODOS os personagens.",
+        ["OG_313"] = "Depois que você evocar um lacaio, conceda +1/+1 a ele.",
+        ["KAR_076"] = "Cause $5 de dano. Evoque um lacaio aleatório de Custo 5.",
+        ["CFM_020"] = "<b>Grito de Guerra:</b> Se o seu deck não tiver cards repetidos, seu Poder Heroico custa (0) nesta partida.",
+        ["CFM_020e"] = "Seu <b>Poder Heroico</b> custa (0).",
+        ["CFM_637"] = "<b>Investida</b>\nDepois que você jogar um Pirata, evoque este lacaio do seu deck.",
+        ["CFM_690"] = "Cause $2 de dano. <b>Combo:</b> Evoque um <b>Golem de Jade</b>.",
+    };
+
 #if ENGINE_SOURCE
-    // Card id -> its era version, for the cards the era changes; built once.
+    // Card id -> its era version, for the cards each era changes; built once per era.
+    private static Dictionary<string, SabberStoneCore.Model.Card> EraVariants(SabberStoneCore.Config.ClassicEra eraOf)
+    {
+        var variants = new Dictionary<string, SabberStoneCore.Model.Card>(StringComparer.Ordinal);
+        foreach (var card in SabberStoneCore.Model.Cards.All.Concat(LocalDecks.ClassicLedger.Value.Values))
+        {
+            if (card == null || variants.ContainsKey(card.Id)) continue;
+            var era = SabberStoneCore.Model.Cards.ForClassicEra(card, eraOf);
+            if (era != null && !ReferenceEquals(era, card)) variants.Add(card.Id, era);
+        }
+        return variants;
+    }
     private static readonly Lazy<Dictionary<string, SabberStoneCore.Model.Card>> classicTgtVariants =
-        new Lazy<Dictionary<string, SabberStoneCore.Model.Card>>(() => {
-            var variants = new Dictionary<string, SabberStoneCore.Model.Card>(StringComparer.Ordinal);
-            foreach (var card in SabberStoneCore.Model.Cards.All.Concat(LocalDecks.ClassicLedger.Value.Values))
-            {
-                if (card == null || variants.ContainsKey(card.Id)) continue;
-                var era = SabberStoneCore.Model.Cards.ForClassicEra(card, SabberStoneCore.Config.ClassicEra.GrandTournament);
-                if (era != null && !ReferenceEquals(era, card)) variants.Add(card.Id, era);
-            }
-            return variants;
-        });
+        new Lazy<Dictionary<string, SabberStoneCore.Model.Card>>(() => EraVariants(SabberStoneCore.Config.ClassicEra.GrandTournament));
+    private static readonly Lazy<Dictionary<string, SabberStoneCore.Model.Card>> krakenVariants =
+        new Lazy<Dictionary<string, SabberStoneCore.Model.Card>>(() => EraVariants(SabberStoneCore.Config.ClassicEra.Kraken));
+    private static Dictionary<string, SabberStoneCore.Model.Card> DisplayVariants =>
+        KrakenDisplayContext ? krakenVariants.Value : ClassicTgtDisplayContext ? classicTgtVariants.Value : null;
     private static readonly Lazy<HashSet<int>> classicTgtTags = new Lazy<HashSet<int>>(() => new HashSet<int>(new[] {
             (int)SabberStoneCore.Enums.GameTag.COST, (int)SabberStoneCore.Enums.GameTag.ATK, (int)SabberStoneCore.Enums.GameTag.HEALTH,
             (int)SabberStoneCore.Enums.GameTag.DURABILITY, (int)SabberStoneCore.Enums.GameTag.CARDRACE }
@@ -176,6 +236,25 @@ internal static partial class NativeUIProbe
             return classicTgtContext;
         }
     }
+    private static int krakenContextFrame = -1;
+    private static bool krakenContext;
+    // A Kraken deck is edited, the collection shows Standard, or a Standard match is played.
+    internal static bool KrakenDisplayContext
+    {
+        get
+        {
+            if (!KrakenActive) return false;
+            int frame = UnityEngine.Time.frameCount;
+            if (frame != krakenContextFrame)
+            {
+                krakenContextFrame = frame;
+                try { krakenContext = ClientBridge.OwnsKrakenMatch || EditingKraken
+                        || SceneMgr.Get()?.GetMode() == SceneMgr.Mode.COLLECTIONMANAGER && Options.GetFormatType() == FormatType.FT_STANDARD; }
+                catch (Exception) { krakenContext = false; }
+            }
+            return krakenContext;
+        }
+    }
 
     // A printed tag of a card definition in the era context: its era value when the era changed the card.
     internal static bool TryClassicTgtTag(EntityBase entity, int tag, out int value)
@@ -183,9 +262,10 @@ internal static partial class NativeUIProbe
         value = 0;
 #if ENGINE_SOURCE
         if (!(entity is EntityDef definition) || !classicTgtTags.Value.Contains(tag)) return false;
-        if (!ClassicTgtDisplayContext) return false;
+        var variants = DisplayVariants;
+        if (variants == null) return false;
         string id = definition.GetCardId();
-        if (id == null || !classicTgtVariants.Value.TryGetValue(id, out var era)) return false;
+        if (id == null || !variants.TryGetValue(id, out var era)) return false;
         var engineTag = (SabberStoneCore.Enums.GameTag)tag;
         if (engineTag == SabberStoneCore.Enums.GameTag.HEALTH && era.Type == SabberStoneCore.Enums.CardType.WEAPON)
             engineTag = SabberStoneCore.Enums.GameTag.DURABILITY;
@@ -202,14 +282,15 @@ internal static partial class NativeUIProbe
     {
         text = null;
 #if ENGINE_SOURCE
-        if (cardId == null || defaultVariant == null || !ClassicTgtDisplayContext
-            || !classicTgtVariants.Value.TryGetValue(cardId, out var era)) return false;
+        var variants = cardId == null || defaultVariant == null ? null : DisplayVariants;
+        if (variants == null || !variants.TryGetValue(cardId, out var era)) return false;
+        var portugueseLines = ReferenceEquals(variants, krakenVariants.Value) ? KrakenPortuguese : ClassicTgtPortuguese;
         var current = SabberStoneCore.Model.Cards.FromId(cardId);
         if (current == null || string.Equals(current.Text, era.Text, StringComparison.Ordinal)) return false;
         string locale = LocalNativeText.ClientLocale();
         string raw;
         if (locale == null) raw = era.Text;
-        else if (!ClassicTgtPortuguese.TryGetValue(cardId, out string portuguese)) return false;
+        else if (!portugueseLines.TryGetValue(cardId, out string portuguese)) return false;
         else raw = locale == "ptBR" ? portuguese : era.Text;
         text = LocalNativeText.NormalizeRawText(defaultVariant(raw ?? ""));
         return true;

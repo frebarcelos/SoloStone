@@ -42,13 +42,20 @@ internal static partial class NativeUIProbe
     private static bool LocalSetRotated(TAG_CARD_SET __0, ref bool __result)
     {
         bool? rotated = NativeUIProjection.NativeSetIsRotated(active, (int)__0);
+        // Where Standard is the Year of the Kraken, only the era's sets are Standard sets.
+        if ((rotated.HasValue || __0 == TAG_CARD_SET.VANILLA) && KrakenContext) { __result = !KrakenSets.Contains(__0); return false; }
         if (!rotated.HasValue) return true;
         __result = rotated.Value; return false;
     }
 
-    private static bool LocalCardRotated(EntityDef __0, ref bool __result) => AnswerWild(__0, wild => wild, ref __result);
+    private static bool LocalCardRotated(EntityDef __0, ref bool __result)
+    {
+        if (KrakenCardIsWild(__0) is bool kraken) { __result = kraken; return false; }
+        return AnswerWild(__0, wild => wild, ref __result);
+    }
     private static bool LocalWildCard(EntityDef __0, ref bool __result)
     {
+        if (KrakenCardIsWild(__0) is bool kraken) { __result = kraken && !ClassicPrinting(__0); return false; }
         if (ClassicPrinting(__0)) { __result = false; return false; }
         return AnswerWild(__0, wild => wild, ref __result);
     }
@@ -56,6 +63,7 @@ internal static partial class NativeUIProbe
     private static bool ClassicPrinting(EntityDef def) => active && def != null && def.GetCardSet() == TAG_CARD_SET.VANILLA;
     private static bool LocalStandardCard(EntityDef __0, ref bool __result)
     {
+        if (KrakenCardIsWild(__0) is bool kraken) { __result = !kraken; return false; }
         if (ClassicPrinting(__0)) { __result = false; return false; }
         return AnswerWild(__0, wild => !wild, ref __result);
     }
@@ -64,6 +72,12 @@ internal static partial class NativeUIProbe
     {
         bool? era = ClassicTgtCardValid(__0, __1);
         if (era.HasValue) { __result = era.Value; return false; }
+        // Standard is the Year of the Kraken: its cards, Classic printings included, and nothing else.
+        if (__0 == FormatType.FT_STANDARD && KrakenActive && __1 != null)
+        {
+            __result = LocalDecks.IsLegalKrakenCard(__1.GetCardId());
+            return false;
+        }
         if (ClassicPrinting(__1))
         {
             __result = __0 == FormatType.FT_CLASSIC && LocalDecks.IsLegalClassicCard(__1.GetCardId());

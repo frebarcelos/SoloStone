@@ -64,12 +64,15 @@ internal static partial class NativeUIProbe
         var collectionFormat = Options.GetFormatType();
         bool classic = import?.IsClassic ?? collectionFormat == FormatType.FT_CLASSIC;
         bool wild = import?.IsWild ?? (collectionFormat == FormatType.FT_WILD && LocalDecks.WildEnabled);
-        string deckFormat = classic ? LocalProfile.ClassicFormat : wild ? LocalProfile.WildFormat : LocalProfile.StandardFormat;
+        // The client's Standard is the Year of the Kraken. A pasted code of today's Standard cards makes a Wild deck.
+        if (import != null && !classic && LocalDecks.WildEnabled) wild = true;
+        bool kraken = !classic && !wild;
+        string deckFormat = classic ? LocalProfile.ClassicFormat : wild ? LocalProfile.WildFormat : LocalProfile.KrakenFormat;
         bool allowed = NativeUIProjection.CanCreateDraft(deckType == DeckType.NORMAL_DECK,
             NativeUIProjection.OwnsCreateSource(deckSourceType == DeckSourceType.DECK_SOURCE_TYPE_NORMAL,
                 deckSourceType == DeckSourceType.DECK_SOURCE_TYPE_PASTED_DECK, pastedDeckHashString != null, import != null),
-            hero != null && (classic ? LocalDecks.ClassicHeroes.Contains(hero) : Heroes.Contains(hero)),
-            import != null || collectionFormat == FormatType.FT_CLASSIC || collectionFormat == FormatType.FT_STANDARD
+            hero != null && (classic || kraken ? LocalDecks.ClassicHeroes.Contains(hero) : Heroes.Contains(hero)),
+            import != null || collectionFormat == FormatType.FT_CLASSIC || collectionFormat == FormatType.FT_STANDARD && LocalDecks.KrakenEnabled
                 || (collectionFormat == FormatType.FT_WILD && LocalDecks.WildEnabled),
             Profile.CustomDecks.Count, SessionLoanerKeys().Count());
         // The import never switches the format: the client's own format change on paste is coerced back by NativeFormatLock.
@@ -480,7 +483,7 @@ internal static partial class NativeUIProbe
     {
         var deck = Field(__instance, "m_deck") as CollectionDeck;
         if (!OwnsPersonalDeckEditor(deck, __instance)) return true;
-        if (LocalDecks.WildEnabled && deck.FormatType != FormatType.FT_CLASSIC) return true;
+        // Standard (the Year of the Kraken), Wild and Classic hold different cards: no personal deck converts.
         __result = false;
         return false;
     }

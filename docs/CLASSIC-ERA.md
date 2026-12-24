@@ -7,6 +7,8 @@ card pool changes and one gate is missed, the card misbehaves in a way that is e
 
 How to test the era: [TESTING.md](TESTING.md#classic-through-the-league-of-explorers).
 
+Standard's Year of the Kraken uses the same machinery and most of the same gates: [KRAKEN-STANDARD.md](KRAKEN-STANDARD.md).
+
 The era first ended with The Grand Tournament (cards as of 24 August 2015). The League of Explorers joined it on
 2026-12-23, and every card now plays as it did on 12 November 2015: the only change in between is Warsong Commander's
 nerf (3.2.0.10604, 20 October 2015), so the Grim Patron one-turn kill is gone. The code keeps the TGT names

@@ -287,7 +287,8 @@ internal static class LocalLadder
             LocalAchievementPendingContext achievementContext = encounter != null && playtest == null && scenario == null && NativeMatch.SupportsAchievementEvidence
                 ? profile.AchievementContextFor(resolved, personal || arena, encounter.Npc.Id, encounter.Rating,
                     (casual || arena ? CasualAchievementBand(encounter.Rating) : NpcWorld.BandForStarIndex(profile.LadderFor(ladderFormat).StarIndex)).ToString(), premiumEntries, personal ? profile.GetDraft(long.Parse(selected.Substring(7))).Sideboards : null, arena) : null;
-            var placementMatchmaker = classic ? ClassicRankedFor(ladderFormat) : isWild ? (NpcWorldRuntime.WildRanked ?? NpcWorldRuntime.Matchmaker as LadderMatchmaker) : NpcWorldRuntime.Matchmaker as LadderMatchmaker;
+            var placementMatchmaker = classic ? ClassicRankedFor(ladderFormat) : isWild ? (NpcWorldRuntime.WildRanked ?? NpcWorldRuntime.Matchmaker as LadderMatchmaker)
+                : NpcWorldRuntime.KrakenRanked ?? NpcWorldRuntime.Matchmaker as LadderMatchmaker;
             var placementOpponent = !casual && !arena && playtest == null && scenario == null
                 ? LocalRematch.PlacementOpponent(profile, placementMatchmaker, encounter, rematch, ladderFormat) : null;
             // A launch that throws after Begin clears its unstarted Pending atomically: no ladder change, no trapped save.
@@ -350,7 +351,9 @@ internal static class LocalLadder
     {
         deck = null;
         bool classic = LocalProfile.IsClassicFormat(format), wild = format == LocalProfile.WildFormat;
-        var matchmaker = classic ? ClassicRankedFor(format) : wild ? (NpcWorldRuntime.WildRanked ?? NpcWorldRuntime.Matchmaker) : NpcWorldRuntime.Matchmaker;
+        // Standard is the Year of the Kraken and meets its own meta decks.
+        var matchmaker = classic ? ClassicRankedFor(format) : wild ? (NpcWorldRuntime.WildRanked ?? NpcWorldRuntime.Matchmaker)
+            : NpcWorldRuntime.KrakenRanked ?? NpcWorldRuntime.Matchmaker;
         if (matchmaker == null || !IsWorldSelection(selected)) return null;
         try
         {
@@ -358,7 +361,8 @@ internal static class LocalLadder
             var matches = profile.RankedHistoryFor(format);
             int depth = (matchmaker as LadderMatchmaker)?.Rules.HistoryDepth ?? 20;
             var world = classic ? ClassicRankedFor(format).World
-                : wild && NpcWorldRuntime.WildRanked != null ? NpcWorldRuntime.WildRanked.World : NpcWorldRuntime.World;
+                : wild && NpcWorldRuntime.WildRanked != null ? NpcWorldRuntime.WildRanked.World
+                : !wild && NpcWorldRuntime.KrakenRanked != null ? NpcWorldRuntime.KrakenRanked.World : NpcWorldRuntime.World;
             var request = LocalRematch.Request(profile, matches, world.Catalogs.Decks, depth, NpcWorldRuntime.Legend, format: format);
             NpcEncounter encounter = matchmaker.Next(request);
             deck = ResolveWorldDeck(encounter);
@@ -524,7 +528,8 @@ internal static class LocalLadder
     {
         deck = null;
         bool classic = LocalProfile.IsClassicFormat(format), wild = format == LocalProfile.WildFormat;
-        var matchmaker = classic ? ClassicCasualFor(format) : wild ? (NpcWorldRuntime.WildCasual ?? NpcWorldRuntime.Casual) : NpcWorldRuntime.Casual;
+        var matchmaker = classic ? ClassicCasualFor(format) : wild ? (NpcWorldRuntime.WildCasual ?? NpcWorldRuntime.Casual)
+            : NpcWorldRuntime.KrakenCasual ?? NpcWorldRuntime.Casual;
         if (matchmaker == null || !IsWorldSelection(selected)) return null;
         try
         {

@@ -73,6 +73,8 @@ public sealed class NpcDeckEntry
     // The era through The Grand Tournament's decks (also Classic decks: npc-classic-tgt-*).
     public bool IsClassicTgt => Id.StartsWith("npc-classic-tgt-", StringComparison.Ordinal);
     public bool IsWild => Id.StartsWith("npc-wild-", StringComparison.Ordinal);
+    // Standard's Year of the Kraken decks (npc-kraken-*): Classic printings with the era's expansion cards.
+    public bool IsKraken => Id.StartsWith("npc-kraken-", StringComparison.Ordinal);
     public bool Admitted => Admission == "admitted";
     // Plan id the pilot resolves through DeckPlans.ForId: hand-written overlay if present, else the derived plan.
     public string EffectivePlanId => PlanId ?? AutoDeckPlan.PlanIdFor(Id);
@@ -140,7 +142,7 @@ public sealed class NpcDeckLibrary
         var deck = new LocalDeck(entry.Id, entry.Name, entry.Hero, string.IsNullOrEmpty(opponentName) ? entry.Name : opponentName,
             "NPC library deck " + entry.Id + " v" + entry.Version, StyleFor(entry.Tags.Archetype), new string[0],
             entry.ExpandedCardIds().ToArray(), entry.Source?.Url, classic: entry.IsClassic, wild: entry.IsWild, drafted: entry.Admission == "arena",
-            classicTgt: entry.IsClassicTgt);
+            classicTgt: entry.IsClassicTgt, kraken: entry.IsKraken);
         if (entry.Sideboards.Count != 0)
             deck.WithSideboards(entry.Sideboards.Select(board => new LocalSideboard { Source = board.Owner,
                 Cards = board.Cards.SelectMany(card => Enumerable.Repeat(card.Id, card.Count)).ToList() }), true, allowInactive: entry.IsWild);

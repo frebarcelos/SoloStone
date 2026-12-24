@@ -66,6 +66,7 @@ internal static partial class ClientBridge
         : NativeRunModes.OwnsMatch || match?.HotSeat == true ? matchId ?? "" : "";
     internal static bool OwnsClassicMatch => staged && match?.IsClassic == true;
     internal static bool OwnsClassicTgtMatch => staged && match?.IsClassicTgt == true;
+    internal static bool OwnsKrakenMatch => staged && match?.IsKraken == true;
     internal static bool OwnsLocalPostMatch => staged && match?.Game?.State == SabberStoneCore.Enums.State.COMPLETE
         && matchId == LocalLadder.MatchId && SceneMgr.IsInitialized() && SceneMgr.Get().GetMode() == SceneMgr.Mode.GAMEPLAY;
     private static bool ready, npcGameplaySeen, npcFailed;

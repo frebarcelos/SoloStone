@@ -148,6 +148,58 @@ internal static class NpcWorldIntegrationTests
         } finally { NpcWorldRuntime.Uninstall(); }
     }
 
+    // Standard is the Year of the Kraken: it meets its own meta decks (npc-kraken-*), and a Standard starter plays them.
+    internal static void KrakenQueues()
+    {
+        var world = Generate();
+        try {
+            NpcWorldRuntime.Install(world, new LadderMatchmaker(world));
+            NpcWorldRuntime.InstallClientSeams(null);
+            var kraken = NpcDeckLibrary.Parse(Data("kraken-decks-v1.json"));
+            NpcWorldRuntime.InstallKraken(kraken);
+            Check(NpcWorldRuntime.HasKrakenOpponents && kraken.Decks.Count == 36
+                && kraken.Decks.GroupBy(d => d.Class).Count() == 9 && kraken.Decks.GroupBy(d => d.Class).All(g => g.Count() == 4)
+                && kraken.Decks.Count(d => d.Admission == "casual") == 9, "Kraken library covers nine classes, one Casual list each");
+            foreach (var deck in kraken.Decks) {
+                var built = NpcDeckLibrary.ToLocalDeck(deck, deck.Name);
+                Check(deck.IsKraken && !deck.IsClassic && built.IsKraken && !built.IsClassic && built.Build().Count == 30
+                    && deck.Cards.All(c => LocalDecks.IsLegalKrakenCard(c.Id)), "full legal Kraken list: " + deck.Id);
+                var plan = DeckPlans.ForId(deck.EffectivePlanId);
+                Check(plan?.DeckId == deck.Id && plan.MulliganRules.Count > 0, "Kraken pilot plan: " + deck.Id);
+            }
+            Check(kraken.Decks.Where(d => d.Tags.PowerTier <= 2).All(d => d.Cards.Any(c => LocalDecks.IsKrakenExpansionCard(c.Id))),
+                "every strong Kraken list plays the year's expansion cards");
+            var ranked = NpcWorldRuntime.KrakenRanked;
+            foreach (int stars in new[] { 0, 30, 60, 90, 120, 150 }) {
+                double rating = LadderRules.RatingForIndex(stars);
+                for (int seed = 0; seed < 12; seed++) {
+                    var request = new MatchRequest(12345, seed, stars, rating, null, null);
+                    var npc = ranked.Next(request);
+                    var casual = NpcWorldRuntime.KrakenCasual.Next(new CasualRequest(12345, seed, seed, rating, null));
+                    Check(npc.Deck.IsKraken && npc.Deck.Admitted && npc.Deck.Tags.Allows(NpcWorld.BandForStarIndex(stars))
+                        && casual.Deck.IsKraken && ranked.Next(request).Deck.Id == npc.Deck.Id, "Kraken queues at " + stars);
+                }
+            }
+            var pick = ranked.Next(new MatchRequest(123, 0, 120, 1500, null, null));
+            NpcWorldRuntime.Begin(pick);
+            try {
+                var opponent = LocalDecks.Get(pick.Deck.Id);
+                Check(opponent.IsKraken && DeckInference.Candidates().All(d => d.Cards.All(LocalDecks.IsLegalKrakenCard))
+                    && CardFrequencies.For(LocalDecks.HeroClass(opponent.Hero)).All(f => LocalDecks.IsLegalKrakenCard(f.CardId)),
+                    "Kraken candidate population and class prior");
+                var starter = LocalDecks.KrakenStarters.First();
+                var match = new NativeMatch((id, packet) => { }, starter, opponent.Id, 112);
+                match.Start();
+                try {
+                    Check(match.IsKraken && match.Game.ClassicEra == SabberStoneCore.Config.ClassicEra.Kraken
+                        && match.Game.FormatType == SabberStoneCore.Enums.FormatType.FT_CLASSIC
+                        && ((NpcProfile)NpcProfileField.GetValue(match))?.DeckId == pick.Deck.Id, "a Standard starter plays the Kraken world pilot");
+                } finally { match.StopNpc(); }
+            } finally { NpcWorldRuntime.End(); }
+            Console.WriteLine("PASS Kraken NPC queues: 36 meta lists, ranked bands, Casual, plans, population and a Standard starter match");
+        } finally { NpcWorldRuntime.Uninstall(); }
+    }
+
     private static NpcWorld Generate()
     {
         NpcWorldJson.Parser = EmbeddedJson.Parse;
