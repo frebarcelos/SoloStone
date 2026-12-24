@@ -50,16 +50,20 @@ internal static class ClassicBench
         var decks = library.Decks.ToDictionary(d => d.Id);
         // The era through The Grand Tournament's lists (npc-classic-tgt-*) play their games in that era.
         foreach (var era in NpcDeckLibrary.Parse(Program.Data("classic-tgt-decks-v1.json")).Decks) decks.Add(era.Id, era);
+        // The Year of the Kraken Standard lists (npc-kraken-*) play their games in the Kraken era.
+        foreach (var kraken in NpcDeckLibrary.Parse(Program.Data("kraken-decks-v1.json")).Decks) decks.Add(kraken.Id, kraken);
         foreach (var line in File.ReadLines(recipes)) {
             var fields = line.Split('\t');
             var adapted = NpcDeckLibrary.BudgetRecipe(decks[fields[0]], fields[1].Split(' '));
             decks.Add(adapted.Id, adapted);
         }
         var starters = LocalDecks.ClassicStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds)).ToArray();
-        var population = decks.Values.Where(d => !d.IsClassicTgt).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
+        var population = decks.Values.Where(d => !d.IsClassicTgt && !d.IsKraken).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
             .Concat(starters).ToArray();
         var eraPopulation = decks.Values.Where(d => d.IsClassicTgt).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
             .Concat(starters).ToArray();
+        var krakenPopulation = decks.Values.Where(d => d.IsKraken).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
+            .Concat(LocalDecks.KrakenStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds))).ToArray();
         var tiers = SkillCatalog.Parse(Program.Data("skills-v1.json")).Tiers.ToDictionary(s => s.Id);
         using (var trace = new StreamWriter(log + ".actions"))
         using (var output = new StreamWriter(log)) {
@@ -74,13 +78,15 @@ internal static class ClassicBench
                     int seed = int.Parse(fields[3]);
                     var skill = tiers[fields[4]];
                     var lists = pair.Select(d => NpcDeckLibrary.ToLocalDeck(d, d.Name).Build()).ToArray();
-                    bool tgt = pair.Any(d => d.IsClassicTgt);
-                    NpcWorldHooks.ClassicPopulation = tgt ? (Func<IReadOnlyList<PopulationDeck>>)(() => eraPopulation) : () => population;
+                    bool kraken = pair.Any(d => d.IsKraken), tgt = !kraken && pair.Any(d => d.IsClassicTgt);
+                    if (kraken && !pair.All(d => d.IsKraken)) throw new InvalidOperationException("a Kraken deck plays only another Kraken deck");
+                    NpcWorldHooks.ClassicPopulation = kraken ? (Func<IReadOnlyList<PopulationDeck>>)(() => krakenPopulation)
+                        : tgt ? (Func<IReadOnlyList<PopulationDeck>>)(() => eraPopulation) : () => population;
                     var game = new Game(new GameConfig { FormatType = FormatType.FT_CLASSIC, PoolFormat = GenerationFormat.Classic,
                         Player1HeroClass = LocalDecks.HeroClass(pair[0].Hero), Player2HeroClass = LocalDecks.HeroClass(pair[1].Hero),
                         Player1Deck = lists[0], Player2Deck = lists[1], StartPlayer = 1, Shuffle = true, RandomSeed = seed,
                         SkipMulligan = false, History = true, Logging = false, EnableCorpses = false,
-                        ClassicEra = tgt ? ClassicEra.GrandTournament : ClassicEra.Launch });
+                        ClassicEra = kraken ? ClassicEra.Kraken : tgt ? ClassicEra.GrandTournament : ClassicEra.Launch });
                     var plans = pair.Select(AutoDeckPlan.Derive).ToArray();
                     var seatBrains = new[] { fields.Length > 5 ? fields[5] : "base", fields.Length > 6 ? fields[6] : "base" };
                     // A seat brain `-<fix>[~<fix>...]` plays the tier's own brain with those AI fixes switched off.
