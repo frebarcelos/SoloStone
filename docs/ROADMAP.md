@@ -47,10 +47,18 @@ Let a lower-skill AI make the mistakes a person makes, instead of playing perfec
 
 ## Formats
 
-### Standard becomes the Year of the Kraken
+### Standard becomes the Year of the Kraken (in progress, `feature/kraken-standard`)
 
-Replace the Standard mode with Standard as it was at the end of the Year of the Kraken, with Mean Streets of Gadgetzan.
-**Open:** which balance date the cards play at (the owner is asked before work starts).
+The Standard button plays Standard as it was at the end of the Year of the Kraken, with Mean Streets of Gadgetzan: the
+April 2016 nerfs plus Small-Time Buccaneer and Spirit Claws, without the October 2016 nerfs. The owner tested it in the
+client with installer 0.8.0 (2026-12-23). The design is in [KRAKEN-STANDARD.md](KRAKEN-STANDARD.md).
+
+Left over:
+
+- **Packs.** The shop, pack opening, Arena and class rewards still use the modern Standard sets. Switch the Standard
+  pack to the Kraken sets (decided 2026-12-23: later, not part of the first change).
+- Importing a Kraken deck from a deck code.
+- An AI bench of the 36 Kraken meta decks, like the era bench, to find decks the AI pilots badly.
 
 ### Classic through The League of Explorers: left over
 
