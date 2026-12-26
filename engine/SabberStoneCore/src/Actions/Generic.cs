@@ -389,6 +389,8 @@ namespace SabberStoneCore.Actions
 		/// <param name="entityId">The entity ID to be stored in the enchantment. (e.g. carnivorous Cube)</param>
 		public static void AddEnchantmentBlock(in Game g, in Card definition, in IPlayable creator, IEntity target, int num1 = -1, int num2 = -1, int entityId = 0, Card capturedCard = null)
 		{
+            // A taught spell can be cast with no legal target, so there is nothing to enchant.
+            if (target == null) return;
 			var enchantmentCard = Loader.ClassicMatchCatalog.Resolve(g, definition);
 			Power power = enchantmentCard.Power;
             using var statGain = StatGainRules.Begin(target, creator, enchantmentCard);
