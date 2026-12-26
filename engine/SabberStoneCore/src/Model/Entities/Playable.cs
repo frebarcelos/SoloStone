@@ -330,8 +330,9 @@ namespace SabberStoneCore.Model.Entities
 				    && Card.Id != "TRL_343"	// TRL_343et1 combines all four forms
 				    && !Actions.Generic.HasCombinedChooseBoth(Card))
 				{
-					ChooseOnePlayables[0].ActivateTask(activation, target, chooseOne, this, fromDeath);
-					ChooseOnePlayables[1].ActivateTask(activation, target, chooseOne, this, fromDeath);
+					IPlayable[] options = Loader.ChooseOneOptions.CombinedOrder(Card, ChooseOnePlayables);
+					options[0].ActivateTask(activation, target, chooseOne, this, fromDeath);
+					options[1].ActivateTask(activation, target, chooseOne, this, fromDeath);
 					return;
 				}
 

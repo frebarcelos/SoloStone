@@ -87,11 +87,12 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 					if (Actions.Generic.UsesChooseBoth(target, controller)
 					    && !Actions.Generic.HasCombinedChooseBoth(target.Card))
 					{
+						IPlayable[] options = Loader.ChooseOneOptions.CombinedOrder(target.Card, target.ChooseOnePlayables);
 						foreach (IPlayable p in targets)
 						{
-							game.TaskQueue.EnqueuePendingTask(target.ChooseOnePlayables[0].Card.Power.PowerTask,
+							game.TaskQueue.EnqueuePendingTask(options[0].Card.Power.PowerTask,
 								in controller, target, in p);
-							game.TaskQueue.EnqueuePendingTask(target.ChooseOnePlayables[1].Card.Power.PowerTask,
+							game.TaskQueue.EnqueuePendingTask(options[1].Card.Power.PowerTask,
 								in controller, target, in p);
 						}
 

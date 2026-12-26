@@ -228,7 +228,7 @@ namespace SabberStoneCore.Actions
                         !HasCombinedChooseBoth(spell.Card))
                     {
                         if (spell[RepeatRules.ChooseBoth] != 0)
-                            foreach (var option in spell.ChooseOnePlayables) option.ActivateTask(PowerActivation.POWER,target,chooseOne,spell);
+                            foreach (var option in Loader.ChooseOneOptions.CombinedOrder(spell.Card, spell.ChooseOnePlayables)) option.ActivateTask(PowerActivation.POWER,target,chooseOne,spell);
                         else spell.ChooseOnePlayables[chooseOne-1].ActivateTask(PowerActivation.POWER,target,chooseOne,spell);
                     }
                     else if (spell.Combo && c.IsComboActive)
