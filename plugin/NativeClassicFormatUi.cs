@@ -188,11 +188,15 @@ internal static class NativeClassicFormatUi
         material.renderQueue = queue;
     }
 
+    private static readonly MethodInfo deselect = AccessTools.Method(typeof(DeckPickerTrayDisplay), "Deselect", Type.EmptyTypes);
+    private static readonly MethodInfo loadHeroButtons = AccessTools.Method(typeof(AbsDeckPickerTrayDisplay), "LoadHeroButtons");
+
     internal static void ReloadHeroes(DeckPickerTrayDisplay tray)
     {
-        // A format switch updates the valid classes but leaves the previously instantiated hero buttons in place.
-        var load = AccessTools.Method(typeof(AbsDeckPickerTrayDisplay), "LoadHeroButtons");
-        tray.StartCoroutine((IEnumerator)load.Invoke(tray, new object[] { null }));
+        // A format switch updates the valid classes and destroys the old hero buttons.
+        // Deselect first so an open hero sidebar cannot keep Choose active with a destroyed m_selectedHeroButton (#788).
+        deselect?.Invoke(tray, null);
+        tray.StartCoroutine((IEnumerator)loadHeroButtons.Invoke(tray, new object[] { null }));
     }
 
     private static void AllowClassicLeague(FormatType __0, ref bool __result)

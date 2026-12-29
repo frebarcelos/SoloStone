@@ -1405,6 +1405,7 @@ M	Assembly-CSharp	DeckOptionsMenu	OnDeleteButtonConfirmationResponse	*
 M	Assembly-CSharp	DeckOptionsMenu	ShowConvertButton	()
 M	Assembly-CSharp	DeckOptionsMenu	ShowConvertButton	*
 M	Assembly-CSharp	DeckPickerTrayDisplay	Awake	*
+M	Assembly-CSharp	DeckPickerTrayDisplay	Deselect	()
 M	Assembly-CSharp	DeckPickerTrayDisplay	GetFormatPickerEvent	()
 M	Assembly-CSharp	DeckPickerTrayDisplay	GetSelectedCollectionDeck	CollectionDeck()
 M	Assembly-CSharp	DeckPickerTrayDisplay	OnFormatTypePickerPopupEvent	(System.String)
