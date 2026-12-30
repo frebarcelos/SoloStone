@@ -113,6 +113,17 @@ public sealed class LocalShopCatalog {
     internal Dictionary<string, int> PetMatchXp = new Dictionary<string, int>(StringComparer.Ordinal);
     // Append-only CosmeticsSource.PriceHistory: every price a cosmetic kind ever sold at.
     internal Dictionary<string, HashSet<int>> CosmeticPriceHistory = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
+    // CosmeticsSource.PriceTiers: today's three prices per cosmetic kind, cheapest first.
+    internal Dictionary<string, int[]> CosmeticPriceTiers = new Dictionary<string, int[]>(StringComparer.Ordinal);
+}
+
+// One cosmetic as the player's own client lists it. Read again at every start and never stored: a purchase keeps only the
+// product id and the price paid, so a save opens without the client's list (docs/SHOP.md).
+internal sealed class ClientCosmetic
+{
+    // Tier 0, 1 or 2: an index into the kind's price tiers. Season: a card back of a past ranked month.
+    internal string Kind, HeroSkin, Name; internal int Id, Tier; internal bool Season;
+    internal string ProductId => Kind == "HeroSkin" ? "heroskin-" + HeroSkin : Kind == "CardBack" ? "cardback-" + Id : Kind == "Coin" ? "coin-" + Id : null;
 }
 
 // Owner 2026-10-25: main-menu themes (native hub box dressings) and constructed game boards are shop cosmetics. Classic,
@@ -230,6 +241,12 @@ public sealed class LocalShop
         new System.Collections.ObjectModel.ReadOnlyDictionary<string, int>(new Dictionary<string, int> {
             ["Silver"] = 32, ["Gold"] = 232, ["Platinum"] = 94, ["Diamond"] = 153,
             ["Legend"] = 5, ["Elite"] = 553, ["Champion"] = 500 });
+    // Never sold though the client has them: card backs of the month (Maraad, Lunar, Cupcake, Darkspear, Highmaul), first
+    // Legend backs of the other ladders (Darnassus, Thrall, Zul'Drak) and run rewards (Dungeon Run, Monster Hunt).
+    internal static readonly HashSet<int> ReservedCardBacks = new HashSet<int> { 16, 17, 22, 30, 35, 28, 42, 49, 119, 131 };
+    // LocalShopProduct.Curation of an item the client's list added; Season also marks a past ranked month's card back.
+    internal const string ClientOffer = "Client", SeasonOffer = "Season";
+    internal static bool IsClientOffer(LocalShopProduct product) => product.Curation == ClientOffer || product.Curation == SeasonOffer;
     // Flat cosmetic prices before the 2026-10-25 price tiers (tools/gen_shop_cosmetics.py LEGACY_PRICES).
     internal const int LegacyHeroSkinPrice = 1000, LegacyCardBackPrice = 500;
     // Past purchases keep the price they paid: a cosmetic receipt at the flat price or at any price its kind ever sold
@@ -275,7 +292,43 @@ public sealed class LocalShop
     internal static IReadOnlyList<string> SupportedCheatPetForms => Default.catalog.PetForms.Values
         .SelectMany(forms => forms).Distinct(StringComparer.Ordinal).OrderBy(form => form, StringComparer.Ordinal).ToArray();
     public int Version => catalog.Version;
-    public IReadOnlyList<LocalShopProduct> Products => catalog.Products
+    // Offers added from the client's list (OfferClientCosmetics) and the client's own name of every listed cosmetic.
+    private Dictionary<string, LocalShopProduct> clientOffers = new Dictionary<string, LocalShopProduct>(StringComparer.Ordinal);
+    private Dictionary<string, string> clientNames = new Dictionary<string, string>(StringComparer.Ordinal);
+    internal bool HasClientOffers => clientOffers.Count != 0;
+    internal string ClientName(string productId) => clientNames.TryGetValue(productId, out string name) ? name : null;
+    internal IEnumerable<string> ClientHeroSkinIds => catalog.ClientHeroSkins.Keys;
+    // Sells everything the player's client has besides the curated items: price by tier, same product ids as the receipts.
+    // Left out: anything earned, and ids this version does not know (their receipts could not be read back).
+    internal void OfferClientCosmetics(IEnumerable<ClientCosmetic> cosmetics)
+    {
+        var offers = new Dictionary<string, LocalShopProduct>(StringComparer.Ordinal);
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        var shown = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in cosmetics)
+        {
+            string id = row?.ProductId, hero = null;
+            if (id == null || string.IsNullOrWhiteSpace(row.Name) || names.ContainsKey(id)
+                || AchievementExclusiveCosmetics.Find(id) != null
+                || !(row.Kind == "HeroSkin" ? catalog.ClientHeroSkins.TryGetValue(row.HeroSkin ?? "", out hero) && !LocalClassRewards.IsEarnOnlySkin(row.HeroSkin)
+                    : row.Kind == "CardBack" ? catalog.ClientCardBacks.Contains(row.Id) && !ReservedCardBacks.Contains(row.Id)
+                    : catalog.ClientCoins.Contains(row.Id))) continue;
+            // Some looks come in several versions under one name: number them within their list.
+            string name = row.Name.Trim();
+            for (int n = 2; !shown.Add(row.Kind + hero + "\n" + name); n++) name = row.Name.Trim() + " (" + n + ")";
+            names.Add(id, name);
+            bool curated = productsById.TryGetValue(id, out var listed);
+            if (curated && !listed.verify || !catalog.CosmeticPriceTiers.TryGetValue(row.Kind, out var tiers)) continue;
+            int price = curated ? listed.Price : tiers[Math.Max(0, Math.Min(tiers.Length - 1, row.Tier))];
+            if (!IsHistoricCosmeticPrice(row.Kind, price)) continue; // Its receipt would not be valid.
+            offers.Add(id, new LocalShopProduct { Id = id, Kind = row.Kind, Price = price, MinQuantity = 1, MaxQuantity = 1,
+                CardBack = row.Kind == "CardBack" ? row.Id : (int?)null, Coin = row.Kind == "Coin" ? row.Id : (int?)null,
+                HeroSkin = row.Kind == "HeroSkin" ? row.HeroSkin : null, Class = hero, Description = name,
+                Curation = row.Season ? SeasonOffer : ClientOffer });
+        }
+        clientNames = names; clientOffers = offers;
+    }
+    public IReadOnlyList<LocalShopProduct> Products => catalog.Products.Where(p => !clientOffers.ContainsKey(p.Id)).Concat(clientOffers.Values)
         .Where(p => (!p.IsClassicOffer || FairPackRules.IsKnown(FairPackRules.Classic)) && (!p.IsWildOffer || FairPackRules.IsKnown(FairPackRules.Wild)))
         .Select(LocalProfile.Clone).ToArray();
     internal IEnumerable<string> HeroSkinIds => heroSkinClasses.Keys;
@@ -297,7 +350,7 @@ public sealed class LocalShop
                 throw new InvalidOperationException("Missing achievement-exclusive cosmetic metadata: " + row.Id);
         // Earn-only portraits and achievement cosmetics are never listed or sold, even if a catalogue contains them.
         this.catalog = new LocalShopCatalog { Version = catalog.Version,
-            ClientHeroSkins = catalog.ClientHeroSkins, ClientCardBacks = catalog.ClientCardBacks, ClientCoins = catalog.ClientCoins, CosmeticPriceHistory = catalog.CosmeticPriceHistory,
+            ClientHeroSkins = catalog.ClientHeroSkins, ClientCardBacks = catalog.ClientCardBacks, ClientCoins = catalog.ClientCoins, CosmeticPriceHistory = catalog.CosmeticPriceHistory, CosmeticPriceTiers = catalog.CosmeticPriceTiers,
             PetForms = catalog.PetForms, PetNativeIds = catalog.PetNativeIds, PetThresholds = catalog.PetThresholds, PetMatchXp = catalog.PetMatchXp,
             Products = catalog.Products.Where(p => !(p.Kind == "HeroSkin" && LocalClassRewards.IsEarnOnlySkin(p.HeroSkin))
                 && !AchievementExclusiveCosmetics.IsProduct(p)).ToList() };
@@ -380,6 +433,16 @@ public sealed class LocalShop
                     if (!(value is long id) || id <= 1 || id >= 10000000 || !parsed.ClientCoins.Add((int)id))
                         throw new InvalidOperationException("Invalid client coin.");
                 }
+            if (metadata.TryGetValue("PriceTiers", out object tierRows)) {
+                var kinds = EmbeddedJson.Object(tierRows);
+                foreach (var kind in kinds.Keys) {
+                    var tiers = EmbeddedJson.Object(kinds[kind]);
+                    var prices = tiers.Keys.Select(tier => EmbeddedJson.Integer(tiers, tier) ?? 0).OrderBy(price => price).ToArray();
+                    if (prices.Length == 0 || prices[0] <= 0 || prices[prices.Length - 1] > int.MaxValue / 50)
+                        throw new InvalidOperationException("Invalid cosmetic price tiers.");
+                    parsed.CosmeticPriceTiers.Add(kind, prices);
+                }
+            }
             if (metadata.TryGetValue("PriceHistory", out object history)) {
                 var kinds = EmbeddedJson.Object(history);
                 foreach (var kind in kinds.Keys) {
@@ -537,7 +600,7 @@ public sealed class LocalShop
     }
     public LocalShopProduct Product(string id) => LocalProfile.Clone(ProductRef(id));
     // Read-only internal lookups for quote computation: the catalogue's own objects, never handed out or mutated.
-    internal LocalShopProduct ProductRef(string id) => id != null && productsById.TryGetValue(id, out var product)
+    internal LocalShopProduct ProductRef(string id) => id != null && (clientOffers.TryGetValue(id, out var product) || productsById.TryGetValue(id, out product))
         && (!product.IsClassicOffer || FairPackRules.IsKnown(FairPackRules.Classic))
         && (!product.IsWildOffer || FairPackRules.IsKnown(FairPackRules.Wild)) ? product
         : throw new InvalidOperationException("Unknown shop product.");

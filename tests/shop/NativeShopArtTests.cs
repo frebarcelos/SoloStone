@@ -144,7 +144,7 @@ static class NativeShopArtTests
         check(!NativeShopArtQueue.Quiet(10f, 7f) && NativeShopArtQueue.Quiet(11f, 7f), "pre-warm waits for 4 s without input");
 
         // Open category: the first one with products.
-        check(NativeShopTabs.Ids.SequenceEqual(new[] { "standard", "wild", "classic", "cosmetics" }), "stable category ids in drawer order");
+        check(NativeShopTabs.Ids.SequenceEqual(new[] { "standard", "wild", "classic", "heroes", "cosmetics" }), "stable category ids in drawer order");
         check(NativeShopTabs.KitBadgeTabs.SetEquals(new[] { "standard", "wild", "classic" }), "kit badges on Standard, Wild and Classic categories");
         check(NativeShopTabs.DeckClasses.Select(c => c.Hero).SequenceEqual(new[] {
             "HERO_11", "HERO_10", "HERO_06", "HERO_05", "HERO_08", "HERO_04", "HERO_09", "HERO_03", "HERO_02", "HERO_07", "HERO_01"
@@ -154,7 +154,9 @@ static class NativeShopArtTests
             .Concat(NativeShopTabs.DeckStyles.Select(s => "standard_" + s.Style))
             .Concat(new[] { "wild_packs" })
             .Concat(NativeShopTabs.DeckStyles.Select(s => "wild_" + s.Style))
-            .Concat(new[] { "classic_packs", "classic_decks", "hero_skins", "card_backs", "coin_list", "pet_list", "board_list", "theme_list" })), "stable sub-tab ids");
+            .Concat(new[] { "classic_packs", "classic_decks", "hero_skins", "card_backs", "coin_list", "pet_list", "board_list", "theme_list",
+                "heroes_deathknight_demonhunter", "heroes_druid_hunter", "heroes_mage_paladin", "heroes_priest_rogue", "heroes_shaman_warlock", "heroes_warrior",
+                "season_backs" })), "stable sub-tab ids");
         check(NativeShopTabs.OpenTab(true, true, true, true) == NativeShopTabs.Standard, "standard first");
         check(NativeShopTabs.OpenTab(false, true, true, true) == NativeShopTabs.Wild, "wild when no standard");
         check(NativeShopTabs.OpenTab(false, false, true, true) == NativeShopTabs.Classic, "classic when only classic and cosmetics");

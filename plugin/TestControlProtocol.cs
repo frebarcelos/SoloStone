@@ -845,7 +845,9 @@ internal static class UiRules
         "shop.tab.standard_packs", "shop.tab.standard_aggro", "shop.tab.standard_tempo", "shop.tab.standard_midrange", "shop.tab.standard_control", "shop.tab.standard_combo",
         "shop.tab.wild_packs", "shop.tab.wild_aggro", "shop.tab.wild_tempo", "shop.tab.wild_midrange", "shop.tab.wild_control", "shop.tab.wild_combo",
         "shop.tab.classic_packs", "shop.tab.classic_decks", "shop.tab.hero_skins", "shop.tab.card_backs",
-        "shop.tab.coin_list", "shop.tab.pet_list", "shop.tab.board_list", "shop.tab.theme_list"
+        "shop.tab.coin_list", "shop.tab.pet_list", "shop.tab.board_list", "shop.tab.theme_list",
+        "shop.tab.heroes", "shop.tab.heroes_deathknight_demonhunter", "shop.tab.heroes_druid_hunter", "shop.tab.heroes_mage_paladin",
+        "shop.tab.heroes_priest_rogue", "shop.tab.heroes_shaman_warlock", "shop.tab.heroes_warrior", "shop.tab.season_backs"
     };
     // Products: exactly the reserved local PMT ranges (packs, card backs, hero skins, recipes, decks) in canonical form.
     internal static bool IsLocalShopId(string id) => id != null && (LocalShopIds.Contains(id)

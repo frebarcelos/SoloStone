@@ -96,6 +96,7 @@ partial class NativeBundleHarness
     private sealed class Service {
         internal readonly Dictionary<long, ProductInfo> Infos = new();
         internal readonly Dictionary<long, ProductDataModel> Models = new();
+        internal readonly ProductCatalog Catalog = new();
         internal ProductDataModel GetProductDataModel(long pmt) => Models.TryGetValue(pmt, out var model) ? model : null;
         internal void UpdateProductStatus() => UpdateAvailability(new ProductCatalog());
         internal void SetProduct(Network.Bundle bundle) {
@@ -789,6 +790,29 @@ partial class NativeBundleHarness
     {
         Profile = profile; products = new Service(); RecoverUI();
         foreach (var p in NativeShopPurchase.Products) products.SetProduct(BuildBundle(p, profile.PurchasePrice(p.Id)));
+    }
+    private static int pageFills;
+    private static void FillCatalogPage() => pageFills++;
+    // The complete shop: a page tile's click shows its page, buys nothing, and a second click does nothing.
+    internal static void RunPageClick(Action<bool, string> check, LocalProfile profile)
+    {
+        Profile = profile; products = new Service(); RecoverUI();
+        purchaseWindowAt = float.NegativeInfinity; // Earlier click checks leave their purchase cooldown running.
+        foreach (var p in NativeShopPurchase.Products) products.SetProduct(BuildBundle(p, Quote(p)));
+        RefreshPrices();
+        var manager = ServiceManager.Manager = new PurchaseManager();
+        var tile = NativeShopPurchase.Products.First(p => p.Kind == NativeShopPages.Kind && !NativeShopPages.IsOpen(p));
+        var first = NativeShopPurchase.Products.First(p => p.Kind == NativeShopPages.Kind && p.Class == tile.Class && NativeShopPages.IsOpen(p));
+        string Name(LocalShopProduct p) => products.GetProductDataModel(NativeShopPurchase.PmtId(p)).Name;
+        check(Name(first).EndsWith("This page") && !Name(tile).EndsWith("This page"), "the first page is open");
+        UpdateAvailability(new ProductCatalog());
+        check(products.GetProductDataModel(NativeShopPurchase.PmtId(tile)).Availability == ProductAvailability.CAN_PURCHASE, "page tiles are shown");
+        int fills = pageFills, dirty = ProductCatalog.Dirty; long gold = profile.Gold;
+        check(!Click(tile).details && NativeShopPages.IsOpen(tile) && pageFills == fills + 1 && ProductCatalog.Dirty == dirty + 1, "a click shows the page");
+        check(Name(tile).EndsWith("This page") && !Name(first).EndsWith("This page"), "the open page's tile says so");
+        check(!Click(tile).details && pageFills == fills + 1, "clicking the open page does nothing");
+        check(manager.Calls == 0 && transaction == null && profile.Gold == gold && profile.PurchaseSequence == 0, "turning a page never orders anything");
+        Profile = null;
     }
     private static ShopSlot Tile(LocalShopProduct product, ProductDataModel shown = null) =>
         new ShopSlot { BrowserButtonDataModel = new BrowserButton { DisplayProduct = shown ?? products.GetProductDataModel(NativeShopPurchase.PmtId(product)) } };

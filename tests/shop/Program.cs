@@ -24,6 +24,7 @@ try {
         (type, argument) => type.MakeGenericType(argument));
     Check(popupSet == typeof(HashSet<string>), "metadata names resolve the closed HashSet type used for popup registration");
     if (args.Contains("--crafting-only")) { CraftingLedgerTests.Run(root); return; }
+    if (args.Contains("--offers-only")) { ClientOfferTests.Run(root, Check, Reject, Fresh); return; }
     if (args.Contains("--perf-only")) { ProfilePerformanceTests.Run(root); return; }
     PetGrowthTests.Run(Check, Reject, Fresh, root);
     if (args.Contains("--pets-only")) { Console.WriteLine($"PASS {assertions} pet checks"); return; }
@@ -51,6 +52,7 @@ try {
     RecipeAvailabilityTests.Run(root);
     using var cosmetics = new CosmeticsFixture();
     CatalogueIndexTests.Run(Check);
+    ClientOfferTests.Run(root, Check, Reject, Fresh);
     ProfilePerformanceTests.Run(root);
     V10ReservationTests.Run(root);
     WelcomeGiftTests.Run(Check, Reject, root);

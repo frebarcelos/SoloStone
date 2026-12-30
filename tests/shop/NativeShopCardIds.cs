@@ -31,6 +31,7 @@ internal static class GameUtils
             if (product.Kind == "HeroSkin") cards.Add(product.HeroSkin);
             if (product.Kind == "Pet" && product.Pet != null) cards.UnionWith(shop.FormsForPet(product.Pet));
         }
+        cards.UnionWith(shop.ClientHeroSkinIds); // The complete shop sells the client's other skins too.
         cards.UnionWith(LocalDecks.ClassicLedger.Value.Keys);
         return cards;
     });
