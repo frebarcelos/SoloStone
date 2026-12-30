@@ -379,7 +379,9 @@ internal static class LocalRewardPresentation
                 : reward.OpponentNpcId != null ? "your opponent" : null;
             string milestone = LocalLadderMilestones.DisplayName(reward.MilestoneId);
             // Catch-up rewards have no match behind them, so no opponent to name.
-            var lines = new List<string> { opponent == null ? milestone + " reached" : "You beat " + opponent + " to reach " + milestone };
+            var lines = new List<string> { SeasonRules.Title(reward.MilestoneId)
+                ?? (opponent == null ? milestone + " reached" : "You beat " + opponent + " to reach " + milestone) };
+            lines.AddRange(reward.Notes);
             foreach (var grant in reward.Grants.Where(g => g.Kind != LocalTierGrantKind.Challengers))
             {
                 if (grant.Kind == LocalTierGrantKind.Pack) lines.Add(grant.Count + " pack(s)");

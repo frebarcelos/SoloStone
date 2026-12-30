@@ -148,8 +148,7 @@ internal sealed class LocalResultsReceipt
         string rankedMode = CasualRules.RankedMode(match.Mode);
         var ranked = history.Take(index).Where(m => m.Mode == rankedMode).ToList();
         int wins = ranked.Count(m => m.Result == "Won");
-        bool arrivedByWin = ranked.Select(m => m.Ladder)
-            .LastOrDefault(r => r != null && r.LadderRuleVersion >= LadderRules.RuleVersion && r.StarsGained != 0)?.StarsGained > 0;
+        bool arrivedByWin = match.Ladder != null && LocalProfile.ArrivedByWin(ranked, match.Ladder.StarsBefore);
         LocalClassRewardGrant CopyGrant(LocalClassRewardGrant row) => new LocalClassRewardGrant { Hero = row.Hero, Level = row.Level,
             CardId = row.CardId, Premium = row.Premium, Copies = row.Copies, ScheduleVersion = row.ScheduleVersion,
             ScheduledCardId = row.ScheduledCardId, Dust = row.Dust, GrantedUtc = row.GrantedUtc };

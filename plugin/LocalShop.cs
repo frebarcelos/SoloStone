@@ -52,6 +52,8 @@ public sealed class LocalTierGrant { public LocalTierGrantKind Kind; public stri
 public sealed class LocalTierReward {
     public string MilestoneId; public bool FirstTime; public string OpponentNpcId; public string OpponentName;
     public List<LocalTierGrant> Grants = new List<LocalTierGrant>();
+    // Lines to show with the reward; never saved.
+    internal readonly List<string> Notes = new List<string>();
 }
 public sealed class LocalMilestoneCatchUp {
     public string Id; public List<LocalTierReward> TierRewards = new List<LocalTierReward>(); public bool Acknowledged;
@@ -1326,7 +1328,8 @@ public sealed partial class LocalProfile
     }
     private static IEnumerable<LocalTierReward> MilestoneRewards(LocalProfileData p) => p.Matches
         .Where(m => m.TierRewards != null).SelectMany(m => m.TierRewards)
-        .Concat(p.MilestoneCatchUp?.TierRewards ?? Enumerable.Empty<LocalTierReward>());
+        .Concat(p.MilestoneCatchUp?.TierRewards ?? Enumerable.Empty<LocalTierReward>())
+        .Concat(p.Seasons.SelectMany(season => season.TierRewards));
 
     private static bool ValidRating(double? rating) => !rating.HasValue || (!double.IsNaN(rating.Value) && !double.IsInfinity(rating.Value));
     private static bool ValidIds(List<string> ids) => ids != null && ids.All(LocalShop.ValidId) && ids.Distinct().Count() == ids.Count;
@@ -1447,7 +1450,8 @@ public sealed partial class LocalProfile
         var recipes = new HashSet<string>(p.OwnedRecipes.Where(id => MilestoneRewards(p).SelectMany(r => r.Grants)
             .Any(g => g.Kind == LocalTierGrantKind.Recipe && g.Ref == id)));
         var backs = new HashSet<int>(MilestoneRewards(p).SelectMany(r => r.Grants)
-            .Where(g => g.Kind == LocalTierGrantKind.CardBack && int.TryParse(g.Ref, out int id) && LocalShop.LadderExclusiveCardBacks.Values.Contains(id))
+            .Where(g => g.Kind == LocalTierGrantKind.CardBack && int.TryParse(g.Ref, out int id)
+                && (LocalShop.LadderExclusiveCardBacks.Values.Contains(id) || SeasonRules.IsCardBack(id)))
             .Select(g => int.Parse(g.Ref, System.Globalization.CultureInfo.InvariantCulture))) { 0 }; var skins = new HashSet<string>();
         var coins = new HashSet<int> { 1 };
         var decks = new HashSet<string>(); var requests = new HashSet<string>(); var deckIds = new HashSet<long>();

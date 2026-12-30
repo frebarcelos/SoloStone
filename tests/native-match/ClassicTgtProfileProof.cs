@@ -37,6 +37,38 @@ internal static partial class Program
         finally { LocalProfile.NpcLegendNumber = number; }
     }
 
+    // First Legend on the era ladder pays its card back once, saves from before seasons get it at their first season, and a
+    // month's end resets and pays this ladder in Classic packs.
+    private static void EraSeason(string source, string directory, ProfileOptions options, string deck, string opponent)
+    {
+        const int Back = 42;
+        string path = Path.Combine(directory, "classic-tgt-season.xml");
+        var data = ReadProfile(source);
+        var legend = data.Matches.SelectMany(m => m.TierRewards ?? new List<LocalTierReward>()).Single(r => r.MilestoneId == "classic-tgt-legend");
+        Check(legend.Grants.Count == 4 && legend.Grants[3].Kind == LocalTierGrantKind.CardBack && legend.Grants[3].Ref == "42"
+            && data.OwnedCardBacks.Contains(Back), "first era Legend pays the ladder's card back");
+        legend.Grants.RemoveAt(3); data.OwnedCardBacks.Remove(Back); data.Version = 26;
+        using (var stream = File.Create(path)) new System.Xml.Serialization.XmlSerializer(typeof(LocalProfileData)).Serialize(stream, data);
+        using (var p = new LocalProfile(path, options)) {
+            Check(!p.OwnedCardBacks.Contains(Back) && p.StartSeason(new DateTime(2026, 12, 30)) && p.OwnedCardBacks.Contains(Back),
+                "a save from before seasons gets the card back at its first season");
+            Check(p.PendingSeason.TierRewards.Last().MilestoneId == "classic-tgt-legend-back", "and is told");
+            LocalMatchRecord m;
+            do {
+                m = p.Begin(deck, opponent, 5, null, null, null, CasualRules.ClassicTgtRanked);
+                m = p.Settle(m.Id, "Won", 10, false);
+                p.AcknowledgeRewardPresentation(m.Id);
+            } while (!p.ClassicTgtLadder.LegendReached);
+            Check(m.TierRewards.Single().MilestoneId == "season-back:2026-12", "Legend on a side ladder pays the month's card back");
+            int ClassicPacks() => ReadProfile(path).UnopenedPacks.Where(row => row.PackType == FairPackRules.Classic).Sum(row => row.Count);
+            int packs = ClassicPacks();
+            Check(p.StartSeason(new DateTime(2027, 1, 1)) && p.ClassicTgtLadder.StarIndex == 39 && ClassicPacks() == packs + 3,
+                "the era ladder resets and pays Classic packs");
+            Check(p.PendingSeason.Id == "2026-12", "the unseen first season is still owed");
+        }
+        using (var p = new LocalProfile(path, options)) Check(p.ClassicTgtLadder.StarIndex == 39 && p.CurrentSeason == "2027-01", "the era season reopens");
+    }
+
     private static void ClassicTgtProfileProof(string directory)
     {
         Check(LocalDecks.ClassicTgtEnabled && LocalDecks.ClassicTgtExpansionCards.Value.Length > 300
@@ -169,6 +201,7 @@ internal static partial class Program
                 "the era deck, ladder and history survive a reload");
         }
         AscendEra(Path.Combine(directory, "classic-tgt-ascension.xml"), path, options, "custom:" + eraId, LocalDecks.ClassicStarters.First().Id);
+        EraSeason(Path.Combine(directory, "classic-tgt-ascension.xml"), directory, options, "custom:" + eraId, LocalDecks.ClassicStarters.First().Id);
         // Tamper: an era milestone moved onto the Launch Classic ladder is refused on load.
         var xml = System.Xml.Linq.XDocument.Load(path);
         var floors = xml.Root.Element("ClassicTgtLadderState")?.Element("FloorsRewarded");

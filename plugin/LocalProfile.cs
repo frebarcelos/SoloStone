@@ -356,6 +356,9 @@ public sealed class LocalProfileData
     // V25: every ascension of every ladder, oldest first.
     public List<LocalLadderAscension> Ascensions = new List<LocalLadderAscension>();
     public bool ShouldSerializeAscensions() => Ascensions != null && Ascensions.Count != 0;
+    // V27: the ranked seasons this save has seen, oldest first (LocalProfileSeasons.cs).
+    public List<LocalSeason> Seasons = new List<LocalSeason>();
+    public bool ShouldSerializeSeasons() => Seasons != null && Seasons.Count != 0;
     public LocalLadderState ClassicLadderState;
     public int ClassicLadderRuleVersion;
     public bool ShouldSerializeClassicLadderRuleVersion() => ClassicLadderRuleVersion != 0;
@@ -682,7 +685,9 @@ public sealed partial class LocalProfile : IDisposable
     // .v24.bak backup.
     // V26: the Standard pack holds the Year of the Kraken (LocalPackResult.PoolVersion 1) and the era's three packs exist, which
     // the V25 release cannot read. Every V25 save upgrades with a .v25.bak backup.
-    private const int CurrentVersion = 26;
+    // V27: ranked seasons (Seasons) restart the ladders and pay chests and card backs, which the V26 release cannot replay.
+    // Every V26 save upgrades with a .v26.bak backup.
+    private const int CurrentVersion = 27;
     internal const int SaveVersion = CurrentVersion;
     internal const string ClassicFormat = "Classic";
     internal const string StandardFormat = "Standard";
@@ -888,7 +893,7 @@ public sealed partial class LocalProfile : IDisposable
 
     // Versions the constructor loads (older ones are upgraded in place). The startup preflight shares this so the two cannot drift.
     internal static bool IsSupportedVersion(int version) =>
-        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == 23 || version == 24 || version == 25 || version == CurrentVersion;
+        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == 23 || version == 24 || version == 25 || version == 26 || version == CurrentVersion;
 
     public LocalProfile(string path) : this(path, false) { }
 
@@ -2327,6 +2332,7 @@ public sealed partial class LocalProfile : IDisposable
         PackCounters = data.PackCounters.Select(Copy).ToList(),
         DustBalance = data.DustBalance, CraftSequence = data.CraftSequence, LastCraft = Copy(data.LastCraft),
         Ascensions = data.Ascensions.Select(row => new LocalLadderAscension { Format = row.Format, MatchCount = row.MatchCount, Utc = row.Utc }).ToList(),
+        Seasons = data.Seasons.Select(Copy).ToList(),
         LadderState = Copy(data.LadderState), LadderRuleVersion = data.LadderRuleVersion,
         ClassicLadderState = Copy(data.ClassicLadderState), ClassicLadderRuleVersion = data.ClassicLadderRuleVersion,
         ClassicLadderCalibration = data.ClassicLadderCalibration == null ? null : Clone(data.ClassicLadderCalibration),

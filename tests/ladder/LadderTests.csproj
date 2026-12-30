@@ -33,6 +33,7 @@
     <Compile Include="../../plugin/LocalShop.cs" Link="LocalShop.cs" />
     <Compile Include="../../plugin/LadderRules.cs" Link="LadderRules.cs" />
     <Compile Include="../../plugin/LocalProfileLadder.cs" Link="LocalProfileLadder.cs" />
+    <Compile Include="../../plugin/LocalProfileSeasons.cs" Link="LocalProfileSeasons.cs" />
     <Compile Include="../../plugin/LocalLadderMilestones.cs" Link="LocalLadderMilestones.cs" />
     <Compile Include="../../plugin/AscensionMenu.cs" Link="AscensionMenu.cs" />
     <Compile Include="../../plugin/LocalUiText.cs" Link="LocalUiText.cs" />

@@ -9,7 +9,7 @@ internal static class ProfileCopyTests
         Type[] types = {
             typeof(LocalCraftReceipt), typeof(LocalCraftCard), typeof(LocalLadderState), typeof(LocalCardTokens),
             typeof(LocalDeckKit), typeof(LocalWelcome), typeof(LocalOwnedCardGrant), typeof(LocalTrophy), typeof(LocalLegendDeck), typeof(LocalSideboard),
-            typeof(LocalMilestoneCatchUp), typeof(LocalTierReward), typeof(LocalTierGrant),
+            typeof(LocalMilestoneCatchUp), typeof(LocalSeason), typeof(LocalSeasonReset), typeof(LocalTierReward), typeof(LocalTierGrant),
             typeof(LocalPurchaseReceipt), typeof(LocalPurchaseGrants), typeof(LocalPurchaseCard),
             typeof(LocalHeroFavorite), typeof(LocalMatchRecord), typeof(LocalPackResult),
             typeof(LocalCustomDeck), typeof(LocalDeckCard), typeof(LocalClassRewardGrant), typeof(LocalPortraitGrant)

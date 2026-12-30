@@ -52,8 +52,8 @@ public sealed partial class LocalProfile
     public bool ReachedLegendOne(string format)
     {
         var ladder = LadderFor(format);
-        if (!ladder.LegendReached) return false;
-        return LadderStateOf(data, format)?.LegendOne == true || LegendNumberAt(ladder.Rating, RankedMatches(data, format).Count) == 1;
+        // The mark outlives a season reset, so a month's end never takes the choice away.
+        return LadderStateOf(data, format)?.LegendOne == true || ladder.LegendReached && LegendNumberAt(ladder.Rating, RankedMatches(data, format).Count) == 1;
     }
     internal bool JustAscended(string format) => JustAscended(data, format);
     public bool CanAscend(string format) => LadderFormats.Contains(format) && data.Pending == null && data.PendingRewardPresentationId == null
@@ -100,8 +100,14 @@ public sealed partial class LocalProfile
 
     public bool LadderArrivedByWin => ArrivedByWin(StandardFormat);
     public bool ArrivedByWin(bool classic) => ArrivedByWin(classic ? ClassicFormat : StandardFormat);
-    public bool ArrivedByWin(string format) => RankedMatches(data, format).Select(match => match.Ladder)
-        .LastOrDefault(r => r != null && r.LadderRuleVersion >= LadderRules.RuleVersion && r.StarsGained != 0)?.StarsGained > 0;
+    public bool ArrivedByWin(string format) => ArrivedByWin(RankedMatches(data, format), LadderFor(format).StarIndex);
+    // Whether a win brought the ladder to stars; a season reset or an ascension since the last move did not.
+    internal static bool ArrivedByWin(IEnumerable<LocalMatchRecord> ranked, int stars)
+    {
+        var last = ranked.Select(match => match.Ladder)
+            .LastOrDefault(r => r != null && r.LadderRuleVersion >= LadderRules.RuleVersion && r.StarsGained != 0);
+        return last != null && last.StarsGained > 0 && last.StarsAfter == stars;
+    }
     public LocalLadderReceipt LadderReceipt(string matchId) => Copy(data.Matches.SingleOrDefault(match => match.Id == matchId)?.Ladder);
 
     private static LadderPosition LadderOf(LocalProfileData profile) => FormatLadder(profile, StandardFormat);
@@ -367,7 +373,8 @@ public sealed partial class LocalProfile
 
     private static bool TryCalibrateLadder(LocalProfileData profile)
     {
-        if (profile.LadderCalibration != null || profile.Pending != null || profile.Ascensions.Any(row => row.Format == StandardFormat)) return false;
+        if (profile.LadderCalibration != null || profile.Pending != null || profile.Ascensions.Any(row => row.Format == StandardFormat)
+            || profile.Seasons.Any(season => season.Resets.Any(row => row.Format == StandardFormat))) return false;
         int legacy = LegacyPrefix(profile);
         if (legacy == 0 || LegacySeed(RankedMatches(profile).Take(legacy)).PlacementGames != LadderRules.PlacementLength) return false;
         var position = LadderOf(profile);
@@ -389,6 +396,7 @@ public sealed partial class LocalProfile
         try {
             ValidateCasual(profile);
             ValidateAscensions(profile);
+            ValidateSeasons(profile);
             ValidateLadderCore(profile, legendRating, StandardFormat);
             ValidateLadderCore(profile, 0, ClassicFormat);
             ValidateLadderCore(profile, 0, WildFormat);
@@ -431,11 +439,13 @@ public sealed partial class LocalProfile
         if (state?.HiddenRating == null)
             throw new InvalidOperationException("Missing ladder state.");
         var position = FormatLadder(profile, format);
-        if (state.LegendOne && !state.LegendReached) throw new InvalidOperationException("Legend #1 outside Legend.");
-        var ascensions = new HashSet<int>(profile.Ascensions.Where(row => row.Format == format).Select(row => row.MatchCount));
-        if (ascensions.Any(count => count < legacy)) throw new InvalidOperationException("Invalid ladder ascension.");
-        if (matches.Count == 0 && marker == null && ascensions.Count == 0 && Same(position, LadderRules.Fresh())) return;
+        var restarts = LadderRestarts(profile, format);
+        if (restarts.Any(row => row.MatchCount < legacy)) throw new InvalidOperationException("Invalid ladder restart.");
+        if (matches.Count == 0 && marker == null && restarts.Count == 0 && !state.LegendOne && Same(position, LadderRules.Fresh())) return;
         double? placementRating = null;
+        // Whether this climb was at Legend, before or after season resets; best = the season's best rank so far.
+        bool legend = expected.LegendReached;
+        int restart = 0, best = SeasonBest(matches.Take(legacy), expected.BestStarIndex);
         for (int i = legacy; i <= matches.Count; i++)
         {
             if (marker != null && marker.MatchCount == i) {
@@ -443,10 +453,18 @@ public sealed partial class LocalProfile
                 expected.PlacementGames = 0;
                 placementRating = null;
             }
-            if (ascensions.Contains(i)) {
-                if (!expected.LegendReached) throw new InvalidOperationException("A ladder can only ascend from Legend.");
+            for (; restart < restarts.Count && restarts[restart].MatchCount == i; restart++) {
+                var row = restarts[restart];
+                if (row.Season != null) {
+                    if (row.Season.BestStarIndex != best) throw new InvalidOperationException("Season reset does not match the season's best rank.");
+                    expected = SeasonRules.Reset(expected, best, row.Months);
+                    best = expected.BestStarIndex;
+                    continue;
+                }
+                if (!legend) throw new InvalidOperationException("A ladder can only ascend from Legend.");
                 expected = LadderRules.Fresh();
                 placementRating = null;
+                legend = false;
             }
             if (i == matches.Count) break;
             var match = matches[i];
@@ -474,8 +492,11 @@ public sealed partial class LocalProfile
                 || !FloorIds(replay.FloorsReached).SequenceEqual(r.FloorsReached))
                 throw new InvalidOperationException("Ladder receipt does not follow the rules.");
             expected = ReceiptPosition(r, before: false);
+            legend |= expected.LegendReached;
+            best = Math.Max(best, expected.BestStarIndex);
         }
-        if ((legacy == matches.Count && marker == null && ascensions.Count == 0) || !Same(position, expected))
+        if (state.LegendOne && !legend) throw new InvalidOperationException("Legend #1 outside Legend.");
+        if ((legacy == matches.Count && marker == null && restarts.Count == 0) || !Same(position, expected))
             throw new InvalidOperationException("Ladder state does not match the last receipt/calibration.");
     }
 

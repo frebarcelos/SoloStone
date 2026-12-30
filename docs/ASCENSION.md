@@ -2,7 +2,7 @@
 
 Reaching Legend #1 on a ladder unlocks **Ascend** for that ladder. Ascending sends it back to Bronze 10, one ascension
 level up, where its opponents play stronger. It is always the player's choice: a player may stay at Legend, and having
-held #1 once keeps the choice open for that climb. Gold, packs, cards, rank rewards and match history stay, and rank
+held #1 once keeps the choice open for that climb, also after a month ends ([SEASONS.md](SEASONS.md)). Gold, packs, cards, rank rewards and match history stay, and rank
 rewards are still paid once per save.
 
 Each ladder (Standard, Wild, Classic, the Classic era through The Grand Tournament) has its own level. Casual and Arena

@@ -33,6 +33,9 @@ internal static class SelectedProfile
             // first commit. Catalog saves already got it in ProfileCatalog.Create; an existing file never does.
             profile.GrantWelcomeIfNew();
             profile.RecoverInterrupted();
+            // A season that cannot start must not keep the save closed: the next launch tries again.
+            try { profile.StartSeason(DateTime.Now); }
+            catch (Exception error) { LocalProfileBackups.Log?.Invoke("RANKED_SEASON not started: " + error); }
 #endif
             return profile;
         }

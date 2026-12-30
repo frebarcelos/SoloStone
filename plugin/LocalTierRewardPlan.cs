@@ -28,7 +28,8 @@ internal sealed class LocalTierRewardPlan
             string beat = string.IsNullOrEmpty(reward.OpponentName) ? null
                 : (reward.MilestoneId == "legend:1" ? "You dethroned " : "You beat ") + reward.OpponentName;
             var plan = new LocalTierRewardPlan { MilestoneId = reward.MilestoneId, Title = name, Subtitle = beat,
-                Header = beat == null ? name + " reached" : beat + " to reach " + name };
+                Header = SeasonRules.Title(reward.MilestoneId) ?? (beat == null ? name + " reached" : beat + " to reach " + name) };
+            plan.Captions.AddRange(reward.Notes);
             if (reward.MilestoneId == "floor:diamond-5")
             {
                 const string wall = "From here, nobody goes easy on you.";
@@ -60,7 +61,8 @@ internal sealed class LocalTierRewardPlan
                             throw new ArgumentException("Invalid milestone card back id.", nameof(rewards));
                         if (isRealCardBack(back))
                             plan.Tiles.Add(new LocalTierRewardTile { Kind = LocalTierRewardTileKind.CardBack, Id = back, Count = grant.Count });
-                        else plan.Captions.Add("New card back: " + (LocalShop.LadderExclusiveCardBacks.FirstOrDefault(pair => pair.Value == back).Key ?? name));
+                        else plan.Captions.Add("New card back: " + (LocalShop.LadderExclusiveCardBacks.FirstOrDefault(pair => pair.Value == back).Key
+                            ?? SeasonRules.BackName(back) ?? name));
                         break;
                     case LocalTierGrantKind.DeckKit:
                         plan.Captions.Add("Deck kit: claim a ready-made deck in the Shop"); break;

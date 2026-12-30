@@ -53,37 +53,14 @@ Left over:
 
 ## Ranked seasons (decided 2026-12-23)
 
-Today there is no season: each ladder is one climb that never resets, and rank rewards are paid once per profile.
-
-- **Season = calendar month** on the player's computer. On the first launch in a new month, each ladder the player has
-  played resets. A clock moved back never undoes a season; nothing checks the clock (saves are the player's own).
-- **2015-style reset.** In 2015 every player went back to rank 25 and got one star per rank above 25 reached in the
-  previous season, so a Legend player started at rank 16, about 26% of the climb. On SoloStone's 150-star ladder the new
-  position is the previous season's best star index times 25/95, rounded down: Legend starts at Silver 7, Diamond 5 at
-  Silver 9, Gold 10 at Bronze 5. The season-start star multiplier from the hidden rating stays. A month with no games
-  resets again from where the player stands, as in 2015.
-- **Season chest**, per ladder played that month, by the best rank of the month: gold and packs of that format.
-  Proposed: Bronze 50 gold; Silver 75 and 1 pack; Gold 100 and 1; Platinum 150 and 2; Diamond 200 and 2; Legend 300
-  and 3. **Open:** the owner confirms these amounts.
-- **Card back of the month.** Each season has a card back from a rotation of old ranked-season backs that the shop does
-  not sell (for example Maraad, Lunar, Cupcake, Darkspear, Highmaul). Reaching Legend on any ladder that month grants it.
-- **A card back per ladder on its first Legend.** Standard keeps its Legend back. Proposed: Classic Darnassus, Wild
-  Zul'Drak, Classic through the League of Explorers Shaman Thrall (the December 2015 season back). These leave the
-  monthly rotation. Players already at Legend on those ladders get theirs on the next launch. **Open:** the owner
-  confirms the three backs.
-- **Rank milestones** (Silver 10 up to Legend) stay paid once per profile.
-- **Save:** a new schema version. The current month counts as the first season; the first reset happens in the next month. The
-  ladder validator replays each reset from a season record, as it replays the calibration marker today, and every
-  granted card back, gold and pack still traces to a receipt. New-season, chest and card back notices use the existing
-  reward display.
-
-Card back ids come from the Hearthstone wiki's card back list, never from client data.
+**Built 2026-12-30** with save V27; not yet tested in the game. The rules, amounts and card backs are in
+[SEASONS.md](SEASONS.md).
 
 ## Bringing in the original project's changes
 
 The original project has moved on (165 commits on 2026-12-30). Bringing them in needs a save migration first: this version's
-save schemas V23 to V26 (the Classic era, the Kraken Standard, Ascension and the Kraken packs) mean something else there, and the original is at V35. Our formats
-must move above its version, with a migration that recognises the V26 saves of this version, tested on copies of real saves.
+save schemas V23 to V27 (the Classic era, the Kraken Standard, Ascension, the Kraken packs and seasons) mean something else there, and the original is at V35. Our formats
+must move above its version, with a migration that recognises the V27 saves of this version, tested on copies of real saves.
 
 ## Later: new hero cards built on existing cards
 

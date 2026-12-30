@@ -98,6 +98,14 @@ public sealed partial class LocalProfile
 
     private static List<LocalTierReward> SettleMilestones(LocalProfileData next, LocalMatchRecord match)
     {
+        var rewards = SettleRankMilestones(next, match);
+        var back = SettleSeasonBack(next, match);
+        if (back != null) rewards.Add(back);
+        return rewards;
+    }
+
+    private static List<LocalTierReward> SettleRankMilestones(LocalProfileData next, LocalMatchRecord match)
+    {
         var context = new MatchMilestoneContext(next, match);
         int? legendNumber = LegendNumberAfter(next, match);
         if (legendNumber == 1) LadderStateOf(next, LadderFormat(match.Mode)).LegendOne = true;   // Ascend is now open
@@ -122,6 +130,7 @@ public sealed partial class LocalProfile
                     else if (format == ClassicTgtFormat) next.ClassicTgtLegendDeck = legendDeck;
                     else next.ClassicLegendDeck = legendDeck;
                     receipt.Grants.Add(new LocalTierGrant { Kind = LocalTierGrantKind.LegendDeck, Ref = prefix + "legend", Count = 1 });
+                    GrantSeasonBack(next, receipt, SeasonRules.FirstLegendBack(format).Value);
                 }
                 paid.Add(receipt);
             }
@@ -159,14 +168,18 @@ public sealed partial class LocalProfile
             var ladder = match.Ladder;
             if (ladder?.FloorsReached == null || match.TierRewards == null)
                 throw new InvalidOperationException("Missing " + name + " ranked receipt.");
-            // A climb after an ascension passes floors that are already paid.
+            var tiers = match.TierRewards.Where(row => !SeasonRules.IsBackId(row.MilestoneId)).ToArray();
+            // A climb after an ascension or a season reset passes floors that are already paid.
             var expected = ladder.FloorsReached.Select(id => prefix + id)
                 .Concat(ladder.LegendReached ? new[] { prefix + "legend" } : Array.Empty<string>()).Where(id => !floors.Contains(id)).ToList();
-            if (!expected.SequenceEqual(match.TierRewards.Select(t => t.MilestoneId)))
+            if (!expected.SequenceEqual(tiers.Select(t => t.MilestoneId)))
                 throw new InvalidOperationException(name + " milestone receipt disagrees with the rank change.");
-            foreach (var tier in match.TierRewards) {
+            foreach (var tier in tiers) {
                 bool legend = tier.MilestoneId == prefix + "legend";
-                if (!tier.FirstTime || tier.Grants.Count != (legend ? 3 : 2) ||
+                // First Legend also pays the ladder's card back, unless it was owned or the receipt is older than seasons.
+                int backs = legend ? tier.Grants.Count(g => g.Kind == LocalTierGrantKind.CardBack
+                    && g.Ref == SeasonRules.FirstLegendBack(format).Value.ToString(CultureInfo.InvariantCulture) && g.Count == 1) : 0;
+                if (!tier.FirstTime || backs > 1 || tier.Grants.Count != (legend ? 3 : 2) + backs ||
                     !tier.Grants.Any(g => g.Kind == LocalTierGrantKind.Gold && g.Ref == "gold" && g.Count == ClassicMilestoneGold) ||
                     !tier.Grants.Any(g => g.Kind == LocalTierGrantKind.Pack && g.Ref == packType && g.Count == 1) ||
                     legend && !tier.Grants.Any(g => g.Kind == LocalTierGrantKind.LegendDeck && g.Ref == prefix + "legend" && g.Count == 1))
