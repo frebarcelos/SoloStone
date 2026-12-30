@@ -79,6 +79,7 @@ internal static class NativeGameplayRank
             var translated = new MedalInfoTranslator(packet);
             var current = translated.GetCurrentMedal(format);
             if (!translated.IsDisplayable() || !current.IsValid()) return;
+            if (__instance.GetSide() == Player.Side.OPPOSING) NativeAscensionBadge.MarkOpponent(current);
             __result = translated;
             log?.LogInfo("GAMEPLAY_MEDAL match=" + pending.Id + " side=" + __instance.GetSide()
                 + " league=" + current.leagueId + " level=" + current.starLevel + " legend=" + current.legendIndex

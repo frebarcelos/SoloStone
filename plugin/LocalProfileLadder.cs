@@ -40,6 +40,64 @@ public sealed partial class LocalProfile
         : format == ClassicTgtFormat ? ClassicTgtLegendNumber : null;
     internal double? PlacementRatingFor(string format) => format == ClassicFormat ? ClassicPlacementRating : format == WildFormat ? WildPlacementRating
         : format == ClassicTgtFormat ? ClassicTgtPlacementRating : PlacementRating;
+    // The ladders a player can climb, in menu order.
+    internal static readonly IReadOnlyList<string> LadderFormats = Array.AsReadOnly(new[] { StandardFormat, WildFormat, ClassicFormat, ClassicTgtFormat });
+    internal const string LegendOneMilestone = "legend:1";
+
+    // Ascension (owner 2026-12-23): reaching Legend #1 lets the player send that ladder back to Bronze 10, one level up,
+    // where its NPCs play stronger. It is always the player's choice, and collection, rewards and history stay.
+    public int AscensionLevel(string format) => data.Ascensions.Count(row => row.Format == format);
+    // The save's difficulty as this ladder plays it. Casual and Arena keep the plain setting.
+    public string NpcDifficultyFor(string format) => NpcDifficultyIds.At(NpcDifficulty, AscensionLevel(format));
+    public bool ReachedLegendOne(string format)
+    {
+        var ladder = LadderFor(format);
+        if (!ladder.LegendReached) return false;
+        return LadderStateOf(data, format)?.LegendOne == true || LegendNumberAt(ladder.Rating, RankedMatches(data, format).Count) == 1;
+    }
+    internal bool JustAscended(string format) => JustAscended(data, format);
+    public bool CanAscend(string format) => LadderFormats.Contains(format) && data.Pending == null && data.PendingRewardPresentationId == null
+        && ReachedLegendOne(format);
+
+    public void Ascend(string format)
+    {
+        if (!CanAscend(format)) throw new InvalidOperationException("This ladder cannot ascend now.");
+        var next = Snapshot();
+        var fresh = LadderRules.Fresh();
+        var state = StoreLadder(next, format, fresh);
+        state.LegendOne = false;
+        next.Ascensions.Add(new LocalLadderAscension { Format = format, MatchCount = RankedMatches(next, format).Count,
+            Utc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) });
+        Commit(next);
+        Backup("ascend");
+    }
+
+    private static LocalLadderState StoreLadder(LocalProfileData next, string format, LadderPosition position)
+    {
+        var state = LadderStateOf(next, format) ?? new LocalLadderState();
+        state.StarIndex = position.StarIndex; state.BestStarIndex = position.BestStarIndex; state.Multiplier = position.Multiplier;
+        state.StreakWins = position.StreakWins; state.PlacementGames = position.PlacementGames; state.HiddenRating = position.Rating;
+        state.LegendReached = position.LegendReached;
+        if (format == ClassicFormat) { next.ClassicLadderState = state; next.ClassicLadderRuleVersion = LadderRules.RuleVersion; }
+        else if (format == WildFormat) { next.WildLadderState = state; next.WildLadderRuleVersion = LadderRules.RuleVersion; }
+        else if (format == ClassicTgtFormat) { next.ClassicTgtLadderState = state; next.ClassicTgtLadderRuleVersion = LadderRules.RuleVersion; }
+        else { next.LadderState = state; next.LadderRuleVersion = LadderRules.RuleVersion; }
+        return state;
+    }
+
+    private static void ValidateAscensions(LocalProfileData profile)
+    {
+        if (profile.Ascensions == null || profile.Ascensions.Any(row => row == null || !LadderFormats.Contains(row.Format) || !ValidDate(row.Utc, true)))
+            throw new InvalidOperationException("Invalid ladder ascension.");
+        foreach (var rows in profile.Ascensions.GroupBy(row => row.Format)) {
+            int count = RankedMatches(profile, rows.Key).Count, last = -1;
+            foreach (var row in rows) {
+                if (row.MatchCount <= last || row.MatchCount > count) throw new InvalidOperationException("Invalid ladder ascension.");
+                last = row.MatchCount;
+            }
+        }
+    }
+
     public bool LadderArrivedByWin => ArrivedByWin(StandardFormat);
     public bool ArrivedByWin(bool classic) => ArrivedByWin(classic ? ClassicFormat : StandardFormat);
     public bool ArrivedByWin(string format) => RankedMatches(data, format).Select(match => match.Ladder)
@@ -264,8 +322,14 @@ public sealed partial class LocalProfile
 
     private static double? PreviousPlacementRating(LocalProfileData profile, LadderPosition before, string format = StandardFormat) =>
         before.PlacementGames < LadderRules.PlacementLength
-            ? RankedMatches(profile, format).LastOrDefault()?.Ladder?.PlacementRatingAfter
+            && !JustAscended(profile, format) ? RankedMatches(profile, format).LastOrDefault()?.Ladder?.PlacementRatingAfter
             : null;
+    // The newest ranked match belongs to the climb before the ascension.
+    private static bool JustAscended(LocalProfileData profile, string format)
+    {
+        var last = profile.Ascensions.LastOrDefault(row => row.Format == format);
+        return last != null && last.MatchCount == RankedMatches(profile, format).Count;
+    }
 
     private static LocalPlacementOpponent Copy(LocalPlacementOpponent placement) => placement == null ? null :
         new LocalPlacementOpponent { NpcId = placement.NpcId, DeckId = placement.DeckId, Rating = placement.Rating };
@@ -279,17 +343,12 @@ public sealed partial class LocalProfile
         // A legacy opponent has no rating. Each Elo calculation treats it as equally rated to the player.
         if (opponentRating == null && placementRating.HasValue && match.PlacementOpponent == null)
             match.PlacementOpponent = new LocalPlacementOpponent { Rating = placementRating.Value };
+        opponentRating = LadderOpponentRating(match, before.StarIndex, before.Rating, opponentRating);
+        double? legendK = before.LegendReached ? LadderRules.LegendK : (double?)null;
         var step = LadderRules.Apply(before, LadderRules.Outcome(result), opponentRating ?? before.Rating, GrindTiers.Find(match.GrindTier).Ladder,
-            placementRating, match.PlacementOpponent?.Rating);
+            placementRating, match.PlacementOpponent?.Rating, legendK ?? LadderRules.SettledK);
         var after = step.After;
-        var state = LadderStateOf(next, format) ?? new LocalLadderState();
-        state.StarIndex = after.StarIndex; state.BestStarIndex = after.BestStarIndex; state.Multiplier = after.Multiplier;
-        state.StreakWins = after.StreakWins; state.PlacementGames = after.PlacementGames; state.HiddenRating = after.Rating;
-        state.LegendReached = after.LegendReached;
-        if (format == ClassicFormat) { next.ClassicLadderState = state; next.ClassicLadderRuleVersion = LadderRules.RuleVersion; }
-        else if (format == WildFormat) { next.WildLadderState = state; next.WildLadderRuleVersion = LadderRules.RuleVersion; }
-        else if (format == ClassicTgtFormat) { next.ClassicTgtLadderState = state; next.ClassicTgtLadderRuleVersion = LadderRules.RuleVersion; }
-        else { next.LadderState = state; next.LadderRuleVersion = LadderRules.RuleVersion; }
+        StoreLadder(next, format, after);
         return new LocalLadderReceipt {
             LadderRuleVersion = LadderRules.RuleVersion, Outcome = step.Outcome.ToString(),
             StarsBefore = before.StarIndex, StarsAfter = after.StarIndex, BestBefore = before.BestStarIndex, BestAfter = after.BestStarIndex,
@@ -297,7 +356,7 @@ public sealed partial class LocalProfile
             StreakBefore = before.StreakWins, StreakAfter = after.StreakWins,
             PlacementBefore = before.PlacementGames, PlacementAfter = after.PlacementGames,
             RatingBefore = before.Rating, RatingAfter = after.Rating, OpponentRating = step.OpponentRating,
-            PlacementRatingAfter = step.PlacementRatingAfter,
+            PlacementRatingAfter = step.PlacementRatingAfter, LegendK = legendK,
             StreakBonus = step.StreakBonus, StoppedAtDiamondFive = step.StoppedAtDiamondFive, LegendReached = step.LegendReachedNow,
             FloorsReached = FloorIds(step.FloorsReached)
         };
@@ -308,7 +367,7 @@ public sealed partial class LocalProfile
 
     private static bool TryCalibrateLadder(LocalProfileData profile)
     {
-        if (profile.LadderCalibration != null || profile.Pending != null) return false;
+        if (profile.LadderCalibration != null || profile.Pending != null || profile.Ascensions.Any(row => row.Format == StandardFormat)) return false;
         int legacy = LegacyPrefix(profile);
         if (legacy == 0 || LegacySeed(RankedMatches(profile).Take(legacy)).PlacementGames != LadderRules.PlacementLength) return false;
         var position = LadderOf(profile);
@@ -329,6 +388,7 @@ public sealed partial class LocalProfile
     {
         try {
             ValidateCasual(profile);
+            ValidateAscensions(profile);
             ValidateLadderCore(profile, legendRating, StandardFormat);
             ValidateLadderCore(profile, 0, ClassicFormat);
             ValidateLadderCore(profile, 0, WildFormat);
@@ -371,13 +431,21 @@ public sealed partial class LocalProfile
         if (state?.HiddenRating == null)
             throw new InvalidOperationException("Missing ladder state.");
         var position = FormatLadder(profile, format);
-        if (matches.Count == 0 && marker == null && Same(position, LadderRules.Fresh())) return;
+        if (state.LegendOne && !state.LegendReached) throw new InvalidOperationException("Legend #1 outside Legend.");
+        var ascensions = new HashSet<int>(profile.Ascensions.Where(row => row.Format == format).Select(row => row.MatchCount));
+        if (ascensions.Any(count => count < legacy)) throw new InvalidOperationException("Invalid ladder ascension.");
+        if (matches.Count == 0 && marker == null && ascensions.Count == 0 && Same(position, LadderRules.Fresh())) return;
         double? placementRating = null;
         for (int i = legacy; i <= matches.Count; i++)
         {
             if (marker != null && marker.MatchCount == i) {
                 expected.Rating = LadderRules.StartRating;
                 expected.PlacementGames = 0;
+                placementRating = null;
+            }
+            if (ascensions.Contains(i)) {
+                if (!expected.LegendReached) throw new InvalidOperationException("A ladder can only ascend from Legend.");
+                expected = LadderRules.Fresh();
                 placementRating = null;
             }
             if (i == matches.Count) break;
@@ -387,6 +455,7 @@ public sealed partial class LocalProfile
                 || r.FloorsReached == null || r.StarsGained != r.StarsAfter - r.StarsBefore
                 || r.RatingBefore == null || r.RatingAfter == null || r.OpponentRating == null
                 || double.IsNaN(r.OpponentRating.Value) || double.IsInfinity(r.OpponentRating.Value)
+                || (r.LegendK.HasValue && r.StarsBefore != LadderRules.LegendIndex)
                 || !Same(expected, ReceiptPosition(r, before: true), i == legacy && marker?.MatchCount != i ? RatingTolerance : 0))
                 throw new InvalidOperationException("Invalid ladder receipt.");
             var placement = match.PlacementOpponent;
@@ -395,7 +464,7 @@ public sealed partial class LocalProfile
             if (placement != null && placement.NpcId == null && (placement.Rating != placementRating || r.OpponentRating != r.RatingBefore))
                 throw new InvalidOperationException("Invalid unrated placement opponent.");
             var replay = LadderRules.Apply(ReceiptPosition(r, before: true), LadderRules.Outcome(match.Result), r.OpponentRating.Value,
-                GrindTiers.Find(match.GrindTier).Ladder, placementRating, placement?.Rating);
+                GrindTiers.Find(match.GrindTier).Ladder, placementRating, placement?.Rating, r.LegendK ?? LadderRules.SettledK);
             if (replay.PlacementRatingAfter.HasValue != r.PlacementRatingAfter.HasValue
                 || r.PlacementRatingAfter.HasValue && !(Math.Abs(replay.PlacementRatingAfter.Value - r.PlacementRatingAfter.Value) <= RatingTolerance))
                 throw new InvalidOperationException("Invalid placement rating.");
@@ -406,7 +475,7 @@ public sealed partial class LocalProfile
                 throw new InvalidOperationException("Ladder receipt does not follow the rules.");
             expected = ReceiptPosition(r, before: false);
         }
-        if ((legacy == matches.Count && marker == null) || !Same(position, expected))
+        if ((legacy == matches.Count && marker == null && ascensions.Count == 0) || !Same(position, expected))
             throw new InvalidOperationException("Ladder state does not match the last receipt/calibration.");
     }
 
@@ -423,7 +492,8 @@ public sealed partial class LocalProfile
         StreakBefore = r.StreakBefore, StreakAfter = r.StreakAfter, RatingBefore = r.RatingBefore, RatingAfter = r.RatingAfter,
         StarsGained = r.StarsGained, FloorsReached = r.FloorsReached?.ToList(), LegendReached = r.LegendReached, LadderRuleVersion = r.LadderRuleVersion,
         Outcome = r.Outcome, BestBefore = r.BestBefore, BestAfter = r.BestAfter, PlacementBefore = r.PlacementBefore, PlacementAfter = r.PlacementAfter,
-        OpponentRating = r.OpponentRating, PlacementRatingAfter = r.PlacementRatingAfter, StreakBonus = r.StreakBonus, StoppedAtDiamondFive = r.StoppedAtDiamondFive
+        OpponentRating = r.OpponentRating, PlacementRatingAfter = r.PlacementRatingAfter, StreakBonus = r.StreakBonus, StoppedAtDiamondFive = r.StoppedAtDiamondFive,
+        LegendK = r.LegendK
     };
 
     private static List<string> FloorIds(IEnumerable<int> floors) => floors.Select(floor => floor.ToString(CultureInfo.InvariantCulture)).ToList();

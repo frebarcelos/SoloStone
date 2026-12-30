@@ -32,6 +32,7 @@ internal static class DifficultySuite
         Rematch(mm);
         CoreQueueRules(mm);
         DisplayCap();
+        Ascension(mm);
         RealResolver();
         Casual();
         Console.WriteLine("difficulty suite passed");
@@ -277,6 +278,48 @@ internal static class DifficultySuite
                 Program.Require(level.DisplayRating(npc, LadderRules.LegendIndex - 1, LadderRules.RatingForIndex(LadderRules.LegendIndex - 1)) < legend,
                     level.Id + " never shows a Diamond player a Legend rating (npc " + npc + ")");
         Program.Require(NpcDifficulties.Medium.DisplayRating(legend + 50, LadderRules.LegendIndex, legend + 10) >= legend, "Legend players still see Legend");
+    }
+
+    // An ascension level is a small step up on every setting: opponents closer to Hard, then past it.
+    private static void Ascension(LadderMatchmaker mm)
+    {
+        Program.Require(NpcDifficulties.Find("medium@3").ShiftStars == 15 && NpcDifficulties.Find("easy@10").ShiftStars == 10
+            && NpcDifficulties.Find("hard@10").ShiftStars == -50 && NpcDifficulties.Find("medium@3").Ascension == 3, "five stars a level");
+        Program.Require(NpcDifficulties.Find("medium@6").IsHard && !NpcDifficulties.Find("medium@7").IsHard, "Medium meets Hard at level 6");
+        var tiers = mm.World.Catalogs.Skills.Tiers;
+        foreach (string id in new[] { "easy", "medium", "hard" })
+        {
+            var levels = Enumerable.Range(0, NpcDifficultyIds.MaxAscension + 1).Select(n => NpcDifficulties.Find(NpcDifficultyIds.At(id, n))).ToArray();
+            foreach (int star in new[] { 0, 60, 120, 140 })
+            {
+                var means = levels.Select(level => Enumerable.Range(0, 60).Average(i =>
+                    mm.Choose(new MatchRequest(Profile + 9, i, star, LadderRules.RatingForIndex(star), null, null, level)).Target)).ToArray();
+                for (int n = 1; n < means.Length; n++)
+                    Program.Require(Math.Abs(means[n] - means[n - 1] - 20) < .001, id + " level " + n + " raises the target 20 rating at star " + star);
+            }
+            for (int n = 1; n < levels.Length; n++)
+                foreach (var tier in tiers)
+                {
+                    var was = levels[n - 1].Apply(tier, tiers[0], levels[n - 1].LadderPosition(60));
+                    var now = levels[n].Apply(tier, tiers[0], levels[n].LadderPosition(60));
+                    Program.Require(now.Temperature <= was.Temperature + 1e-9 && now.Budget.PlanNodes >= was.Budget.PlanNodes
+                        && now.Mistakes.Sum(m => m.Chance) <= was.Mistakes.Sum(m => m.Chance) + 1e-9, id + " level " + n + " " + tier.Id + " never plays worse");
+                }
+        }
+        var elite = tiers[tiers.Count - 1];
+        var top = NpcDifficulties.Find("hard@10");
+        Program.Require(tiers.All(t => top.Apply(t, tiers[0], 0).Budget.PlanNodes <= elite.Budget.PlanNodes), "no level searches past the elite tier");
+        Program.Require(new MatchRequest(1, 0, 150, 1700, null, null, top).DeckBand == LadderBand.Legend
+            && new MatchRequest(1, 0, 0, 1400, null, null, top).DeckBand == LadderBand.Silver, "better decks appear earlier");
+        // Legend: the opponents average out beside the player, whatever the setting, so winning over half moves the player up.
+        foreach (string id in new[] { "easy", "medium", "medium@3", "medium@9", "hard@5", "hard@10" })
+            foreach (double rating in new[] { 1620.0, 1720, 1820 })
+            {
+                double near = Enumerable.Range(0, 200).Average(i => {
+                    var e = mm.Next(new MatchRequest(Profile + 10, i, 150, rating, null, null, NpcDifficulties.Find(id)));
+                    return e.Level.DisplayRating(e.Rating, 150, rating); });
+                Program.Require(Math.Abs(near - rating) < 30, id + " Legend opponents centre on the player at " + rating + ": " + near);
+            }
     }
 
     // The REAL client resolver (IsReferencedDeck, not "everything referenced"): a Core-step deck is served only once Begin names it.

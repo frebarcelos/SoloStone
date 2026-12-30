@@ -416,6 +416,8 @@ internal static class NativeOptionsPanels
                     AddPlank(panel, reset, 1, "pace", NativeOptionsPaceText.Id, NativeOptionsPaceText.ObjectName, NativeOptionsPace.Attach, NativeOptionsPace.Sync, NativeOptionsPace.Wanted);
                 if (NativeOptionsDifficulty.Available)
                     AddPlank(panel, reset, 1, "difficulty", NativeOptionsDifficulty.Id, NativeOptionsDifficulty.ObjectName, NativeOptionsDifficulty.Attach, NativeOptionsDifficulty.Sync, NativeOptionsDifficulty.Wanted);
+                if (NativeOptionsAscension.Available)
+                    AddPlank(panel, reset, 1, "ascension", NativeOptionsAscension.Id, NativeOptionsAscension.ObjectName, NativeOptionsAscension.Attach, NativeOptionsAscension.Sync, NativeOptionsAscension.Wanted);
                 if (NativeOptionsCustomFormat.Available)
                     AddPlank(panel, reset, 1, "customFormat", NativeOptionsCustomFormat.Id, NativeOptionsCustomFormat.ObjectName, NativeOptionsCustomFormat.Attach, NativeOptionsCustomFormat.Sync, NativeOptionsCustomFormat.Wanted);
                 if (NativeLanguageOption.Available)

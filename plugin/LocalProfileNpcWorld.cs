@@ -9,6 +9,7 @@ public sealed partial class LocalProfile
         NpcLegendNumber = NpcWorldRuntime.LegendNumber;
         NpcLegendTopRating = matchIndex => NpcWorldRuntime.Legend?.FieldRating(1, matchIndex) ?? NpcPopulationRules.LegendCap;
         NpcChallengers = milestoneId => NpcWorldRuntime.World == null ? null : NpcWorldRuntime.ChallengersFor(milestoneId);
+        NpcShownRating = (difficulty, rating, stars, playerRating) => NpcDifficulties.Find(difficulty).DisplayRating(rating, stars, playerRating);
         NpcDisplayName = npcId => NpcWorldRuntime.World?.Find(npcId)?.DisplayName;
     }
 

@@ -125,7 +125,7 @@ static partial class ProfileMenuRuntimeHarness
         private readonly List<Action> beforeLayout = new();
         private readonly Dictionary<PegUIElement, string> controls = new();
         private readonly HashSet<PegUIElement> selectedControls = new();
-        private bool wizard, pacePage, difficultyPage, formatPage, startup = false, loading = false, ownsNativeDialog = true, editing;
+        private bool wizard, pacePage, difficultyPage, ascensionPage, formatPage, startup = false, loading = false, ownsNativeDialog = true, editing;
         // The Custom Formats pages (#221): Build reads only whether the editor is open and whether it edits a new format.
         private sealed class FormatDraft { internal bool IsNew = true; }
         private FormatDraft formatDraft;
@@ -163,6 +163,7 @@ static partial class ProfileMenuRuntimeHarness
         private void BuildSlots(bool kit) => AddRows();
         private void BuildWizard(bool kit) => AddRows();
         private void BuildDifficulty(bool kit) => BuildPace(kit);
+        private void BuildAscension(bool kit) => BuildPace(kit);
         private void BuildFormats(bool kit) => BuildPace(kit);
         private void BuildFormatEditor(bool kit) => AddRows();
         private void BuildPace(bool kit) { AddRows(); AddPaceRows(); }

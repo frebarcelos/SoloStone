@@ -26,6 +26,20 @@ public sealed partial class LocalProfile
         return LegendNumberAt(match.Ladder.RatingAfter.Value, RankedMatches(next, format).Count + 1);
     }
 
+    // The rating a Legend player's opponent counts as. On a shifted difficulty (Easy, Medium, an ascended ladder) the opponent
+    // is shown beside the player, so it is also scored there: with its real rating, below the whole Legend field, the
+    // player's rating stopped just above it and #1 could not be reached. Null = the real rating.
+    internal static Func<string, double, int, double, double> NpcShownRating;   // (difficulty, rating, player stars, player rating)
+
+    private static double? LadderOpponentRating(LocalMatchRecord match, int starsBefore, double ratingBefore, double? rating)
+    {
+        if (!rating.HasValue || match.NpcDifficulty == null || starsBefore < LadderRules.LegendIndex) return rating;
+        try {
+            double? shown = NpcShownRating?.Invoke(match.NpcDifficulty, rating.Value, starsBefore, ratingBefore);
+            return shown.HasValue && !double.IsNaN(shown.Value) && !double.IsInfinity(shown.Value) ? shown : rating;
+        } catch (Exception) { return rating; }
+    }
+
     private static int? LegendNumberAt(double rating, int matchCount)
     {
         try {
@@ -85,6 +99,8 @@ public sealed partial class LocalProfile
     private static List<LocalTierReward> SettleMilestones(LocalProfileData next, LocalMatchRecord match)
     {
         var context = new MatchMilestoneContext(next, match);
+        int? legendNumber = LegendNumberAfter(next, match);
+        if (legendNumber == 1) LadderStateOf(next, LadderFormat(match.Mode)).LegendOne = true;   // Ascend is now open
         if (CasualRules.IsSideRanked(match.Mode)) {
             string format = LadderFormat(match.Mode);
             string prefix = SideMilestonePrefix(format);
@@ -112,7 +128,7 @@ public sealed partial class LocalProfile
             return paid;
         }
         var rewards = LocalLadderMilestones.Evaluate(match.Ladder.StarsBefore, match.Ladder.StarsAfter,
-            LegendNumberAfter(next, match), next.LadderState.FloorsRewarded, MilestoneCatalog.V1, context);
+            legendNumber, next.LadderState.FloorsRewarded, MilestoneCatalog.V1, context);
         if (match.Ladder.LadderRuleVersion >= 2) {
             // Ladder receipts store floor indices, omit Legend, and report only new best floors.
             var expected = match.Ladder.FloorsReached.Select(floor => MilestoneCatalog.V1.Milestones.Single(m =>
@@ -143,8 +159,9 @@ public sealed partial class LocalProfile
             var ladder = match.Ladder;
             if (ladder?.FloorsReached == null || match.TierRewards == null)
                 throw new InvalidOperationException("Missing " + name + " ranked receipt.");
+            // A climb after an ascension passes floors that are already paid.
             var expected = ladder.FloorsReached.Select(id => prefix + id)
-                .Concat(ladder.LegendReached ? new[] { prefix + "legend" } : Array.Empty<string>()).ToList();
+                .Concat(ladder.LegendReached ? new[] { prefix + "legend" } : Array.Empty<string>()).Where(id => !floors.Contains(id)).ToList();
             if (!expected.SequenceEqual(match.TierRewards.Select(t => t.MilestoneId)))
                 throw new InvalidOperationException(name + " milestone receipt disagrees with the rank change.");
             foreach (var tier in match.TierRewards) {

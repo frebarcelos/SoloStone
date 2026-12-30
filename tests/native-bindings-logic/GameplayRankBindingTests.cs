@@ -69,6 +69,8 @@ internal static class GameplayRankBindingTests
             && opponent.Packet.Rating == 1825 && opponent.Packet.Games == 2 && opponent.Packet.Wins == 0
             && opponent.Packet.PlayerLegendRating == 1860.696,
             "opponent Player.GetRank receives displayable pending-snapshot Legend #13 translator, numbered beside the Legend player");
+        Check(ReferenceEquals(NativeAscensionBadge.Marked, opponent.GetCurrentMedal(FormatType.FT_STANDARD)),
+            "the opponent's medal is marked, so the player's ascension badge is not written beside it");
         profile.Ladder.LegendReached = false;
         Check(Rank(new Player(Player.Side.OPPOSING), native).Packet.PlayerLegendRating == null,
             "a player outside Legend does not shift the opponent's number");
@@ -221,6 +223,7 @@ internal static class CasualRules
     internal static bool IsCasual(string mode) => mode == "Casual";
     internal static bool IsSideRanked(string mode) => mode == ClassicRanked || mode == WildRanked;
 }
+internal static class NativeAscensionBadge { internal static object Marked; internal static void MarkOpponent(object medal) => Marked = medal; }
 internal static class ArenaRules { internal static bool IsArena(string mode) => mode == "Arena"; }
 internal sealed class MatchRow { internal string Result; }
 internal sealed class LadderPosition { internal int StarIndex, BestStarIndex; internal double Rating; internal bool LegendReached; }

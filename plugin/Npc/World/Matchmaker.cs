@@ -31,10 +31,12 @@ public sealed class MatchRequest
     { ProfileSeed = profileSeed; MatchIndex = matchIndex; StarIndex = starIndex; HiddenRating = hiddenRating;
       LegendNumber = legendNumber; History = GoldenData.Copy(history); Difficulty = difficulty; }
     internal bool Shifted => Difficulty != null && !Difficulty.IsHard;
+    // Whether this match draws from the player's neighbourhood in the Legend field: on Hard, and on ladders raised beyond it.
+    internal bool LegendField => StarIndex >= LadderRules.LegendIndex && (!Shifted || Difficulty.ShiftStars < 0);
     // Easy/Medium: the shifted ladder position in stars (negative at the Core step); Hard: the star index.
     internal int Position => Shifted ? Difficulty.LadderPosition(StarIndex) : StarIndex;
     // The band whose decks this match draws: the shifted position's (Bronze at the Core step).
-    internal LadderBand DeckBand => NpcWorld.BandForStarIndex(Math.Max(0, Position));
+    internal LadderBand DeckBand => NpcWorld.BandForStarIndex(Math.Max(0, Math.Min(LadderRules.LegendIndex, Position)));
 }
 
 // Queue rules (spec "Matchmaker"); numbers live here so the climb sim and tests share them.
@@ -149,24 +151,30 @@ public sealed class LadderMatchmaker : IMatchmaker
         int index = request.StarIndex;
         // Easy/Medium (owner 2026-11-15): the target a player ShiftStars lower would get. Below Diamond 5 the hidden rating
         // minus the shift; from Diamond 5 (Legend included) the fixed field at the shifted position, never the Legend field.
+        // An ascended ladder can shift upward instead (negative shift): same rules, and Legend uses the Legend field, raised.
         if (request.Shifted)
         {
             if (index < LadderRules.DiamondFiveIndex)
                 return request.HiddenRating - Rules.BandOffset(NpcWorld.BandForStarIndex(index)) - request.Difficulty.ShiftRating
                     + rng.Gauss() * Rules.JitterSigma;
-            return LadderRules.RatingForIndex(Math.Max(0, request.Position)) + Rules.FieldOffset + rng.Gauss() * Rules.FieldJitterSigma;
+            if (!request.LegendField) return FieldTarget(request) + rng.Gauss() * Rules.FieldJitterSigma;
         }
         if (index < LadderRules.DiamondFiveIndex)
             return request.HiddenRating - Rules.BandOffset(NpcWorld.BandForStarIndex(index)) + rng.Gauss() * Rules.JitterSigma;
         if (index < LadderRules.LegendIndex)
             return LadderRules.RatingForIndex(index) + Rules.FieldOffset + rng.Gauss() * Rules.FieldJitterSigma;
         int count = Legend.Field(request.MatchIndex).Count;
-        if (count == 0) return LadderRules.RatingForIndex(LadderRules.LegendIndex) + Rules.FieldOffset;
+        double raise = request.Shifted ? -request.Difficulty.ShiftRating : 0;
+        if (count == 0) return LadderRules.RatingForIndex(LadderRules.LegendIndex) + Rules.FieldOffset + raise;
         int number = request.LegendNumber ?? Legend.LegendNumber(request.HiddenRating, request.MatchIndex);
         int spread = (int)Math.Round((rng.NextDouble() * 2 - 1) * Rules.LegendSpread);
         int position = Math.Max(1, Math.Min(count, number + spread));
-        return Legend.FieldRating(position, request.MatchIndex);
+        return Legend.FieldRating(position, request.MatchIndex) + raise;
     }
+
+    // Diamond 5 and up on a shifted ladder: the fixed field at the shifted position (above the Legend line when it shifts up).
+    private double FieldTarget(MatchRequest request) =>
+        LadderRules.BronzeRating + Math.Max(0, request.Position) * LadderRules.RatingPerStar + Rules.FieldOffset;
 
     // #52 targets for a reference player: Bronze-Silver ~65-70%, Gold-Plat ~55-60%, Diamond ~50-55%. See MatchmakerTuning.
     public static double BandOffset(LadderBand band) { return QueueRules.Default.BandOffset(band); }
@@ -229,7 +237,7 @@ public sealed class LadderMatchmaker : IMatchmaker
             DeckOption deck = chosen.Decks[deckRng.Pick(chosen.Decks.Select(d => d.Weight).ToArray())];
 
             string reason = request.StarIndex < LadderRules.DiamondFiveIndex ? "hidden-rating"
-                : request.StarIndex < LadderRules.LegendIndex || request.Shifted ? "fixed-field" : "legend-field";
+                : !request.LegendField ? "fixed-field" : "legend-field";
             var encounter = NpcDifficultyShaper.Shape(Encounter(chosen.Npc, deck.Deck, chosen.Rating, seed, reason),
                 request.Difficulty, request.Position, World, buildProfile);
             return new MatchPick(encounter, target, level, widened, bandRelaxed, regularDraw);
@@ -314,7 +322,7 @@ public sealed class LadderMatchmaker : IMatchmaker
         {
             if (index < LadderRules.DiamondFiveIndex)
                 return request.HiddenRating - Rules.BandOffset(NpcWorld.BandForStarIndex(index)) - request.Difficulty.ShiftRating - sigmas * Rules.JitterSigma;
-            return LadderRules.RatingForIndex(Math.Max(0, request.Position)) + Rules.FieldOffset - sigmas * Rules.FieldJitterSigma;
+            if (!request.LegendField) return FieldTarget(request) - sigmas * Rules.FieldJitterSigma;
         }
         if (index < LadderRules.DiamondFiveIndex)
             return request.HiddenRating - Rules.BandOffset(NpcWorld.BandForStarIndex(index)) - sigmas * Rules.JitterSigma;

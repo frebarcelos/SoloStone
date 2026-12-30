@@ -31,7 +31,13 @@ public sealed class LocalLadderState {
     public int StarIndex; public int Multiplier; public int StreakWins; public double? HiddenRating;
     public int PlacementGames; public int BestStarIndex; public bool LegendReached;
     public List<string> FloorsRewarded = new List<string>();
+    // V25: this climb reached Legend #1, so the ladder may ascend whenever the player likes, even after losing the place.
+    public bool LegendOne;
+    public bool ShouldSerializeLegendOne() => LegendOne;
 }
+// V25: one ascension of a ladder. The ladder restarted at Bronze 10 after MatchCount of its ranked matches; its level is the
+// number of these rows for its format.
+public sealed class LocalLadderAscension { public string Format; public int MatchCount; public string Utc; }
 public sealed class LocalCardTokens { public int Common; public int Rare; public int Epic; public int Legendary; }
 public sealed class LocalDeckKit { public string Id; public string MilestoneId; public int GoldCap; public long? RedeemedPurchaseSequence; }
 public sealed class LocalTrophy { public string Id; public string MilestoneId; public string MatchId; public string Utc; }
@@ -67,6 +73,9 @@ public sealed class LocalLadderReceipt {
     // Ladder rules (LadderRuleVersion >= 2, LocalProfileLadder.cs); FloorsReached holds floor star indices ("15" ... "135").
     public string Outcome; public int BestBefore; public int BestAfter; public int PlacementBefore; public int PlacementAfter;
     public double? OpponentRating; public bool StreakBonus; public bool StoppedAtDiamondFive;
+    // V25: the Legend rating step this match used (LadderRules.LegendK); absent on older receipts, which used SettledK.
+    public double? LegendK;
+    public bool ShouldSerializeLegendK() => LegendK.HasValue;
 }
 public sealed class LocalPurchaseCard { public string CardId; public int CountBefore; public int CountAfter; public int AcquiredBefore; }
 public sealed class LocalPurchaseGrants {

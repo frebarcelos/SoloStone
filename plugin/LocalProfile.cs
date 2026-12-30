@@ -353,6 +353,9 @@ public sealed class LocalProfileData
     public int LadderRuleVersion;
     public LocalLadderCalibration LadderCalibration;
     // #37 hidden Casual matchmaking rating; absent until the first Casual match settles (CasualRules).
+    // V25: every ascension of every ladder, oldest first.
+    public List<LocalLadderAscension> Ascensions = new List<LocalLadderAscension>();
+    public bool ShouldSerializeAscensions() => Ascensions != null && Ascensions.Count != 0;
     public LocalLadderState ClassicLadderState;
     public int ClassicLadderRuleVersion;
     public bool ShouldSerializeClassicLadderRuleVersion() => ClassicLadderRuleVersion != 0;
@@ -674,7 +677,10 @@ public sealed partial class LocalProfile : IDisposable
     // V24: the client's Standard is the Year of the Kraken (KrakenFormat, LocalDeck.IsKraken), which the V23 release
     // cannot read. Saved decks of today's Standard stay, and the client shows them as Wild decks. Every V23 save upgrades
     // with a .v23.bak backup.
-    private const int CurrentVersion = 24;
+    // V25: a ladder can ascend (Ascensions, LocalLadderState.LegendOne), a match can name an ascended difficulty ("medium@3")
+    // and Legend receipts store their rating step, none of which the V24 release can read. Every V24 save upgrades with a
+    // .v24.bak backup.
+    private const int CurrentVersion = 25;
     internal const int SaveVersion = CurrentVersion;
     internal const string ClassicFormat = "Classic";
     internal const string StandardFormat = "Standard";
@@ -877,7 +883,7 @@ public sealed partial class LocalProfile : IDisposable
 
     // Versions the constructor loads (older ones are upgraded in place). The startup preflight shares this so the two cannot drift.
     internal static bool IsSupportedVersion(int version) =>
-        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == 23 || version == CurrentVersion;
+        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == 23 || version == 24 || version == CurrentVersion;
 
     public LocalProfile(string path) : this(path, false) { }
 
@@ -934,6 +940,9 @@ public sealed partial class LocalProfile : IDisposable
                         throw new InvalidOperationException("V13 cannot contain pet state.");
                 }
                 if (upgrade) loaded.Version = CurrentVersion;
+                // The Standard ladder's Legend #1 reward shows that a save from before V25 already held the place.
+                if (fromVersion < 25 && loaded.LadderState?.LegendReached == true && loaded.LadderState.FloorsRewarded?.Contains(LegendOneMilestone) == true)
+                    loaded.LadderState.LegendOne = true;
                 var classicMigration = fromVersion < ClassicMigrationVersion ? MigrateClassicToV16(loaded) : Array.Empty<string>();
                 ValidateV14(loaded, profileOptions.AllCosmetics, profileOptions.LegendRating, profileOptions.AllDecks);
                 if (upgrade && !snapshot) {
@@ -1027,7 +1036,7 @@ public sealed partial class LocalProfile : IDisposable
         int firstPlayer = armedFirstPlayer ?? StableSeed.MatchFirstPlayer(seed); armedFirstPlayer = null;
         string npcDifficulty = armedNpcDifficulty; armedNpcDifficulty = null;
         if (npcDifficulty == NpcDifficultyIds.Hard || npcId == null) npcDifficulty = null;
-        if (npcDifficulty != null && !NpcDifficultyIds.IsSelectable(npcDifficulty)) throw new ArgumentException("Invalid NPC difficulty.");
+        if (npcDifficulty != null && !NpcDifficultyIds.IsMatchStamp(npcDifficulty)) throw new ArgumentException("Invalid NPC difficulty.");
         if (!ValidNpcFields(npcId, npcDeckId, npcRating)) throw new ArgumentException("Invalid NPC encounter.");
         if (mode != null && !CasualRules.IsSideRanked(mode) && !CasualRules.IsCasual(mode) && !ArenaRules.IsArena(mode)) throw new ArgumentException("Unknown match mode.");
         if (data.Pending != null) throw new InvalidOperationException("A local match is already pending.");
@@ -1179,7 +1188,8 @@ public sealed partial class LocalProfile : IDisposable
         if (old != null)
         {
             if (old.Result != result || old.Turns != turns || old.Conceded != conceded || !Same(old.RewardFacts, suppliedFacts)
-                || (old.Ladder?.OpponentRating != null && (opponentRating ?? old.NpcRating ?? old.Ladder.RatingBefore) != old.Ladder.OpponentRating)
+                || (old.Ladder?.OpponentRating != null && (opponentRating ?? old.NpcRating ?? old.Ladder.RatingBefore) != old.Ladder.OpponentRating
+                    && LadderOpponentRating(old, old.Ladder.StarsBefore, old.Ladder.RatingBefore ?? 0, opponentRating ?? old.NpcRating) != old.Ladder.OpponentRating)
                 || (old.Casual != null && (opponentRating ?? old.NpcRating ?? old.Casual.RatingBefore) != old.Casual.OpponentRating)
                 || (npcConceded.HasValue && (old.NpcConceded ?? false) != npcConceded.Value)
                 || (petXp != null && old.PetSmall.HasValue && (old.PetSmall != petXp.Small || old.PetMedium != petXp.Medium || old.PetLarge != petXp.Large))
@@ -2313,6 +2323,7 @@ public sealed partial class LocalProfile : IDisposable
         UnopenedPacks = data.UnopenedPacks.Select(Copy).ToList(),
         PackCounters = data.PackCounters.Select(Copy).ToList(),
         DustBalance = data.DustBalance, CraftSequence = data.CraftSequence, LastCraft = Copy(data.LastCraft),
+        Ascensions = data.Ascensions.Select(row => new LocalLadderAscension { Format = row.Format, MatchCount = row.MatchCount, Utc = row.Utc }).ToList(),
         LadderState = Copy(data.LadderState), LadderRuleVersion = data.LadderRuleVersion,
         ClassicLadderState = Copy(data.ClassicLadderState), ClassicLadderRuleVersion = data.ClassicLadderRuleVersion,
         ClassicLadderCalibration = data.ClassicLadderCalibration == null ? null : Clone(data.ClassicLadderCalibration),
@@ -2837,8 +2848,7 @@ public sealed partial class LocalProfile : IDisposable
             throw new InvalidOperationException("Invalid match coin snapshot.");
         if (!ValidNpcFields(match.NpcId, match.NpcDeckId, match.NpcRating)
             || (match.NpcConceded == true && (pending || match.Result != "Won" || match.Conceded)) || (pending && match.NpcConceded != null)
-            || (match.NpcDifficulty != null && (match.NpcId == null || match.NpcDifficulty == NpcDifficultyIds.Hard
-                || !NpcDifficultyIds.IsSelectable(match.NpcDifficulty))))
+            || (match.NpcDifficulty != null && (match.NpcId == null || !NpcDifficultyIds.IsMatchStamp(match.NpcDifficulty))))
             throw new InvalidOperationException("Invalid NPC encounter record.");
         var placement = match.PlacementOpponent;
         if (placement != null)
@@ -3111,7 +3121,7 @@ public sealed partial class LocalProfile : IDisposable
     private static LocalLadderState Copy(LocalLadderState state) => state == null ? null : new LocalLadderState {
         StarIndex = state.StarIndex, Multiplier = state.Multiplier, StreakWins = state.StreakWins, HiddenRating = state.HiddenRating,
         PlacementGames = state.PlacementGames, BestStarIndex = state.BestStarIndex, LegendReached = state.LegendReached,
-        FloorsRewarded = state.FloorsRewarded?.ToList()
+        FloorsRewarded = state.FloorsRewarded?.ToList(), LegendOne = state.LegendOne
     };
     private static LocalCardTokens Copy(LocalCardTokens tokens) => tokens == null ? null : new LocalCardTokens {
         Common = tokens.Common, Rare = tokens.Rare, Epic = tokens.Epic, Legendary = tokens.Legendary

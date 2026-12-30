@@ -99,8 +99,8 @@ internal static partial class Program
         byte[] original = File.ReadAllBytes(v23);
         using (var p = new LocalProfile(v23, options))
             Check(p.GetDraft(deckId)?.Format == LocalProfile.StandardFormat, "a V23 deck of today's Standard keeps its cards and format");
-        Check(ReadProfile(v23).Version == LocalProfile.SaveVersion && LocalProfile.SaveVersion == 24
-            && original.SequenceEqual(File.ReadAllBytes(v23 + ".v23.bak")), "V23 upgrades to V24 with a byte-exact backup");
+        Check(ReadProfile(v23).Version == LocalProfile.SaveVersion
+            && original.SequenceEqual(File.ReadAllBytes(v23 + ".v23.bak")), "V23 upgrades with a byte-exact backup");
         Console.WriteLine("PASS Kraken Standard profile: legality, display, starters, Kraken decks, Kraken match, mode checks, Standard ladder, reload, V23 upgrade");
     }
 }

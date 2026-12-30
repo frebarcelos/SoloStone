@@ -55,6 +55,7 @@ internal static class NativeProfileSelector
         NativeOptionsPace.Initialize(logger);
         NativeOptionsDifficulty.Initialize(logger);
         NativeOptionsCustomFormat.Initialize(logger);
+        NativeOptionsAscension.Initialize(logger);
         harmony.Patch(AccessTools.Method(typeof(BnetBar), "HandleEscapeKey") ?? throw new MissingMethodException("BnetBar", "HandleEscapeKey"),
             prefix: new HarmonyMethod(typeof(NativeProfileSelector), nameof(BeforeEscape)));
         harmony.Patch(AccessTools.Method(typeof(GameMenu), "Awake") ?? throw new MissingMethodException("GameMenu", "Awake"),
@@ -213,6 +214,35 @@ internal static class NativeProfileSelector
             popup.OpenDifficulty();
         }
         catch (Exception error) { log?.LogError("SAVE_SELECTOR difficulty unavailable: " + error); ReturnToOptions(); ShowError(error.Message); }
+    }
+
+    // Options > SoloStone Options > Ascension: the page on its own, as Difficulty.
+    internal static void OpenAscension()
+    {
+        try
+        {
+            if (popup == null) popup = new GameObject("SoloStoneProfileSelector").AddComponent<NativeProfileMenu>();
+            popup.OpenAscension();
+        }
+        catch (Exception error) { log?.LogError("SAVE_SELECTOR ascension unavailable: " + error); ReturnToOptions(); ShowError(error.Message); }
+    }
+
+    // Asks before a ladder ascends: it cannot be undone.
+    internal static void AskAscend(string format, Action done)
+    {
+        var profile = LocalLadder.Profile;
+        if (profile == null || !profile.CanAscend(format)) return;
+        DialogManager.Get()?.ShowUniquePopup(new AlertPopup.PopupInfo {
+            m_id = "SoloStoneAscend", m_headerText = AscensionMenu.Action(profile, format), m_text = AscensionMenu.Confirm(profile, format),
+            m_showAlertIcon = true, m_responseDisplay = AlertPopup.ResponseDisplay.CONFIRM_CANCEL,
+            m_confirmText = LocalUiText.Get("ascension.button", "Ascend"), m_cancelText = NativeStrings.Get("GLOBAL_CANCEL", "Cancel"),
+            m_responseCallback = (response, data) => {
+                if (response != AlertPopup.Response.CONFIRM) return;
+                try { NativeOptionsAscension.Ascend(format); }
+                catch (Exception error) { log?.LogWarning("ASCENSION failed: " + error.Message); ShowError(error.Message); }
+                done();
+            }
+        });
     }
 
     // Options > SoloStone Options > Custom Format (#221): the Custom Formats page on its own, as Difficulty.
@@ -482,7 +512,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
     private Action fieldsLayout;
     private readonly Dictionary<PegUIElement, string> controls = new Dictionary<PegUIElement, string>();
     private readonly HashSet<PegUIElement> selectedControls = new HashSet<PegUIElement>();
-    private bool startup, wizard, pacePage, difficultyPage, formatPage, formatManage, paceFromOptions, ownsNativeDialog, loading, cheatsOpen, editing, manage;
+    private bool startup, wizard, pacePage, difficultyPage, ascensionPage, formatPage, formatManage, paceFromOptions, ownsNativeDialog, loading, cheatsOpen, editing, manage;
     private CustomFormatDraft formatDraft;   // the Custom Formats editor page is open
     private int page;
     private string saveName, pendingName;
@@ -525,27 +555,34 @@ internal sealed class NativeProfileMenu : ButtonListMenu
 
     internal void Open(bool fromStartup)
     {
-        startup = fromStartup; wizard = pacePage = difficultyPage = formatPage = formatManage = paceFromOptions = loading = manage = false; formatDraft = null; page = 0; Build(); Show();
+        startup = fromStartup; wizard = pacePage = difficultyPage = ascensionPage = formatPage = formatManage = paceFromOptions = loading = manage = false; formatDraft = null; page = 0; Build(); Show();
         ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
     }
 
     internal void OpenPace()
     {
-        difficultyPage = formatPage = formatManage = false; formatDraft = null;
+        difficultyPage = ascensionPage = formatPage = formatManage = false; formatDraft = null;
         startup = wizard = loading = manage = false; pacePage = paceFromOptions = true; page = 0; Build(); Show();
         ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
     }
 
     internal void OpenDifficulty()
     {
-        difficultyPage = true; formatPage = formatManage = false; formatDraft = null;
+        difficultyPage = true; ascensionPage = formatPage = formatManage = false; formatDraft = null;
+        startup = wizard = loading = manage = false; pacePage = paceFromOptions = true; page = 0; Build(); Show();
+        ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
+    }
+
+    internal void OpenAscension()
+    {
+        ascensionPage = true; difficultyPage = formatPage = formatManage = false; formatDraft = null;
         startup = wizard = loading = manage = false; pacePage = paceFromOptions = true; page = 0; Build(); Show();
         ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
     }
 
     internal void OpenCustomFormats()
     {
-        formatPage = true; difficultyPage = formatManage = false; formatDraft = null;
+        formatPage = true; difficultyPage = ascensionPage = formatManage = false; formatDraft = null;
         startup = wizard = loading = manage = false; pacePage = paceFromOptions = true; page = 0; Build(); Show();
         ProfileFormKit.Request(() => { if (this != null && IsShown() && !loading) Build(); }, true);
     }
@@ -565,7 +602,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
     private void LeavePace()
     {
         bool toOptions = paceFromOptions;
-        pacePage = difficultyPage = formatPage = formatManage = paceFromOptions = false; formatDraft = null;
+        pacePage = difficultyPage = ascensionPage = formatPage = formatManage = paceFromOptions = false; formatDraft = null;
         Hide();
         if (toOptions) NativeProfileSelector.ReturnToOptions();
     }
@@ -590,9 +627,10 @@ internal sealed class NativeProfileMenu : ButtonListMenu
             : !pacePage ? LocalUiText.Get("save.choose", "Choose save")
             : formatPage ? (formatDraft == null ? LocalUiText.Get("format.title", "Custom Formats")
                 : formatDraft.IsNew ? LocalUiText.Get("format.title.new", "New custom format") : LocalUiText.Get("format.title.edit", "Edit custom format"))
+            : ascensionPage ? LocalUiText.Get("ascension.title", "Ascension")
             : difficultyPage ? LocalUiText.Get("save.difficulty", "NPC Difficulty") : LocalUiText.Get("save.pace", "Pace"));
         Axes();
-        if (wizard) BuildWizard(ProfileFormKit.Ready); else if (pacePage) { if (formatPage) { if (formatDraft != null) BuildFormatEditor(ProfileFormKit.Ready); else BuildFormats(ProfileFormKit.Ready); } else if (difficultyPage) BuildDifficulty(ProfileFormKit.Ready); else BuildPace(ProfileFormKit.Ready); } else BuildSlots(ProfileFormKit.Ready);
+        if (wizard) BuildWizard(ProfileFormKit.Ready); else if (pacePage) { if (formatPage) { if (formatDraft != null) BuildFormatEditor(ProfileFormKit.Ready); else BuildFormats(ProfileFormKit.Ready); } else if (ascensionPage) BuildAscension(ProfileFormKit.Ready); else if (difficultyPage) BuildDifficulty(ProfileFormKit.Ready); else BuildPace(ProfileFormKit.Ready); } else BuildSlots(ProfileFormKit.Ready);
         if (shown) Show();
     }
 
@@ -726,6 +764,24 @@ internal sealed class NativeProfileMenu : ButtonListMenu
             NativeOptionsDifficulty.Sync();
         });
         Label("SoloStoneDifficultyNote", LocalUiText.Get("save.next-match", "Applies from your next match."), LabelColor, .7f);
+        slices.Add(new Slice { Object = back.gameObject });
+    }
+
+    private void BuildAscension(bool kit)
+    {
+        var back = Plank("SoloStoneAscensionBack", "ascension.back", NativeStrings.Get("GLOBAL_BACK", "Back"), _ => LeavePace(), false);
+        if (kit) KitScale();
+        var profile = LocalLadder.Profile;
+        if (profile != null)
+            foreach (string format in AscensionMenu.Ladders)
+            {
+                string captured = format;
+                Label("SoloStoneAscensionStatus-" + format, AscensionMenu.Status(profile, format), LabelColor, .8f);
+                if (profile.CanAscend(format))
+                    Plank("SoloStoneAscend-" + format, "ascension.ascend:" + format, AscensionMenu.Action(profile, format),
+                        _ => NativeProfileSelector.AskAscend(captured, () => { if (this != null && IsShown() && ascensionPage) Build(); }));
+            }
+        Label("SoloStoneAscensionNote", AscensionMenu.Note, LabelColor, .6f);
         slices.Add(new Slice { Object = back.gameObject });
     }
 

@@ -34,6 +34,8 @@
     <Compile Include="../../plugin/LadderRules.cs" Link="LadderRules.cs" />
     <Compile Include="../../plugin/LocalProfileLadder.cs" Link="LocalProfileLadder.cs" />
     <Compile Include="../../plugin/LocalLadderMilestones.cs" Link="LocalLadderMilestones.cs" />
+    <Compile Include="../../plugin/AscensionMenu.cs" Link="AscensionMenu.cs" />
+    <Compile Include="../../plugin/LocalUiText.cs" Link="LocalUiText.cs" />
     <Compile Include="../../plugin/LocalProfileMilestones.cs" Link="LocalProfileMilestones.cs" />
     <Compile Include="../../plugin/FairPackRules.cs" Link="FairPackRules.cs" />
     <EmbeddedResource Include="../../data/shop/catalog-v1.json" LogicalName="SoloStone.Shop.catalog-v1.json" />

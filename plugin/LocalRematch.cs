@@ -18,10 +18,11 @@ internal static class LocalRematch
     {
         var ladder = profile.LadderFor(format);
         int? legendNumber = ladder.LegendReached && legend != null ? legend.LegendNumber(ladder.Rating, matches.Count) : (int?)null;
-        // The save's NPC difficulty shapes every ladder pick and rematch (NpcDifficulty.cs); Hard is today's matchmaker.
+        // The save's NPC difficulty, raised by this ladder's ascension level, shapes every ladder pick and rematch
+        // (NpcDifficulty.cs); plain Hard is the matchmaker's own pick.
         return new MatchRequest(profile.NpcProfileSeed, matches.Count, ladder.StarIndex, placementRating ?? ladder.Rating, legendNumber,
             matches.Skip(Math.Max(0, matches.Count - depth)).Select(match => Past(match, decks, placementRating.HasValue)),
-            placementRating.HasValue ? null : NpcDifficulties.Find(profile.NpcDifficulty));
+            placementRating.HasValue ? null : NpcDifficulties.Find(profile.NpcDifficultyFor(format)));
     }
 
     internal static PastEncounter Past(LocalMatchRecord match, NpcDeckLibrary decks, bool placement = false)
@@ -73,6 +74,7 @@ internal static class LocalRematch
         bool wild = format == LocalProfile.WildFormat;
         if (classic && !FairPackRules.IsKnown(FairPackRules.Classic)) { refusal = "Classic is unavailable on this client"; return null; }
         if (wild && !FairPackRules.IsKnown(FairPackRules.Wild)) { refusal = "Wild is unavailable on this client"; return null; }
+        if (profile.JustAscended(format)) { refusal = "the ladder ascended since the match"; return null; }
         var matches = profile.RankedHistoryFor(format);
         // The series count reads this history: never fewer rows than the cap, whatever the queue windows are tuned to.
         int depth = Math.Max(matchmaker.Rules.HistoryDepth, LadderMatchmaker.MaxRematchSeries);

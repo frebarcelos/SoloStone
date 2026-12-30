@@ -39,11 +39,13 @@ public sealed class NpcDifficultyLevel
 {
     public const double MaxChance = 0.6;
     public const int MinPlanNodes = 1750;
+    public const int MaxPlanNodes = 70000, MaxTurnNodes = 280000;   // the elite tier's search: no ascension searches further
     public string Id { get; }
     public string Name { get; }
     public string Summary { get; }
     public bool Locked { get; }
-    public int ShiftStars { get; }             // the ladder offset: Medium one league (30 stars), Easy two
+    public int ShiftStars { get; }             // the ladder offset: Medium one league (30 stars), Easy two; negative beyond Hard
+    public int Ascension { get; private set; }
     public double SoftKeep { get; }            // at the Core step: chance a soft picked deck (power tier >= 4, not Aggro) stays
     public DifficultyBoost Bottom { get; }     // boost at the Core step and Bronze (position <= 0)
     public DifficultyBoost Top { get; }        // boost at the level's top (position = LegendIndex - ShiftStars)
@@ -57,6 +59,22 @@ public sealed class NpcDifficultyLevel
     { Id = id; Name = name; Summary = summary; Locked = locked; ShiftStars = shiftStars; SoftKeep = softKeep;
       Bottom = bottom; Top = top; }
 
+    // This setting on a ladder at an ascension level: AscensionStars less shift per level, and the beginner boost fades in the
+    // same proportion. Where the shift reaches 0 the opponents are exactly Hard's; past it they are drawn from above the
+    // player's place, with fewer mistakes and a deeper search, and strong decks appear that many stars earlier.
+    internal NpcDifficultyLevel Ascended(int ascension)
+    {
+        if (ascension <= 0) return this;
+        int shift = ShiftStars - ascension * NpcDifficultyIds.AscensionStars;
+        double kept = shift > 0 ? shift / (double)ShiftStars : 0;
+        double beyond = Math.Min(1, -shift / (double)(NpcDifficultyIds.MaxAscension * NpcDifficultyIds.AscensionStars));
+        DifficultyBoost bottom = null, top = null;
+        if (shift > 0) { bottom = DifficultyBoost.Lerp(DifficultyBoost.None, Bottom, kept); top = DifficultyBoost.Lerp(DifficultyBoost.None, Top, kept); }
+        else if (shift < 0) bottom = top = new DifficultyBoost(1 - 0.9 * beyond, 1, 0, 0, 0, 1, 0, Math.Pow(4, beyond));
+        return new NpcDifficultyLevel(NpcDifficultyIds.At(Id, ascension), Name, Summary, Locked, shift, SoftKeep, bottom, top) {
+            Ascension = Math.Min(ascension, NpcDifficultyIds.MaxAscension), BeginnerShare = BeginnerShare * kept, CasualCoreShare = CasualCoreShare };
+    }
+
     // Hard (and the locked Extreme, which never reaches a match) change nothing.
     public bool IsHard => ShiftStars == 0 && Bottom == null;
     public double ShiftRating => ShiftStars * LadderRules.RatingPerStar;
@@ -65,16 +83,25 @@ public sealed class NpcDifficultyLevel
     // The rating an NPC is shown at (owner 2026-11-15: at the player's rank): the player's own rank (Legend: the player's
     // rating, never below Legend) plus the NPC's shifted offset from it, clamped to DisplaySpread. Cosmetic only; Elo and every
     // stored record use the real rating. Hard shows the real rating.
+    // At Legend the offset is the NPC's place in the group the matchmaker draws from, not its distance to the player: those
+    // NPCs keep one strength while the player's rating climbs, so measured against the player they would all end up shown
+    // (and scored, LocalProfile.LadderOpponentRating) DisplaySpread below, and an even record would lose rating.
     public double DisplayRating(double npcRating, int playerStarIndex, double playerRating)
     {
         if (IsHard) return npcRating;
-        double anchor = playerStarIndex >= LadderRules.LegendIndex
-            ? Math.Max(playerRating, LadderRules.RatingForIndex(LadderRules.LegendIndex)) : LadderRules.RatingForIndex(playerStarIndex);
+        if (playerStarIndex >= LadderRules.LegendIndex)
+        {
+            double line = LadderRules.RatingForIndex(LadderRules.LegendIndex), near = Math.Max(playerRating, line);
+            double centre = ShiftStars > 0 ? line - ShiftRating + MatchmakerTuning.DiamondFieldOffset
+                : Math.Min(near - ShiftRating, NpcPopulationRules.LegendCap);
+            return Math.Max(line, near + Math.Max(-DisplaySpread, Math.Min(DisplaySpread, npcRating - centre)));
+        }
+        double anchor = LadderRules.RatingForIndex(playerStarIndex);
         double offset = Math.Max(-DisplaySpread, Math.Min(DisplaySpread, npcRating + ShiftRating - anchor));
         double shown = anchor + offset;
         double legend = LadderRules.RatingForIndex(LadderRules.LegendIndex);
         // Only a Legend player is ever shown a Legend rating: below Legend the shown rating stays strictly under the Legend line.
-        return playerStarIndex >= LadderRules.LegendIndex ? Math.Max(shown, legend) : Math.Min(shown, legend - 1);
+        return Math.Min(shown, legend - 1);
     }
 
     // Where on the shifted ladder a match sits, in stars: negative below Bronze 10 (the Core step).
@@ -88,6 +115,7 @@ public sealed class NpcDifficultyLevel
     public DifficultyBoost BoostAt(int position)
     {
         if (IsHard) return DifficultyBoost.None;
+        if (ShiftStars < 0) return Bottom;   // beyond Hard: the same at every rank
         int top = Math.Max(1, LadderRules.LegendIndex - ShiftStars);
         double t = Math.Max(0, Math.Min(1, position / (double)top));
         return DifficultyBoost.Lerp(Bottom, Top, t);
@@ -121,10 +149,13 @@ public sealed class NpcDifficultyLevel
         var b = skill.Budget;
         int plan = Math.Max(Math.Min(b.PlanNodes, MinPlanNodes), (int)Math.Round(b.PlanNodes * boost.BudgetScale));
         int turn = Math.Max(plan, (int)Math.Round(b.TurnNodes * boost.BudgetScale));
+        if (ShiftStars < 0) { plan = Math.Min(plan, Math.Max(b.PlanNodes, MaxPlanNodes)); turn = Math.Min(turn, Math.Max(b.TurnNodes, MaxTurnNodes)); }
+        // Beyond Hard the NPC also picks its best candidate more often, in step with its fewer mistakes.
+        double temperature = ShiftStars < 0 ? skill.Temperature * boost.MistakeScale : Math.Max(skill.Temperature, boost.TemperatureFloor);
         var budget = new Budget(turn, plan, b.LethalNodes, b.ReplyK, b.ReplyL, b.ReplyR, b.OwnBeamWidth, b.Dedupe,
             b.TurnSearchSeconds, b.TurnWallSeconds, b.Brain);
         return new SkillProfile(skill.Id + "+" + Id, skill.Tier, skill.RatingMin, skill.RatingMax, budget,
-            Math.Max(skill.Temperature, boost.TemperatureFloor), Math.Max(skill.TopN, boost.TopNFloor), skill.ReplyBlendScale,
+            temperature, Math.Max(skill.TopN, boost.TopNFloor), skill.ReplyBlendScale,
             mistakes, Math.Max(skill.SoftmaxMaxValueLoss, boost.SoftmaxLossFloor)) { PersonalityStyle = skill.PersonalityStyle };
     }
 }
@@ -157,9 +188,14 @@ public static class NpcDifficulties
 
     public static bool IsKnown(string id) => id != null && All.Any(level => level.Id == id);
     public static bool IsSelectable(string id) => IsKnown(id) && !Find(id).Locked;
+    private static readonly Dictionary<string, NpcDifficultyLevel> ascended = All.Where(level => !level.Locked)
+        .SelectMany(level => Enumerable.Range(1, NpcDifficultyIds.MaxAscension).Select(level.Ascended))
+        .ToDictionary(level => level.Id, StringComparer.Ordinal);
     // null = Default (Hard). An unknown id throws: a save naming one is refused, never silently changed.
+    // "medium@3" is Medium on a ladder at ascension 3 (NpcDifficultyIds.At).
     public static NpcDifficultyLevel Find(string id)
     {
+        if (id != null && ascended.TryGetValue(id, out var raised)) return raised;
         string known = NpcDifficultyIds.Resolve(id);
         return All.First(level => level.Id == known);
     }

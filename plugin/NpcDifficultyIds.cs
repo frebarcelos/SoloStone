@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 // NPC difficulty ids and copy (owner 2026-11-15), dependency-free so the save code and every suite that links LocalProfile can
@@ -23,6 +24,30 @@ public static class NpcDifficultyIds
         if (!IsKnown(id)) throw new InvalidOperationException("Unknown NPC difficulty: " + id);
         return id;
     }
+
+    // Ascension: a ladder's level raises the save's difficulty by steps of AscensionStars on that ladder only. A match played
+    // on a raised ladder records both, for example "medium@3"; the save's own setting stays plain. The ascension count has
+    // no limit, but the opponents stop getting stronger at MaxAscension.
+    public const int MaxAscension = 10, AscensionStars = 5;
+    private const char AscensionMark = '@';
+
+    public static string At(string id, int ascension) => ascension <= 0 ? Resolve(id)
+        : Resolve(id) + AscensionMark + Math.Min(ascension, MaxAscension).ToString(CultureInfo.InvariantCulture);
+
+    // Splits a match's difficulty into the setting and the ascension level (0 when plain). False when it is neither.
+    public static bool TryParse(string id, out string setting, out int ascension)
+    {
+        setting = id; ascension = 0;
+        int mark = id == null ? -1 : id.IndexOf(AscensionMark);
+        if (mark < 0) return IsKnown(id);
+        setting = id.Substring(0, mark);
+        return IsKnown(setting) && int.TryParse(id.Substring(mark + 1), NumberStyles.None, CultureInfo.InvariantCulture, out ascension)
+            && ascension >= 1 && ascension <= MaxAscension && id == At(setting, ascension);
+    }
+
+    // What a match may record: Easy or Medium (plain Hard is never written), or any selectable setting with an ascension level.
+    public static bool IsMatchStamp(string id) => TryParse(id, out string setting, out int ascension) && IsSelectable(setting)
+        && (ascension > 0 || setting != Hard);
 
     public static string Name(string id)
     {

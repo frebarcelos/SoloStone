@@ -37,13 +37,55 @@ static class TierClimbSimulation
                 var request = new MatchRequest(profileSeed, game, pos.StarIndex, pos.Rating, number, history.Skip(Math.Max(0, history.Count - depth)));
                 var encounter = matchmaker.Next(request);
                 bool win = random.NextDouble() < Expected(strength, encounter.Rating);
-                pos = Apply(pos, win ? LadderOutcome.Win : LadderOutcome.Loss, encounter.Rating, pace).After;
+                pos = Apply(pos, win ? LadderOutcome.Win : LadderOutcome.Loss, encounter.Rating, pace, legendK: LegendK).After;
                 history.Add(new PastEncounter(encounter.Npc.Id, encounter.Deck.Id, encounter.Deck.Tags.Archetype, win ? "Won" : "Lost"));
             }
             if (toLegend[c] == MaximumGames) stuckLegend++;
             if (toOne[c] == MaximumGames) stuckOne++;
         }
         return new Result(toLegend, toOne, stuckLegend, stuckOne);
+    }
+
+    // The climb inside Legend (owner 2026-12-23: about 50 net wins from first Legend to #1 at the Normie pace): a player who wins
+    // winRate of their games whatever the opponent, scored as LocalProfile scores a match (the shown rating on a shifted
+    // difficulty). Median net wins at the first #1, and how many climbs never reached it.
+    public static (int NetWins, int Games, int Stuck) LegendClimb(NpcDifficultyLevel level, double winRate, LadderPace pace, double legendK,
+        double startRating = 1550, int climbs = 60, int budget = 2500)
+    {
+        var matchmaker = new LadderMatchmaker(SyntheticNpcWorld.World(), null, SyntheticNpcWorld.StubProfile);
+        var net = new List<int>(); var played = new List<int>(); int stuck = 0, depth = matchmaker.Rules.HistoryDepth;
+        for (int c = 0; c < climbs; c++)
+        {
+            var random = new Random(9000 + c);
+            var pos = Validate(new LadderPosition { StarIndex = LegendIndex, BestStarIndex = LegendIndex, Multiplier = 1,
+                PlacementGames = PlacementLength, Rating = startRating, LegendReached = true });
+            var history = new List<PastEncounter>();
+            int wins = 0, game = 0;
+            for (; game < budget; game++)
+            {
+                int number = matchmaker.Legend.LegendNumber(pos.Rating, game);
+                if (number == 1) break;
+                var e = matchmaker.Next(new MatchRequest(StableSeed.Derive(77, c), game, LegendIndex, pos.Rating, number,
+                    history.Skip(Math.Max(0, history.Count - depth)), level));
+                bool win = random.NextDouble() < winRate;
+                if (win) wins++;
+                pos = Apply(pos, win ? LadderOutcome.Win : LadderOutcome.Loss, e.Level.DisplayRating(e.Rating, LegendIndex, pos.Rating), pace,
+                    legendK: legendK).After;
+                history.Add(new PastEncounter(e.Npc.Id, e.Deck.Id, e.Deck.Tags.Archetype, win ? "Won" : "Lost"));
+            }
+            if (game == budget) stuck++; else { net.Add(2 * wins - game); played.Add(game); }
+        }
+        return (net.Count == 0 ? -1 : Median(net.ToArray()), played.Count == 0 ? -1 : Median(played.ToArray()), stuck);
+    }
+
+    // --legend-report: net wins to #1 per difficulty, win rate and step.
+    public static void LegendReport()
+    {
+        foreach (string id in new[] { "easy", "medium", "hard", "medium@3", "medium@10", "hard@5", "hard@10" })
+            foreach (double rate in new[] { .5, .53, .56, .60 })
+                Console.WriteLine($"{id,-10} {rate:0.00}  " + string.Join("  ", new[] { LegendK, SettledK }.Select(k => {
+                    var r = LegendClimb(NpcDifficulties.Find(id), rate, LadderPace.Standard, k, climbs: 30);
+                    return $"K{k}: net {r.NetWins} games {r.Games} stuck {r.Stuck}"; })));
     }
 
     public static int Median(int[] values) { var s = values.OrderBy(v => v).ToArray(); return s[s.Length / 2]; }

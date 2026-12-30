@@ -52,31 +52,6 @@ Left over:
 - Museum Curator lacks the discount it gained in 2023 (the engine has the old power).
 - Dark Peddler and Cursed Blade do nothing in Wild (Dark Peddler is implemented only as the era variant).
 
-## Legend: #1 reachable, then ascend to a harder ladder
-
-**Asked 2026-12-23.** Reaching Legend 1 is impossible in practice today, and the owner wants a reset after it.
-
-How it works today: the Legend number is 1 plus the NPCs of the Legend field rated above the player's hidden rating
-(`NpcLegendField.LegendNumber`). Legend NPCs are rated 1600 to 1900, plus a drift of up to 60. The player's own rating
-moves by Elo, and the matchmaker pairs them with NPCs near that rating. Example from a real era profile at Legend:
-hidden rating 1538, every recent opponent between 1420 and 1500, so the whole Legend field ranks above. At a rating far
-above its opponents a win gains 2 or 3 points while a loss costs about 30, so #1, above about 1900, is out of reach.
-
-- **#1 reachable.** At Legend, pair the player with Legend NPCs around their Legend number, above and below, so a win
-  against a better-placed NPC moves them up. Tune it so that a player winning a bit over half of their games reaches #1
-  in about 50 net wins (below).
-- **Ascension after #1 (decided 2026-12-23).** Reaching Legend 1 on a ladder unlocks **Ascend**, the player's choice:
-  they may stay at Legend as long as they like. Ascending sends that ladder back to Bronze 10 at the next ascension
-  level, where its NPCs play stronger. The level is kept per ladder, is shown as a badge beside the rank (the only
-  reward), and a monthly season reset never lowers it.
-- **A finer AI difficulty scale.** Today the NPC's strength comes from four difficulty settings (Easy, Medium, Hard and
-  a locked Extreme, `NpcDifficultyIds`) and seven skill tiers picked by rating (novice up to elite,
-  `data/npc/skills-v1.json`). The owner asked for more, finer levels instead of a fixed few, so that each ascension is a
-  real but modest step up: scale search budget, mistake rate and noise, and deck quality (how early top-tier meta decks
-  appear) as continuous values, and let each ascension level raise them a step. **Open:** the number of steps and
-  where the top lies.
-- **The climb to #1:** about 50 net wins from first Legend at the Normie pace (decided 2026-12-23).
-
 ## Ranked seasons (decided 2026-12-23)
 
 Today there is no season: each ladder is one climb that never resets, and rank rewards are paid once per profile.
@@ -98,7 +73,7 @@ Today there is no season: each ladder is one climb that never resets, and rank r
   monthly rotation. Players already at Legend on those ladders get theirs on the next launch. **Open:** the owner
   confirms the three backs.
 - **Rank milestones** (Silver 10 up to Legend) stay paid once per profile.
-- **Save:** schema V24. The current month counts as the first season; the first reset happens in the next month. The
+- **Save:** a new schema version. The current month counts as the first season; the first reset happens in the next month. The
   ladder validator replays each reset from a season record, as it replays the calibration marker today, and every
   granted card back, gold and pack still traces to a receipt. New-season, chest and card back notices use the existing
   reward display.
@@ -145,8 +120,8 @@ Today the shop sells a curated subset: 77 hero skins, 47 card backs and 30 coins
 ## Bringing in the original project's changes
 
 The original project has moved on (165 commits on 2026-12-30). Bringing them in needs a save migration first: this version's
-save schemas V23 and V24 (the Classic era and the Kraken Standard) mean something else there, and the original is at V35. Our formats
-must move above its version, with a migration that recognises the V24 saves of this version, tested on copies of real saves.
+save schemas V23 to V25 (the Classic era, the Kraken Standard and Ascension) mean something else there, and the original is at V35. Our formats
+must move above its version, with a migration that recognises the V25 saves of this version, tested on copies of real saves.
 
 ## Later: new hero cards built on existing cards
 

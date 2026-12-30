@@ -20,6 +20,7 @@ if (args.Length > 0 && args[0] == "--report")
     ClimbSimulation.Report(args.Length > 1 ? int.Parse(args[1], CultureInfo.InvariantCulture) : 20000);
     return;
 }
+if (args.Length > 0 && args[0] == "--legend-report") { TierClimbSimulation.LegendReport(); return; }
 if (args.Length > 0 && args[0] == "--tier-report")
 {
     // --tier-report climbs bonus:top:k ... @strength ...: grind tier paces (docs/design/2026-10-31-grind-tiers.md).
@@ -259,7 +260,7 @@ try
 {
     // Pinned design-doc games, independent of collection display data. Retail shares Standard ladder pace.
     var legendGames = new[] { 101, 217, 440, 217 };
-    var oneGames = new[] { 45, 70, 297, 70 };
+    var oneGames = new[] { 57, 85, 301, 85 };
     for (int i = 0; i < GrindTiers.Selectable.Count; i++)
     {
         var tier = GrindTiers.Selectable[i];

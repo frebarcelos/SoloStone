@@ -17,6 +17,7 @@ internal static class CurrentV14LadderChecks
             RatingPlacementChecks.RunCurrent(root);
             MilestoneLedgerChecks.Run(root);
             NpcMilestoneChecks.Run(root);
+            AscensionChecks.Run(root);
             AchievementLadderChecks.Run(root);
             RivalResultsChecks.Run(root);
             CasualModeChecks.Run(root);

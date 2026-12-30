@@ -27,7 +27,7 @@ public sealed class LadderStep
 
 // Grind tier ladder knobs (docs/design/2026-10-31-grind-tiers.md). Standard = the retail-shaped rules unchanged.
 // Stars per win below Diamond 5 scale the bonus part of the multiplier; Diamond 5-1 wins give TopStarsPerWin;
-// in Legend the settled hidden-rating step is SettledK * LegendKScale (symmetric: pace, not a skill handicap).
+// in Legend the settled hidden-rating step is LegendK * LegendKScale (symmetric: pace, not a skill handicap).
 public sealed class LadderPace
 {
     public static readonly LadderPace Standard = new LadderPace(1, 1, 1);
@@ -68,6 +68,10 @@ public static class LadderRules
     // Owner decision 2 / #52 tune these; the climb simulation (tests/ladder-rules) reports their effect.
     public const double BronzeRating = 1000, RatingPerStar = 4, VeryHighRating = 1800;
     public const double StartRating = 1400, PlacementK = 160, SettledK = 24;
+    // The settled step in Legend. Two even opponents trade K/2 points a game, so about 50 net wins cover the way from a first
+    // Legend rating to #1 at the Normie pace (owner 2026-12-23; TierClimbSimulation measures it). Every receipt stores the
+    // step it used (LocalLadderReceipt.LegendK); receipts without one used SettledK.
+    public const double LegendK = 16;
 
     public static LadderOutcome Outcome(string result) =>
         result == "Won" ? LadderOutcome.Win : result == "Lost" || result == "Abandoned" ? LadderOutcome.Loss : LadderOutcome.Tie;
@@ -141,9 +145,10 @@ public static class LadderRules
     }
 
     public static LadderStep Apply(LadderPosition before, LadderOutcome outcome, double opponentRating, LadderPace pace = null,
-        double? placementRating = null, double? placementOpponentRating = null)
+        double? placementRating = null, double? placementOpponentRating = null, double legendK = SettledK)
     {
         Validate(before);
+        if (double.IsNaN(legendK) || legendK <= 0 || legendK > PlacementK) throw new ArgumentException("Invalid Legend step.");
         pace = pace ?? LadderPace.Standard;
         if (double.IsNaN(opponentRating) || double.IsInfinity(opponentRating)) throw new ArgumentException("Invalid opponent rating.");
         var after = before.Copy();
@@ -153,7 +158,7 @@ public static class LadderRules
             step.PlacementRatingAfter = UpdateRating(placementRating ?? before.Rating, placementOpponentRating ?? opponentRating, outcome, PlacementK);
         // Ties change nothing: stars, streak, rating, placement count and multiplier stay (retail counts non-drawn games).
         if (outcome == LadderOutcome.Tie) { step.After = after; return step; }
-        double k = step.Placement ? PlacementK : before.LegendReached ? SettledK * pace.LegendKScale : SettledK;
+        double k = step.Placement ? PlacementK : before.LegendReached ? legendK * pace.LegendKScale : SettledK;
         after.Rating = UpdateRating(before.Rating, opponentRating, outcome, k);
         if (step.Placement) after.PlacementGames++;
 

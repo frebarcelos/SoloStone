@@ -148,6 +148,7 @@ internal static partial class ClientBridge
         StartupTiming.Mark("bridge-ui-probe");
         NativeGameplayRank.Initialize(harmony, logger);
         StartupTiming.Mark("bridge-gameplay-rank");
+        NativeAscensionBadge.Initialize(harmony);
         NativeProfileSelector.Initialize(harmony, logger, launch);
         StartupTiming.Mark("bridge-profile-selector");
 #if STANDARD_PROOF

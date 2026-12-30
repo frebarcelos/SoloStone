@@ -9,6 +9,34 @@ using SabberStoneCore.Model;
 // own match modes, ladder, Casual rating and milestones, and the match it starts.
 internal static partial class Program
 {
+    // The era's ladder ascends alone, pays its floors once across two climbs, and reopens.
+    private static void AscendEra(string copy, string source, ProfileOptions options, string deck, string opponent)
+    {
+        File.Copy(source, copy);
+        var number = LocalProfile.NpcLegendNumber;
+        LocalProfile.NpcLegendNumber = (_, __) => 1;
+        try {
+            for (int climb = 1; climb <= 2; climb++)
+                using (var p = new LocalProfile(copy, options)) {
+                    int paid = 0, before = ReadProfile(copy).ClassicTgtLadderState.FloorsRewarded.Count;
+                    while (!p.ClassicTgtLadder.LegendReached) {
+                        var m = p.Begin(deck, opponent, 5, null, null, null, CasualRules.ClassicTgtRanked);
+                        paid += p.Settle(m.Id, "Won", 10, false).TierRewards.Count;
+                        p.AcknowledgeRewardPresentation(m.Id);
+                    }
+                    Check(climb == 1 ? before + paid == 10 : paid == 0, "era floors are paid once across climbs");
+                    int standard = p.Ladder.StarIndex, classic = p.ClassicLadder.StarIndex;
+                    p.Ascend(LocalProfile.ClassicTgtFormat);
+                    Check(p.AscensionLevel(LocalProfile.ClassicTgtFormat) == climb && p.ClassicTgtLadder.StarIndex == 0
+                        && p.Ladder.StarIndex == standard && p.ClassicLadder.StarIndex == classic
+                        && p.AscensionLevel(LocalProfile.ClassicFormat) == 0, "the era ladder ascends alone");
+                }
+            using (var p = new LocalProfile(copy, options))
+                Check(p.AscensionLevel(LocalProfile.ClassicTgtFormat) == 2, "an ascended era ladder reopens");
+        }
+        finally { LocalProfile.NpcLegendNumber = number; }
+    }
+
     private static void ClassicTgtProfileProof(string directory)
     {
         Check(LocalDecks.ClassicTgtEnabled && LocalDecks.ClassicTgtExpansionCards.Value.Length > 300
@@ -140,6 +168,7 @@ internal static partial class Program
                 && p.ClassicTgtRankedHistory.Count > 0 && p.ClassicTgtCasualHistory.Count == 1,
                 "the era deck, ladder and history survive a reload");
         }
+        AscendEra(Path.Combine(directory, "classic-tgt-ascension.xml"), path, options, "custom:" + eraId, LocalDecks.ClassicStarters.First().Id);
         // Tamper: an era milestone moved onto the Launch Classic ladder is refused on load.
         var xml = System.Xml.Linq.XDocument.Load(path);
         var floors = xml.Root.Element("ClassicTgtLadderState")?.Element("FloorsRewarded");
