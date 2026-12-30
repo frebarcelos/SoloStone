@@ -36,7 +36,7 @@ its own ranked and Casual modes, ladder, Casual rating and milestones in the sav
 - The `classic-cards` CI suite plays the era's rewritten cards (`TgtEraScenarios`, `TgtEraVerifyLoe`) on synthetic
   definitions. The October 2015 Warsong Commander needs the real Classic printing: `classic-cards-client`
   (`warsong-era-nerf`).
-- `classic-profile-client` checks era legality, crafting, the All cards sandbox, an era deck's save, match, ladder,
+- `classic-profile-client` checks era legality, crafting, the full-collection sandbox, an era deck's save, match, ladder,
   Casual rating and milestones apart from Launch Classic, the save upgrade, and the era opponent queues
   (`NpcWorldIntegrationTests.ClassicTgtQueues`): every list is legal and builds, each band gets an admitted list,
   and an era match is piloted by the world NPC.

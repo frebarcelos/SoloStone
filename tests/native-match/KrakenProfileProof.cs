@@ -38,7 +38,7 @@ internal static partial class Program
         Check(cards.Length == 30, "Kraken test deck has 30 cards");
         long deckId;
         using (var p = new LocalProfile(path, options)) {
-            Check(cards.Distinct().All(id => p.OwnedCount(id) >= 2), "the All cards sandbox owns the Kraken cards");
+            Check(cards.Distinct().All(id => p.OwnedCount(id) >= 2), "the full-collection sandbox owns the Kraken cards");
             var draft = p.CreateDraft("Kraken Mage", starter.Hero, LocalProfile.KrakenFormat);
             deckId = draft.Id;
             p.SaveDraft(draft.Id, draft.Name, draft.Hero, cards, draft.SortOrder);

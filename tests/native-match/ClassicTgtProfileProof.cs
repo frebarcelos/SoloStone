@@ -73,7 +73,7 @@ internal static partial class Program
         Check(eraCards.Length == 30, "era test deck has 30 cards");
         long eraId, classicId;
         using (var p = new LocalProfile(path, options)) {
-            Check(eraCards.Distinct().All(id => p.OwnedCount(id) >= 2), "the All cards sandbox owns the era cards");
+            Check(eraCards.Distinct().All(id => p.OwnedCount(id) >= 2), "the full-collection sandbox owns the era cards");
             var draft = p.CreateDraft("Era Mage", starter.Hero, LocalProfile.ClassicTgtFormat);
             eraId = draft.Id;
             p.SaveDraft(draft.Id, draft.Name, draft.Hero, eraCards, draft.SortOrder);
