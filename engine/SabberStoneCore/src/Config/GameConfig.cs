@@ -229,6 +229,14 @@ namespace SabberStoneCore.Config
 		[field: NonSerialized]
 		public ClassicEra ClassicEra { get; set; }
 
+		/// <summary>
+		/// Custom formats (#221): when set, the match's format-scoped random pools (random minions, random cards,
+		/// Discover) keep only cards of these card set IDs. Null keeps the ordinary pools. Not for Classic matches.
+		/// The match records the restriction in its pool manifest, so snapshots and rewinds keep it without this field.
+		/// </summary>
+		[field: NonSerialized]
+		public IReadOnlyList<int> AllowedCardSets { get; set; }
+
 		// Replay hosts set this for records written before the random pool policy was recorded: they keep the
 		// frozen legacy lists, like UnversionedDarkGiftReplay does for gifts. MemberwiseClone preserves it.
 		internal bool UnversionedRandomPoolReplay { get; set; }

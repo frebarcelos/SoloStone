@@ -36,6 +36,8 @@ internal static class Program
             }
             if (args.Length == 1 && args[0] == "--replacement-lethal") { ReplacementLethalSuite.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--deck-library") { DeckLibrarySuite.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--custom-formats") { CustomFormatSuite.Run(); return 0; }
+            if (args.Length == 1 && args[0] == "--custom-format-sets") { Console.Write(CustomFormatSets.Describe()); return 0; }
             if (args.Length == 1 && args[0] == "--matchmaker") { MatchmakerSuite.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--difficulty") { DifficultySuite.Run(); return 0; }
             if (args.Length == 1 && args[0] == "--hard-pin-print") { Console.WriteLine(HardPin.Fingerprint()); return 0; }
@@ -62,6 +64,7 @@ internal static class Program
             ArenaSuite.Run();         // #6 Arena
             CastSuite.Run();          // #66 named cast
             DifficultySuite.Run();    // NPC difficulty (2026-11-15)
+            CustomFormatSuite.Run();  // #221 custom formats
             Console.WriteLine("npc-world tests passed");
             return 0;
         }

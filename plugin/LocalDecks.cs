@@ -22,6 +22,38 @@ internal static class ClassicCompatibility
     internal static void Disable(string reason) { if (UnavailableReason == null) UnavailableReason = reason; }
 }
 
+// Custom formats (#221): which card sets a player-defined format allows, layered on Wild. The card set is the engine
+// card's own set (a Core reprint is CORE, not its original set). Which rules version the cards play with is a separate
+// axis (CustomFormatDefinition.Balance); today every format plays the engine's current definitions.
+public sealed class WildFormatRestriction
+{
+    public readonly string Id, Name;
+    public readonly IReadOnlyList<int> SetIds;
+    private readonly HashSet<int> sets;
+    public WildFormatRestriction(string id, string name, IEnumerable<int> setIds)
+    {
+        if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("A custom format needs an id.", nameof(id));
+        Id = id; Name = string.IsNullOrWhiteSpace(name) ? id : name;
+        var ordered = (setIds ?? throw new ArgumentNullException(nameof(setIds))).Distinct().OrderBy(set => set).ToArray();
+        if (ordered.Length == 0 || ordered.Any(set => set <= 0)) throw new ArgumentException("A custom format needs at least one card set.", nameof(setIds));
+        SetIds = Array.AsReadOnly(ordered);
+        sets = new HashSet<int>(ordered);
+    }
+    public bool AllowsSet(int setId) => sets.Contains(setId);
+    public bool AllowsSetOf(string cardId)
+    {
+        EngineCard card;
+        try { card = cardId == null ? null : Cards.FromId(cardId); }
+        catch (KeyNotFoundException) { return false; }
+        return card != null && sets.Contains((int)card.Set);
+    }
+    // The first card of a deck (main list, then sideboards) that the format refuses, else null.
+    public string FirstViolation(IEnumerable<string> cardIds, IEnumerable<IEnumerable<string>> sideboards = null) =>
+        (cardIds ?? Enumerable.Empty<string>()).Concat((sideboards ?? Enumerable.Empty<IEnumerable<string>>()).SelectMany(board => board ?? Enumerable.Empty<string>()))
+            .FirstOrDefault(id => !LocalDecks.IsLegalWildCard(id) || !AllowsSetOf(id));
+    public string FirstViolation(LocalDeck deck) => deck == null ? null : FirstViolation(deck.CardIds, deck.Sideboards.Values);
+}
+
 public sealed class LocalSideboard : LocalDeckCardContainer
 {
     public string Source;
@@ -259,6 +291,12 @@ public static class LocalDecks
     internal static Lazy<EngineCard[]> WildCards => wildCards;
     public static bool IsAdmittedWildCard(string id) => id != null && wildIds.Value.Contains(id);
     public static bool IsLegalWildCard(string id) => id != null && !StoredClassicCard(id) && (LocalCardCatalog.IsStandardId(id) || IsAdmittedWildCard(id));
+    // Custom formats (#221): the active one narrows Wild play to its card sets; null keeps Wild as it is. IsLegalWildCard stays
+    // the unrestricted rule (saved decks, shop decks, the Wild NPC catalog); the client's Wild format query, deck-code import,
+    // the match start and the custom opponent pool ask IsLegalInWildFormat.
+    private static volatile WildFormatRestriction activeWildRestriction;
+    public static WildFormatRestriction ActiveWildRestriction { get => activeWildRestriction; internal set => activeWildRestriction = value; }
+    public static bool IsLegalInWildFormat(string id) => IsLegalWildCard(id) && (activeWildRestriction?.AllowsSetOf(id) ?? true);
     internal static bool WildEnabled => WildCards.Value.Length != 0;
     internal static LocalDeck WildDraft(string name, string hero, string[] ids, IEnumerable<LocalSideboard> boards, bool complete, bool stored = false)
     {

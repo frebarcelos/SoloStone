@@ -356,6 +356,18 @@ internal static partial class ClientBridge
             try { NpcWorldRuntime.Uninstall(); } catch (Exception) { }
         }
         StartupTiming.Mark("bridge-npc-world");
+        // Custom formats (#221) after the Wild opponents exist: the active format picks its opponents from them. The file lives
+        // beside profiles.xml. A problem only logs: Wild then plays as usual.
+        try
+        {
+            string root = launch?.RootProfilePath;
+            if (root != null)
+            {
+                string line = CustomFormats.Initialize(ProfileCatalog.Startup.RootDirectory(root), EmbeddedJson.Parse);
+                if (CustomFormats.Problem != null) log.LogWarning(line); else log.LogInfo(line);
+            }
+        }
+        catch (Exception error) when (!(error is OutOfMemoryException)) { log.LogError("custom formats unavailable: " + error.Message); }
     }
 
     // Save hold released (V1 and V2 passed), or a candidate build's fixed snapshot. The native bootstrap that waits for a bound save starts from here; an

@@ -66,7 +66,9 @@ namespace SabberStoneCore.Loader
 
         private static IReadOnlyList<OfflinePoolPolicy.Member> BuildPoolMembers(OfflinePoolManifest manifest)
         {
-            var standard = new HashSet<string>(manifest.Standard.Select(m => m.CardId), StringComparer.Ordinal);
+            // A custom-format manifest (#221) dedupes against its unrestricted parent: a Standard card outside the chosen
+            // sets must not come back as a Wild extra.
+            var standard = new HashSet<string>((manifest.Unrestricted ?? manifest).Standard.Select(m => m.CardId), StringComparer.Ordinal);
             var members = new List<OfflinePoolPolicy.Member>();
             foreach (string id in Data.Value.AdmittedIds)
             {
@@ -74,6 +76,7 @@ namespace SabberStoneCore.Loader
                 var card = Cards.FromId(id);
                 if (card == null || !card.Collectible || !card.Implemented) continue;
                 if (OfflinePoolPolicy.Load().IsUnreleasedMetaSet((int)card.Set)) continue;
+                if (!manifest.AllowsSet((int)card.Set)) continue;
                 members.Add(new OfflinePoolPolicy.Member(card, "Wild"));
             }
             return Array.AsReadOnly(members.OrderBy(m => m.DbfId).ToArray());

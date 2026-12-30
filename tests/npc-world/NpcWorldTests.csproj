@@ -20,6 +20,12 @@
     <Compile Include="../../plugin/Npc/World/*.cs" LinkBase="Npc/World" />
     <Compile Include="../../plugin/arena/ArenaMatchmaker.cs" LinkBase="arena" />
     <Compile Include="../shared/MiniJSON.cs" Link="MiniJSON.cs" />
+    <!-- Custom formats (#221): the store and runtime; LocalDecks.cs carries the restriction itself. -->
+    <Compile Include="../../plugin/CustomFormats.cs" Link="CustomFormats.cs" />
+    <!-- The in-game menu's model (Options > SoloStone Options > Custom Format) and the text it shows. -->
+    <Compile Include="../../plugin/CustomFormatMenu.cs" Link="CustomFormatMenu.cs" />
+    <Compile Include="../../plugin/LocalUiText.cs" Link="LocalUiText.cs" />
+    <EmbeddedResource Include="../../data/ui-strings/*.json" LogicalName="SoloStone.Ui.%(Filename)%(Extension)" />
     <ProjectReference Include="../../engine/SabberStoneCore/SabberStoneCore.csproj" />
     <None Include="../../data/npc/*.json" LinkBase="data/npc" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../data/arena/legendary-groups-v1.json" LinkBase="data/arena" CopyToOutputDirectory="PreserveNewest" />
