@@ -1,36 +1,18 @@
 # Roadmap
 
-The work the owner has agreed to and not yet finished, with what was decided for each item. Last updated 2026-12-23.
+The work the owner has agreed to and not yet finished, with what was decided for each item. Last updated 2026-12-30.
 
 An item leaves this page when its pull request is merged; what it changed then belongs in the docs for that area
 (for example [CLASSIC-ERA.md](CLASSIC-ERA.md)). Open questions are marked **Open**.
 
 ## AI opponents
 
-### The Coin is held until it pays (in progress, `fix/ai-coin-hold`)
+### Combo decks lose before the combo
 
-On the draw the AI spent The Coin on its first turn, with one mana, in 167 of 216 era bench games, 31 of them only to
-use the hero power. The evaluator priced a held card by its cost, so a 0-cost Coin was worth almost nothing held, and a
-one-turn search never sees the later turn that the extra crystal would have made. The fix prices a held Coin like a card
-drawn, so it is spent only when the play it enables beats that.
-
-Done when: the same 216-game era bench shows first-turn Coin use well below the old rate with no rise in errors,
-unfinished games or fallbacks, `ai` and `ai-golden` pass, and any golden decision that changes has been shown to the owner
-before it is re-recorded.
-
-### Freeze Mage can win with burn
-
-On the era bench (2026-12-23) Freeze Mage won 1 game in 12: it spent Fireball and Frostbolt on minions (0 of 32 at the
-face) and the opponent usually ended at 26 to 30 life. Its hand-written plan (`DeckPlans.ClassicPosition`, case
-`Freeze`) has three faults:
-
-- Nothing values burn held at high enemy life: the pressure term starts only at 16 life or less.
-- `MageBurn` does not count Forgotten Torch (3) or Roaring Torch (6).
-- The mulligan keeps Novice Engineer and Loot Hoarder, which the League of Explorers list no longer plays; it should keep
-  Mad Scientist, Doomsayer, Frostbolt and Arcane Intellect.
-
-Plan: fix the three, value held burn by the enemy life it reaches, and treat Alexstrasza as part of the finish. Measure
-Freeze Mage against all 35 other era decks on both seats, before and after. A realistic target is about half its games.
+Freeze Mage (Kraken and Classic era) wins 51 of 142 bench games and Malygos Druid 10 of 72 (2026-12-30). Freeze Mage has a
+better mulligan, counts the Torches as burn and sets up Doomsayer behind Frost Nova, but four rounds of new weights did not
+change its results: both decks usually die before the combo is ready. The likely cause is that the search plans one turn ahead.
+Planning over several turns is a project of its own. Both Kraken decks play only in Casual.
 
 ### Other weak era decks
 
@@ -47,7 +29,7 @@ Let a lower-skill AI make the mistakes a person makes, instead of playing perfec
 
 ## Formats
 
-### Standard becomes the Year of the Kraken (in progress, `feature/kraken-standard`)
+### Standard becomes the Year of the Kraken (in live testing)
 
 The Standard button plays Standard as it was at the end of the Year of the Kraken, with Mean Streets of Gadgetzan: the
 April 2016 nerfs plus Small-Time Buccaneer and Spirit Claws, without the October 2016 nerfs. The owner tested it in the
@@ -58,7 +40,6 @@ Left over:
 - **Packs.** The shop, pack opening, Arena and class rewards still use the modern Standard sets. Switch the Standard
   pack to the Kraken sets (decided 2026-12-23: later, not part of the first change).
 - Importing a Kraken deck from a deck code.
-- An AI bench of the 36 Kraken meta decks, like the era bench, to find decks the AI pilots badly.
 
 ### Classic through The League of Explorers: left over
 
@@ -161,22 +142,11 @@ Today the shop sells a curated subset: 77 hero skins, 47 card backs and 30 coins
 
 **Open:** whether earned items (above) are ever sold, and the price rule.
 
-## Installing a new build over an old one
+## Bringing in the original project's changes
 
-**Asked 2026-12-23.** Today a new SoloStone build cannot be installed over an existing one: setup refuses
-("SoloStone is already installed"), so the player uninstalls, which deletes the offline client copy, and installs
-again, which copies Hearthstone again from Battle.net. If Battle.net updated Hearthstone in between, the new copy is a
-newer client than the build was made for.
-
-The launcher already updates without touching the copy, but only from a signed GitHub release:
-
-- Running a newer setup over an existing install offers **Update**. It applies the build with the same engine as a
-  GitHub update: it swaps only SoloStone, keeps the client copy and the saves, checks the first launch and keeps
-  **Roll back**. The copy changes only through **Update client copy…**.
-- Builds made for the owner use the frozen client copy as the compile reference (`build.ps1 -ClientReference`), not the
-  Battle.net install, so the plugin always matches the client actually played.
-- Until then, Battle.net's own setting "Only update this game when I play it" keeps the original install from changing
-  between reinstalls.
+The original project has moved on (165 commits on 2026-12-30). Bringing them in needs a save migration first: this version's
+save schemas V23 and V24 (the Classic era and the Kraken Standard) mean something else there, and the original is at V35. Our formats
+must move above its version, with a migration that recognises the V24 saves of this version, tested on copies of real saves.
 
 ## Later: new hero cards built on existing cards
 

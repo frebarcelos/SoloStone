@@ -18,6 +18,19 @@
   <a href="#just-want-to-play">Windows setup</a> · <a href="docs/LINUX.md">Linux setup</a> · <a href="#how-it-works">How it works</a> · <a href="#contributing">Contributing</a>
 </p>
 
+> [!NOTE]
+> **This is a modified version (branch `kraken`) of [KeyStarr/SoloStone](https://github.com/KeyStarr/SoloStone)**, changed
+> since December 2026 and kept under the same licence. It has no downloads of its own yet: the download, Discord and issue links on this page
+> belong to the original project, whose releases do not have what is below. Do not install one over a build of this version:
+> the two save formats differ.
+>
+> - **Standard is the Year of the Kraken**, as of April 2017 ([KRAKEN-STANDARD.md](docs/KRAKEN-STANDARD.md)).
+> - **Classic through The League of Explorers**, an era inside Classic with its own ladder and meta decks
+>   ([CLASSIC-ERA.md](docs/CLASSIC-ERA.md)).
+> - **Custom formats** for Wild Casual, made from the card sets you choose ([CUSTOM-FORMATS.md](docs/CUSTOM-FORMATS.md)).
+> - **Opponents** with play styles, better board control and a better use of The Coin.
+> - What comes next is in the [roadmap](docs/ROADMAP.md).
+
 > [!WARNING]
 > **Alpha.** Bugs can block progress. Report problems on [Discord](https://discord.gg/e45QgKHmC2) or
 > [open an issue](https://github.com/KeyStarr/SoloStone/issues).
