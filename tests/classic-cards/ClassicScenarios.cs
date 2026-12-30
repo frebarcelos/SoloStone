@@ -239,6 +239,20 @@ internal static partial class ClassicScenarios
             Play(p,"NEW1_014",ally); Check(ally.HasStealth,"Stealth given");
             End(g); Check(ally.HasStealth,"Stealth through the opponent's turn"); End(g); Check(!ally.HasStealth,"Stealth ends on its owner's turn");
         });
+        // Fandral Staghelm combines both forms of Druid of the Claw into one 4/6 with Charge and Taunt.
+        Case("kraken-fandral-claw", () => {
+            var p=Match(era:ClassicEra.Kraken).Player1;
+            Entity.FromCard(p,Cards.FromId("OG_044"),zone:p.BoardZone);
+            var claw=(Minion)Play(p,"EX1_165");
+            Check(claw.Card.Id=="OG_044a" && claw.AttackDamage==4 && claw.Health==6 && claw.HasCharge && claw.HasTaunt && !claw.IsRush && claw.CanAttack
+                && claw.Card.Cost==5 && claw.Card.IsRace(Race.BEAST),
+                $"both forms: {claw.Card.Id} {claw.AttackDamage}/{claw.Health} charge={claw.HasCharge} taunt={claw.HasTaunt} rush={claw.IsRush}");
+        });
+        Case("kraken-fandral-wrath", () => {
+            var p=Match(era:ClassicEra.Kraken).Player1; Entity.FromCard(p,Cards.FromId("OG_044"),zone:p.BoardZone);
+            var enemy=Summon(p.Opponent,"CS2_182"); int hand=p.HandZone.Count; Play(p,"EX1_154",enemy);
+            Check(enemy.Damage==4 && p.HandZone.Count==hand+1,"3 damage, 1 damage and a card");
+        });
         Case("kraken-murloc-auras-unchanged", () => {
             var p=Match(era:ClassicEra.Kraken).Player1; var enemy=Summon(p.Opponent,"EX1_506"); int a=enemy.AttackDamage;
             Play(p,"EX1_507"); Check(enemy.AttackDamage==a+2,"Murloc Warleader still buffs enemy Murlocs (October 2016 left out)");

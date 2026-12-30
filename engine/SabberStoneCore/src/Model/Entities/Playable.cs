@@ -328,12 +328,7 @@ namespace SabberStoneCore.Model.Entities
 			{
 				if (Actions.Generic.UsesChooseBoth(this)
 				    && Card.Id != "TRL_343"	// TRL_343et1 combines all four forms
-				    && !Card.Id.Equals("EX1_165")	// OG_044a, using choose one 0 option
-				    && !Card.Id.Equals("BRM_010")	// OG_044b, using choose one 0 option
-				    && !Card.Id.Equals("AT_042")	// OG_044c, using choose one 0 option
-					&& !Card.Id.Equals("UNG_101")	// UNG_101t3
-					&& !Card.Id.Equals("ICC_051")	// ICC_051t3
-					&& !Card.Id.Equals("ICC_047"))	// using choose one 0 option
+				    && !Actions.Generic.HasCombinedChooseBoth(Card))
 				{
 					ChooseOnePlayables[0].ActivateTask(activation, target, chooseOne, this, fromDeath);
 					ChooseOnePlayables[1].ActivateTask(activation, target, chooseOne, this, fromDeath);

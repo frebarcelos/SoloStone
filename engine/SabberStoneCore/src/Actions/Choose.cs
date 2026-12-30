@@ -30,6 +30,14 @@ namespace SabberStoneCore.Actions
         public static bool UsesChooseBoth(IPlayable source, Controller controller = null) =>
             (controller ?? source.Controller).ChooseBoth || source[GameTag.CHOOSE_BOTH] > 0;
 
+        /// <summary>
+        /// Whether the card's own power is its combined "both effects" form (Druid of the Claw becomes OG_044a), so choosing
+        /// both runs that power and not its two halves, which would transform it twice. A Classic (VAN_) printing counts too.
+        /// </summary>
+        internal static bool HasCombinedChooseBoth(Card card) =>
+            (card.Id.StartsWith("VAN_", StringComparison.Ordinal) ? card.Id.Substring(4) : card.Id)
+                is "EX1_165" or "BRM_010" or "AT_042" or "UNG_101" or "ICC_051" or "ICC_047";
+
 		public static Func<Controller, Game, int, bool> ChoicePick
 			=> delegate (Controller c, Game g, int choice)
 			{

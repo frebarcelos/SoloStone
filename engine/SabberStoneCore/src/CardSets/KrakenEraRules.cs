@@ -66,6 +66,7 @@ namespace SabberStoneCore.CardSets
             ["KAR_063"] = (2, null, null),          // Spirit Claws
             // Whispers of the Old Gods, changed after April 2017.
             ["OG_044"] = (null, null, 5),           // Fandral Staghelm, 32.0.0.217964
+            ["OG_044a"] = (5, 4, 6),                // Druid of the Claw with both forms (Fandral), the Classic forms combined
             ["OG_131"] = (null, 4, 6),              // Twin Emperor Vek'lor, 27.2.0.183876
             ["OG_162"] = (null, null, 1),           // Disciple of C'Thun, 27.2.0.183876
             ["OG_202"] = (null, null, 3),           // Mire Keeper, 27.2.0.183876
@@ -113,6 +114,7 @@ namespace SabberStoneCore.CardSets
             ["VAN_NEW1_008a"] = "Draw a card.",
             ["VAN_NEW1_014"] = "<b>Battlecry:</b> Give a friendly minion <b>Stealth</b> until your next turn.",
             ["OG_044"] = "Your <b>Choose One</b> cards have both effects combined.",
+            ["OG_044a"] = "<b>Charge</b>\n<b>Taunt</b>",
             ["OG_116"] = "Deal $9 damage randomly split among ALL characters.",
             ["OG_313"] = "After you summon a minion, give it +1/+1.",
             ["KAR_076"] = "Deal $5 damage. Summon a random 5-Cost minion.",
@@ -122,7 +124,7 @@ namespace SabberStoneCore.CardSets
         // Cards whose behaviour is rewritten below (the rest change by data alone).
         private static readonly string[] Scripted = {
             "VAN_CS2_233", "VAN_EX1_089", "VAN_EX1_571", "VAN_EX1_tk9", "VAN_NEW1_008a", "VAN_NEW1_014",
-            "OG_116", "OG_313", "KAR_076", "CFM_020", "CFM_020e", "CFM_637", "CFM_690",
+            "OG_044a", "OG_116", "OG_313", "KAR_076", "CFM_020", "CFM_020e", "CFM_637", "CFM_690",
         };
 
         internal static IEnumerable<string> Changed =>
@@ -165,6 +167,13 @@ namespace SabberStoneCore.CardSets
                 case "VAN_NEW1_014":
                     card.Power = cards["NEW1_014"].Power;
                     card.SetPlayRequirements(new Dictionary<PlayReq, int>(cards["NEW1_014"].PlayRequirements));
+                    break;
+                // Druid of the Claw's combined form has Charge, as its Classic cat form, not today's Rush.
+                case "OG_044a":
+                    card.Rush = false;
+                    card.Tags.Remove(GameTag.RUSH);
+                    card.Tags.Remove((GameTag)1584);
+                    card.SetPrintedCharge(true);
                     break;
                 // Spreading Madness dealt 9 (13 since 27.2.0.183876).
                 case "OG_116":
