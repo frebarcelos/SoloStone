@@ -16,6 +16,7 @@ BE_701|OwnMinion|Priced|1|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
 BE_723|OwnCard|NoEffect|0|
 BE_998|SelfDamage|Priced|1|0,0,0,0,0,0,0,0,0,0,-1,-4.125,-3.875,0,0,0,0,0,0,0
 BOT_059|SelfDamage|Priced|1|0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
+BOT_103|OwnCard|Priced|1|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
 BOT_218|SelfDamage|Priced|1|1,2,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 BOT_407|OwnCard|NoEffect|0|
 BRM_002|OwnSpell|Priced|1|0,0,0,0,0,0,0,0,0,-0.516,-0.172,-0.516,-1.484,0,0,0,0,0,0,0
@@ -59,10 +60,12 @@ CORE_WC_042|OwnMinion|Partial|0.111|0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 CS2_237|OwnMinion|Partial|0.111|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
 CS3_020|HeroAttack|Priced|1|0,0,-3,0,0,0,0,0,0,-4,-0.5,-3,-2,0,0,0,0,0,0,0
 CS3_025|SelfAttack|Priced|1|0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0
+DAL_049|OwnMinion|Partial|0.111|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0
 DAL_182|OwnSpell|Priced|1|0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0,0,0,0,0,0
 DAL_372|OwnMinion|Partial|0.222|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
 DAL_550|SelfDamage|Priced|1|1,3,4,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 DAL_592|SelfAttack|NoEffect|0|
+DAL_607|OwnDraw|Priced|1|1,2,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 DAL_732|OwnSpell|NoEffect|0|
 DAL_771|SelfAttack|Priced|1|0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0
 DAL_773|OwnMinion|Partial|0.222|0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -83,6 +86,7 @@ EX1_044|OwnCard|Priced|1|0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 EX1_055|OwnSpell|Priced|1|0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 EX1_095|OwnSpell|Priced|1|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
 EX1_187|OwnSpell|Priced|1|0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+EX1_258|OwnCard|NoEffect|0|
 EX1_399|SelfDamage|Priced|1|0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 EX1_509|OwnMinion|Partial|0.111|0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 EX1_559|OwnSpell|Priced|1|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0
@@ -158,6 +162,7 @@ OG_113|OwnMinion|Priced|1|0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 OG_300|SelfAttack|Partial|0.333|0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 OG_303|OwnSpell|NoEffect|0|
 OG_308|SelfAttack|NoEffect|0|
+OG_310|OwnMinion|Partial|0.444|0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 OG_313|OwnMinion|Partial|0.111|0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 OG_318|SelfDamage|Priced|1|1,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 OG_321|SelfDamage|NoEffect|0|
@@ -177,10 +182,12 @@ TLC_630|SelfDamage|Priced|1|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0
 TLC_836|OwnMinion|Partial|0.222|0,1.5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 TLC_840|SelfAttack|Priced|1|0,0,0,0,0,0,0,0,0,-2,0,0,0,0,0,0,0,0,0,0
 TRL_060|OwnSpell|Partial|0.25|0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+TRL_131|OwnSpell|Priced|1|1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 TRL_223|HeroAttack|NoEffect|0|
 TRL_241|HeroAttack|NoEffect|0|
 TRL_309|OwnSpell|Priced|1|1,1.5,1.5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 TRL_327|OwnMinion|NoEffect|0|
+TRL_405|OwnDraw|Priced|1|0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
 TRL_507|HeroAttack|Priced|1|1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 TRL_901|OwnMinion|Partial|0.111|0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 TSC_030|SelfAttack|NoEffect|0|
