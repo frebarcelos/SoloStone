@@ -20,6 +20,7 @@ internal static class LegacyCardTodoProof
         FesterootHulk();
         Mindgames();
         StargazerLuna();
+        OwnSideOnly();
     }
 
     private static Game Fixture()
@@ -39,6 +40,46 @@ internal static class LegacyCardTodoProof
     private static void EmptyDeck(Controller player)
     {
         while (player.DeckZone.Count > 0) player.SetasideZone.Add(player.DeckZone.Remove(player.DeckZone[0]));
+    }
+
+    // "Whenever you ..." cards react to their own controller only: a copy on the other side of the board (Mirror Entity on
+    // Steward of Darkshire) must ignore what its opponent summons, casts, plays, draws or shuffles.
+    private static void OwnSideOnly()
+    {
+        void Case(string id, Action<Game, Controller> act, Func<Controller, Minion, int> read, int own)
+        {
+            foreach (bool mine in new[] { true, false }) {
+                var game = Fixture();
+                var p = game.Player1;
+                var watcher = Summon(mine ? p : p.Opponent, id);
+                int before = read(watcher.Controller, watcher);
+                act(game, p);
+                int change = read(watcher.Controller, watcher) - before;
+                Check(change == (mine ? own : 0), id + (mine ? ": its controller's action changed " : ": the opponent's action changed ") + change);
+            }
+        }
+        int Shields(Controller c, Minion w) => w.Game.Player1.BoardZone.Count(m => m.HasDivineShield);
+        void Bolt(Game g, Controller p) => Play(g, p, "EX1_238", p.Opponent.Hero);
+        void Shuffle(Game g, Controller p) => Play(g, p, "LOE_002", p.Opponent.Hero); // Forgotten Torch
+        void DrawBeast(Game g, Controller p) =>
+            SabberStoneCore.Actions.Generic.Draw(p, Entity.FromCard(p, Cards.FromId("CS2_171"), zone: p.DeckZone));
+
+        Case("OG_310", (g, p) => Play(g, p, "CS2_168"), Shields, 1);
+        Case("EX1_258", Bolt, (c, w) => w.AttackDamage, 1);
+        Case("TRL_131", Bolt, (c, w) => c.BoardZone.Count, 1);
+        Case("DAL_049", (g, p) => Play(g, p, "CS2_168"), (c, w) => c.HandZone.Count, 1);
+        Case("DAL_607", DrawBeast, (c, w) => c.BoardZone.Count, 1);
+        Case("TRL_405", DrawBeast, (c, w) => w.Game.Player1.HandZone.OfType<Minion>().Sum(m => m.AttackDamage - m.Card.ATK), 2);
+        Case("DAL_719", Shuffle, (c, w) => c.HandZone.Count, 1);
+        Case("BOT_103", (g, p) => { Add(p, "CS2_182"); Play(g, p, "CS2_171"); }, (c, w) => c.DeckZone.Count + (c == w.Game.Player1 ? 2 : 0), -1);
+
+        var weapon = Fixture();
+        Play(weapon, weapon.Player1, "TRL_360");
+        var hit = (Minion)Play(weapon, weapon.Player1, "CS2_182");
+        End(weapon);
+        var spared = (Minion)Play(weapon, weapon.Player2, "CS2_182");
+        Check(hit.Damage == 1 && spared.Damage == 0, "TRL_360 damages only the minions its controller plays: " + hit.Damage + "/" + spared.Damage);
+        Console.WriteLine("PASS legacy-card-todos own side only: nine 'whenever you' cards ignore the opponent");
     }
 
     // #510: "After a friendly minion attacks, gain +1 Attack." - every friendly minion attack counts (the Hulk's

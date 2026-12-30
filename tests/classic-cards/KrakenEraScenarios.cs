@@ -207,6 +207,14 @@ internal static class KrakenEraScenarios
         Summon(me, "OG_313");
         var tentacle = (Minion)Play(game, "OG_327");
         Check(tentacle.AttackDamage == 3 && tentacle.Health == 5, "Era Addled Grizzly did not buff a non-Beast.");
+
+        // Steward of Darkshire shields its controller's 1-Health minions only (a Mirror Entity copy shielded the opponent's).
+        foreach (bool mine in new[] { true, false }) {
+            game = Fresh(); me = game.CurrentPlayer;
+            Summon(mine ? me : me.Opponent, "OG_310");
+            var squire = (Minion)Play(game, "CFM_637");
+            Check(squire.Health == 1 && squire.HasDivineShield == mine, "Era Steward of Darkshire: shield " + squire.HasDivineShield + ", own side " + mine);
+        }
     }
 
     // Discover offers only cards of the era, as the era plays them.

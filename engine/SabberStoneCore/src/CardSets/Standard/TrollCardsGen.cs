@@ -1060,6 +1060,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				Trigger = TriggerBuilder.Type(TriggerType.CAST_SPELL)
 					.SetTask(new SummonTask("TRL_131t"))
+					.SetSource(TriggerSource.FRIENDLY)
 					.GetTrigger()
 			}));
 
@@ -2166,6 +2167,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				Trigger = TriggerBuilder.Type(TriggerType.AFTER_PLAY_MINION)
 					.SetTask(new DamageTask(1, EntityType.TARGET))
+					.SetSource(TriggerSource.FRIENDLY)
 			}));
 
 		}
@@ -2343,6 +2345,7 @@ namespace SabberStoneCore.CardSets.Standard
 				Trigger = TriggerBuilder
 					.Type(TriggerType.DRAW)
 					.SetTask(new AddEnchantmentTask("TRL_405e", EntityType.TARGET))
+					.SetSource(TriggerSource.FRIENDLY)
 					.SetCondition(SelfCondition.IsRace(Race.BEAST))
 					.GetTrigger()
 			}));

@@ -738,6 +738,7 @@ namespace SabberStoneCore.CardSets.Standard
 				},
 				Trigger = new Trigger(TriggerType.AFTER_PLAY_CARD)
 				{
+					TriggerSource = TriggerSource.FRIENDLY,
 					Condition = new SelfCondition(p => p.ZonePosition == p.Controller.HandZone.Count),
 					SingleTask = new DrawTask()
 				}

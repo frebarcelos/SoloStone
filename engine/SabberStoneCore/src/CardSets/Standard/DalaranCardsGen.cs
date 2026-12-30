@@ -1418,6 +1418,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				Trigger = TriggerBuilder.Type(TriggerType.SHUFFLE_INTO_DECK)
 					.SetTask(new CopyTask(EntityType.TARGET, Zone.HAND))
+					.SetSource(TriggerSource.FRIENDLY)
 			}));
 
 			// ------------------------------------------ SPELL - ROGUE
@@ -1611,6 +1612,7 @@ namespace SabberStoneCore.CardSets.Standard
 					.SetTask(ComplexTask.Create(
 						new RandomCardTask(CardType.MINION, CardClass.INVALID, Race.MURLOC),
 						new AddStackTo(EntityType.HAND)))
+					.SetSource(TriggerSource.FRIENDLY)
 					.SetCondition(SelfCondition.IsRace(Race.MURLOC))
 			}));
 
@@ -1922,6 +1924,7 @@ namespace SabberStoneCore.CardSets.Standard
 					.SetTask(ComplexTask.Create(
 						new CopyTask(EntityType.TARGET, Zone.PLAY, addToStack: true),
 						new AddEnchantmentTask("DAL_607e", EntityType.STACK)))
+					.SetSource(TriggerSource.FRIENDLY)
 					.SetCondition(SelfCondition.IsMinion)
 			}));
 

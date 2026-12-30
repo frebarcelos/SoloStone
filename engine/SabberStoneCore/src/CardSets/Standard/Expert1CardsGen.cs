@@ -2701,6 +2701,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				Trigger = new Trigger(TriggerType.PLAY_CARD)
 				{
+					TriggerSource = TriggerSource.FRIENDLY,
 					Condition = SelfCondition.IsOverloadCard,
 					SingleTask = new AddEnchantmentTask("EX1_258e", EntityType.SOURCE)
 				}
