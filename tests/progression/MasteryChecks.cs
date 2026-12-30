@@ -31,7 +31,7 @@ internal static class MasteryChecks
     internal static void Run()
     {
         using var cosmetics = new CosmeticsFixture();
-        PaceThresholds(); Thresholds(); Eligibility(); Ownership(); Decks(); Results(); Validation();
+        PaceThresholds(); Thresholds(); Eligibility(); EveryVersion(); Ownership(); Decks(); Results(); Validation();
         string root = Path.Combine(Path.GetTempPath(), "hs-mastery-" + Guid.NewGuid()); Directory.CreateDirectory(root);
         try { PremiumRewardChecks.Run(root); MixedPace(root); PacePersistence(root); FeatsPool(root); Persistence(root); Settlement(root); MetaSwitch(root); Achievements(root); CraftUpgrade(root); } finally { Directory.Delete(root, true); }
         Console.WriteLine("PASS card mastery: thresholds, exclusions, ownership/next tiers, deck upgrades, results, receipts, abandon, meta catch-up, class reward collision, Core achievements, replay/reload, atomic failures, legacy bytes");
@@ -232,6 +232,57 @@ internal static class MasteryChecks
         Check(separate.Count == 2 && separate.Values.All(w => w == 1), "Core/original tracks collapsed");
     }
 
+    // Every card with a Diamond or Signature version earns it, on every format, and only when the client has it.
+    private static void EveryVersion()
+    {
+        var absent = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var row in LocalCardPremium.DiamondCards.Select(id => (Id: id, Premium: 2, Tag: 1932))
+            .Concat(LocalCardPremium.SignatureCards.Select(id => (Id: id, Premium: 3, Tag: 2589)))) {
+            // Retired Core printings are not in the engine; their versions must then be on the original card, which is.
+            if (!Cards.All.Any(card => card.Id == row.Id && card.Collectible)) {
+                absent.Add(row.Id);
+                var list = row.Premium == 2 ? LocalCardPremium.DiamondCards : LocalCardPremium.SignatureCards;
+                Check(row.Id == "VAN_EX1_298" || row.Id == "BE_EVENT_103" // an event card nobody can own here
+                    || row.Id.StartsWith("CORE_", StringComparison.Ordinal) && list.Contains(row.Id.Substring(5)),
+                    "a version only a missing card has: " + row.Id);
+                continue;
+            }
+            Check(LocalCardMastery.Tiers(row.Id, 0).Any(tier => tier.Premium == row.Premium), "no mastery tier: " + row.Id + ":" + row.Premium);
+            Check(LocalClassRewards.IsAvailable(row.Id) || !LocalDecks.IsLegalWildCard(row.Id), "earned version of a playable card stays hidden: " + row.Id);
+        }
+        Console.WriteLine("MASTERY listed but not in the engine: " + string.Join(",", absent));
+        // Older cards: a Wild and an era Diamond, a Wild Signature.
+        foreach (var row in new[] { ("EX1_298", 2, 38), ("LOOT_516", 2, 38), ("FP1_030", 2, 38), ("EX1_383", 3, 23) }) {
+            var data = History(row.Item3, row.Item1); LocalCardMastery.Grant(data, null);
+            Check(data.MasteryGrants.Any(g => g.CardId == row.Item1 && g.Premium == row.Item2) && Owned(data, row.Item1, row.Item2) == 1,
+                "older card did not earn its version " + row.Item1);
+            LocalCardMastery.Validate(data);
+        }
+        foreach (string mode in new[] { null, "Casual", CasualRules.WildRanked, CasualRules.WildMode, CasualRules.ClassicRanked,
+            CasualRules.ClassicMode, CasualRules.ClassicTgtRanked, CasualRules.ClassicTgtMode }) {
+            var match = Win("EX1_298"); match.Mode = mode;
+            Check(LocalCardMastery.WinCounts(new[] { match })["EX1_298"] == 1, "format does not count: " + mode);
+        }
+        // A Classic printing counts for the card it prints when only that one has the version.
+        string printed = LocalCardPremium.SignatureCards.First(id => id.StartsWith("EX1_", StringComparison.Ordinal));
+        string plain = "CS2_029";
+        var van = Win(printed); van.Mode = CasualRules.ClassicRanked;
+        van.AchievementContext.MainDeck = new[] { "VAN_" + printed, "VAN_" + plain, "VAN_EX1_298" }.Select(id => {
+            var card = Card(id.Substring(4)); card.BaseCardId = id; return card; }).ToList();
+        var counts = LocalCardMastery.WinCounts(new[] { van });
+        Check(!LocalCardPremium.HasSignature(plain) && counts.Count == 4 && counts[printed] == 1 && !counts.ContainsKey(plain)
+            && !counts.ContainsKey("EX1_298"), "Classic printing counts: " + string.Join(",", counts.Keys));
+        van.AchievementContext.MainDeck.Add(Card(printed));
+        Check(LocalCardMastery.WinCounts(new[] { van })[printed] == 1, "one win counted twice for both printings");
+        try {
+            LocalCardPremium.ClientHasVersion = (id, premium) => premium != 2;
+            var data = History(38, "CATA_213"); LocalCardMastery.Grant(data, null);
+            Check(data.MasteryGrants.Select(g => g.Premium).SequenceEqual(new[] { 1, 3 }), "granted a version the client lacks");
+            LocalCardPremium.ClientHasVersion = null;
+            Check(LocalCardMastery.Grant(data, null) && data.MasteryGrants.Last().Premium == 2, "version not granted once the client has it");
+        } finally { LocalCardPremium.ClientHasVersion = null; }
+    }
+
     private static void Ownership()
     {
         foreach (var row in new[] { ("CORE_CS2_029", 1, 6, 1, 2), ("CORE_CS2_029", 1, 6, 3, 2),
@@ -410,7 +461,8 @@ internal static class MasteryChecks
         try {
             LocalClassRewards.ActiveMetaOverride = "violet-hold";
             using (var p = new LocalProfile(path)) { }
-            Check(Read(path).MasteryGrants.All(g => g.Premium == 1 && g.MatchId == null), "inactive meta granted Signature");
+            byte[] first = File.ReadAllBytes(path);
+            Check(Read(path).MasteryGrants.Any(g => g.Premium == 3 && g.MatchId == null), "a won card earns its Signature whatever the active meta");
             using (var p = new LocalProfile(path)) {
                 var data = p.FeatsSnapshot();
                 var row = LocalAchievementFeats.Create(data.Achievements, data).Find("mastery:BE_009");
@@ -418,6 +470,7 @@ internal static class MasteryChecks
             }
             LocalClassRewards.ActiveMetaOverride = "black-empire";
             using (var p = new LocalProfile(path)) { }
+            Check(first.SequenceEqual(File.ReadAllBytes(path)), "meta switch paid twice");
             var caughtUp = Read(path);
             var signature = caughtUp.MasteryGrants.Single(g => g.CardId == "BE_009" && g.Premium == 3);
             Check(signature.Copies == LocalCrafting.Playset("BE_009") && signature.MatchId == null

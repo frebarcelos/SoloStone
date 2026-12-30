@@ -52,23 +52,35 @@ internal static class LocalCardMastery
             Diamond = EmbeddedJson.Integer(thresholds, "diamond") ?? 0;
             if (ThresholdVersion < 1 || Golden.Values.Any(value => value < 1) || Signature <= Golden.Values.Max() || Diamond <= Signature)
                 throw new InvalidDataException("Invalid card mastery thresholds.");
-            LocalCardPremium.Validate();
         }
     }
 
     internal static bool EligibleWin(LocalMatchRecord match) => match != null && match.Result == "Won" && !match.Conceded
-        && match.Turns >= 4 && (match.Mode == null || match.Mode == "Ranked" || CasualRules.IsCasual(match.Mode)
+        && match.Turns >= 4 && (match.Mode == null || match.Mode == "Ranked" || CasualRules.IsSideRanked(match.Mode) || CasualRules.IsCasual(match.Mode)
         || ArenaRules.IsArena(match.Mode))   // Arena (#6): wins on the drafted deck earn mastery like any personal-deck win
         && match.AchievementContext != null && match.AchievementContext.EligibleWorldMatch && match.AchievementContext.PersonalDeck;
 
+    // The cards one match counts for. A Classic printing (VAN_) also counts for the card it prints when that card has a Diamond or
+    // Signature version the Classic printing lacks, so those versions can be earned by playing Classic too.
+    private static IEnumerable<string> CountedCards(LocalMatchRecord match) =>
+        (match.AchievementContext.MainDeck ?? new List<LocalAchievementDeckCard>())
+            .SelectMany(card => PrintedCard(card.BaseCardId) is string printed ? new[] { card.BaseCardId, printed } : new[] { card.BaseCardId })
+            .Distinct(StringComparer.Ordinal);
+
+    internal static string PrintedCard(string id)
+    {
+        if (id == null || !id.StartsWith("VAN_", StringComparison.Ordinal)) return null;
+        string printed = id.Substring("VAN_".Length);
+        return Definitions.ContainsKey(printed) && (LocalCardPremium.HasDiamond(printed) && !LocalCardPremium.HasDiamond(id)
+            || LocalCardPremium.HasSignature(printed) && !LocalCardPremium.HasSignature(id)) ? printed : null;
+    }
+
     internal static Dictionary<string, int> WinCounts(IEnumerable<LocalMatchRecord> history) => history.Where(EligibleWin)
-        .SelectMany(match => (match.AchievementContext.MainDeck ?? new List<LocalAchievementDeckCard>())
-            .Select(card => card.BaseCardId).Distinct(StringComparer.Ordinal))
+        .SelectMany(CountedCards)
         .GroupBy(id => id, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
 
     internal static Dictionary<string, int> PointCounts(IEnumerable<LocalMatchRecord> history) => history.Where(EligibleWin)
-        .SelectMany(match => (match.AchievementContext.MainDeck ?? new List<LocalAchievementDeckCard>())
-            .Select(card => card.BaseCardId).Distinct(StringComparer.Ordinal)
+        .SelectMany(match => CountedCards(match)
             .Select(id => new { Id = id, Points = GrindTiers.Find(match.GrindTier).MasteryPointsPerWin }))
         .GroupBy(row => row.Id, StringComparer.Ordinal)
         .ToDictionary(group => group.Key, group => group.Sum(row => row.Points), StringComparer.Ordinal);
@@ -77,8 +89,8 @@ internal static class LocalCardMastery
     {
         if (!Definitions.TryGetValue(id, out var card) || !Golden.TryGetValue(card.Rarity.ToString(), out int golden)) yield break;
         foreach (int premium in new[] { 1, 3, 2 }) {
-            if (premium == 3 && !LocalCardPremium.HasSignature(id, LocalClassRewards.ActiveMeta)
-                || premium == 2 && !LocalCardPremium.HasDiamond(id, LocalClassRewards.ActiveMeta)) continue;
+            if (premium == 3 && !LocalCardPremium.HasSignature(id)
+                || premium == 2 && !LocalCardPremium.HasDiamond(id)) continue;
             var tier = new LocalMasteryProgress { CardId = id, Premium = premium, Points = points,
                 Threshold = premium == 1 ? golden : premium == 3 ? Signature : Diamond };
             tier.DisplayWins(pace ?? GrindTiers.Standard);
@@ -128,7 +140,7 @@ internal static class LocalCardMastery
         if (match.AchievementContext == null || !match.AchievementContext.PersonalDeck || !match.AchievementContext.EligibleWorldMatch)
             return Array.Empty<LocalMasteryProgress>();
         var points = PointCounts(history);
-        return match.AchievementContext.MainDeck.Select(card => card.BaseCardId).Distinct(StringComparer.Ordinal)
+        return CountedCards(match)
             .Select(id => Tiers(id, points.TryGetValue(id, out int count) ? count : 0, pace)
                 .FirstOrDefault(tier => tier.Points < tier.Threshold && OwnedAtLeast(owned, tier) < LocalCrafting.Playset(id)))
             .Where(tier => tier != null).OrderByDescending(tier => (double)tier.Points / tier.Threshold)
@@ -160,7 +172,7 @@ internal static class LocalCardMastery
         }
     }
 
-    // Older grants are historical facts; never apply today's thresholds or active-meta availability to them.
+    // Older grants are historical facts; never apply today's thresholds or card lists to them.
     private static bool ValidPoints(LocalMasteryGrant row)
     {
         if (!Definitions.TryGetValue(row.CardId, out var card) && !LocalDecks.ClassicLedger.Value.TryGetValue(row.CardId, out card))

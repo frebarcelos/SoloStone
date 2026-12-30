@@ -28,6 +28,9 @@
 > - **Classic through The League of Explorers**, an era inside Classic with its own ladder and meta decks
 >   ([CLASSIC-ERA.md](docs/CLASSIC-ERA.md)).
 > - **Custom formats** for Wild Casual, made from the card sets you choose ([CUSTOM-FORMATS.md](docs/CUSTOM-FORMATS.md)).
+> - **Legend #1 within reach, then Ascension**: restart a ladder against stronger opponents ([ASCENSION.md](docs/ASCENSION.md)).
+> - **A complete shop**: every hero skin, card back and coin the client shows ([SHOP.md](docs/SHOP.md)).
+> - **Every Diamond and Signature card**, earned by winning with it ([CARD-MASTERY.md](docs/CARD-MASTERY.md)).
 > - **Opponents** with play styles, better board control and a better use of The Coin.
 > - What comes next is in the [roadmap](docs/ROADMAP.md).
 

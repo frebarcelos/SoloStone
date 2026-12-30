@@ -96,10 +96,13 @@ static class Program
 
     static void SignatureCapabilities()
     {
-        var ids = LocalCardPremium.SignatureCards.ToArray();
+        var ids = LocalCardPremium.PackSignatureCards.ToArray();
         Check(ids.Length == 307 && ids.All(LocalCardPremium.HasPackSignature), "Rule 2 pins all metas' Signature union");
-        Check(LocalCardPremium.HasPackSignature("BE_009") && !LocalCardPremium.HasSignature("BE_009", "violet-hold")
-            && LocalCardPremium.HasSignature("BE_009", "black-empire"), "Pack Signature capability is independent of active meta");
+        Check(LocalCardPremium.HasPackSignature("BE_009"), "Pack Signature capability is independent of active meta");
+        // Mastery offers every Signature version; the ones outside the pinned list never come out of a pack.
+        Check(LocalCardPremium.SignatureCards.Count() > ids.Length && ids.All(LocalCardPremium.HasSignature)
+            && LocalCardPremium.SignatureCards.Except(ids).All(id => !LocalCardPremium.HasPackSignature(id)),
+            "The mastery Signature list is wider than the pack list and does not feed it");
         LocalCardPremium.ValidatePackSignatures(ids.Reverse().Concat(ids));
         foreach (var changed in new[] { ids.Skip(1), ids.Append("FUTURE_SIGNATURE") }) {
             bool rejected = false;

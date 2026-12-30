@@ -88,6 +88,18 @@ internal static partial class Program
         using (var p = new LocalProfile(path, options))
             Check(p.GetDraft(deckId).Format == LocalProfile.KrakenFormat && p.IsDeckComplete(deckId), "the Kraken deck survives a reload");
 
+        // Card mastery: Classic printings earn their own versions, and the printed card's when only that one has them.
+        LocalAchievementDeckCard Played(string id) => new LocalAchievementDeckCard { BaseCardId = id, Copies = 1 };
+        var mastery = new LocalProfileData { Matches = Enumerable.Range(0, 38).Select(n => new LocalMatchRecord {
+            Id = "mastery-" + n, Result = "Won", Turns = 8, Mode = n % 2 == 0 ? null : CasualRules.ClassicRanked,
+            AchievementContext = new LocalAchievementPendingContext { EligibleWorldMatch = true, PersonalDeck = true,
+                MainDeck = new List<LocalAchievementDeckCard> { Played("VAN_EX1_298"), Played("VAN_EX1_383"), Played("VAN_CS2_029") } } }).ToList() };
+        LocalCardMastery.Grant(mastery, null);
+        LocalCardMastery.Validate(mastery);
+        string earned = string.Join(",", mastery.MasteryGrants.Select(g => g.CardId + ":" + g.Premium));
+        Check(earned == "EX1_383:1,EX1_383:3,VAN_CS2_029:1,VAN_EX1_298:1,VAN_EX1_298:2,VAN_EX1_383:1", "Classic printings' mastery: " + earned);
+        Check(mastery.MasteryGrants.All(g => LocalClassRewards.IsAvailable(g.CardId)), "earned Classic versions show in the collection");
+
         // V23 upgrade: today's Standard decks stay in the save (the client shows them as Wild), with a .v23.bak backup.
         var data = ReadProfile(path);
         var modern = data.CustomDecks.Single(d => d.Id == deckId);

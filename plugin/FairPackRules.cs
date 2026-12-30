@@ -260,7 +260,7 @@ public static class FairPackRules
 
     internal static PackCatalogue LoadCatalogue(string metaId, IEnumerable<string> activeSets, string newestSet)
     {
-        LocalCardPremium.Validate();
+        LocalCardPremium.ValidatePackSignatures(LocalCardPremium.PackSignatureCards);
         byte[] bytes = ReadResource("FairPackEligibilityV1.json");
         if (Hash(bytes) != ManifestHash) throw new InvalidOperationException("Fair-pack manifest hash mismatch.");
         var root = (Dictionary<string, object>)MiniJSON.Json.Deserialize(Encoding.UTF8.GetString(bytes));
@@ -382,13 +382,24 @@ public static class FairPackRules
     }
 }
 
-// Mastery uses meta capabilities; pack rule 2 pins their Signature union.
+// Which cards have a Signature or Diamond version. Mastery uses every such card (everyVersion, from the Hearthstone wiki);
+// packs use the metas' own Signature lists, whose union pack rule 2 pins, so a wider mastery list never changes pack odds.
 internal static class LocalCardPremium
 {
-    private static readonly Dictionary<string, Dictionary<string, HashSet<string>>> Metas = Load();
-    private static readonly HashSet<string> PackSignatures = new HashSet<string>(SignatureCards, StringComparer.Ordinal);
-    internal static IEnumerable<string> SignatureCards => Metas.Values.SelectMany(row => row["signature"]).Distinct(StringComparer.Ordinal);
-    static LocalCardPremium() { ValidatePackSignatures(PackSignatures); }
+    private static readonly Dictionary<string, HashSet<string>> EveryVersion;
+    private static readonly HashSet<string> PackSignatures;
+    internal static IEnumerable<string> PackSignatureCards => PackSignatures;
+    internal static IEnumerable<string> SignatureCards => EveryVersion["signature"];
+    internal static IEnumerable<string> DiamondCards => EveryVersion["diamond"];
+    // Set in the game: whether the player's client has this premium version (2 Diamond, 3 Signature) of the card. A card the client
+    // cannot show is not offered; it is granted once the client has it. Null (tests) offers the whole list.
+    internal static Func<string, int, bool> ClientHasVersion;
+    static LocalCardPremium()
+    {
+        Load(out EveryVersion, out PackSignatures);
+        ValidatePackSignatures(PackSignatures);
+        if (!PackSignatures.All(EveryVersion["signature"].Contains)) throw new InvalidDataException("A pack Signature is missing from the full list.");
+    }
     internal static bool HasPackSignature(string id) => PackSignatures.Contains(id);
     internal static void ValidatePackSignatures(IEnumerable<string> ids)
     {
@@ -397,39 +408,32 @@ internal static class LocalCardPremium
             if (BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(canonical))).Replace("-", "").ToLowerInvariant() != FairPackRules.SignatureHashV2)
                 throw new InvalidDataException("Fair-pack rule 2 Signature hash mismatch; a changed set requires a new pack rule version.");
     }
-    internal static void Validate() { if (Metas.Count == 0) throw new InvalidDataException("Missing card mastery metas."); }
-    internal static bool HasSignature(string id, string meta = null) => Supports(id, "signature", meta);
-    internal static bool HasDiamond(string id, string meta) => Supports(id, "diamond", meta);
-    private static bool Supports(string id, string quality, string meta)
-    {
-#if ENGINE_SOURCE
-        meta = meta ?? OfflinePoolPolicy.Load().ActiveMetaId;
-#else
-        meta = meta ?? "violet-hold";
-#endif
-        if (!Metas.TryGetValue(meta, out var row)) throw new InvalidDataException("Unknown mastery meta.");
-        return row[quality].Contains(id);
-    }
-    private static Dictionary<string, Dictionary<string, HashSet<string>>> Load()
+    internal static bool HasSignature(string id) => Has(id, "signature", 3);
+    internal static bool HasDiamond(string id) => Has(id, "diamond", 2);
+    private static bool Has(string id, string quality, int premium) =>
+        id != null && EveryVersion[quality].Contains(id) && (ClientHasVersion?.Invoke(id, premium) ?? true);
+    private static void Load(out Dictionary<string, HashSet<string>> every, out HashSet<string> packs)
     {
         using (var stream = typeof(LocalCardPremium).Assembly.GetManifestResourceStream("SoloStone.Progression.card-mastery.json")) {
             if (stream == null) throw new InvalidDataException("Missing card mastery data.");
             using (var reader = new StreamReader(stream)) {
                 var root = (Dictionary<string, object>)MiniJSON.Json.Deserialize(reader.ReadToEnd());
                 if (Convert.ToInt32(root["schemaVersion"]) != 1) throw new InvalidDataException("Unknown card mastery schema.");
+                var full = (Dictionary<string, object>)root["everyVersion"];
+                every = new[] { "signature", "diamond" }.ToDictionary(quality => quality, quality => Ids(full[quality]), StringComparer.Ordinal);
                 var metas = (Dictionary<string, object>)root["metas"];
-                return metas.ToDictionary(pair => pair.Key, pair => {
-                    var row = (Dictionary<string, object>)pair.Value;
-                    return new[] { "signature", "diamond" }.ToDictionary(quality => quality, quality => {
-                        var ids = ((List<object>)row[quality]).Cast<string>().ToArray();
-                        if (ids.Any(id => id == null || id.Length == 0 || id.Length > 64
-                                || !id.All(c => c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_'))
-                            || ids.Distinct(StringComparer.Ordinal).Count() != ids.Length
-                            || !ids.SequenceEqual(ids.OrderBy(id => id, StringComparer.Ordinal))) throw new InvalidDataException("Invalid mastery card ids.");
-                        return new HashSet<string>(ids, StringComparer.Ordinal);
-                    }, StringComparer.Ordinal);
-                }, StringComparer.Ordinal);
+                if (metas.Count == 0) throw new InvalidDataException("Missing card mastery metas.");
+                packs = new HashSet<string>(metas.Values.SelectMany(meta => Ids(((Dictionary<string, object>)meta)["signature"])), StringComparer.Ordinal);
             }
         }
+    }
+    private static HashSet<string> Ids(object list)
+    {
+        var ids = ((List<object>)list).Cast<string>().ToArray();
+        if (ids.Any(id => id == null || id.Length == 0 || id.Length > 64
+                || !id.All(c => c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_'))
+            || ids.Distinct(StringComparer.Ordinal).Count() != ids.Length
+            || !ids.SequenceEqual(ids.OrderBy(id => id, StringComparer.Ordinal))) throw new InvalidDataException("Invalid mastery card ids.");
+        return new HashSet<string>(ids, StringComparer.Ordinal);
     }
 }

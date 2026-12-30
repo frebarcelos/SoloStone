@@ -908,8 +908,8 @@ internal static partial class Program
             }
         }
         // Every finish asked for is one the pinned client data has; a missing one falls back (diamond, signature, golden).
-        Check(LocalCardPremium.HasSignature("CORE_EX1_383", "violet-hold"), "Tirion has a Signature version");
-        Check(!LocalCardPremium.HasDiamond("CORE_CS2_189", "violet-hold") && !LocalCardPremium.HasSignature("CORE_CS2_189", "violet-hold"),
+        Check(LocalCardPremium.HasSignature("CORE_EX1_383"), "Tirion has a Signature version");
+        Check(!LocalCardPremium.HasDiamond("CORE_CS2_189") && !LocalCardPremium.HasSignature("CORE_CS2_189"),
             "Elven Archer has no Diamond or Signature: Golden is its best finish");
         // The cost holds through the turn-one recalculation and the opening draw already done by main-begin; and after a turn passes.
         SendEndTurn(match, run);

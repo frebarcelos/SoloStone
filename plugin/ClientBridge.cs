@@ -126,6 +126,7 @@ internal static partial class ClientBridge
         reports = launch.Reports;
         log = logger;
         runId = launch.RunId;
+        LocalCardPremium.ClientHasVersion = ClientHasVersion;
         harmony.Patch(AccessTools.Method(typeof(GameState), nameof(GameState.CanTargetCardsInHand)),
             postfix: new HarmonyMethod(typeof(ClientBridge), nameof(RefreshHandChoiceTargeting)));
         InstallAssemblePicker(harmony);
@@ -147,8 +148,8 @@ internal static partial class ClientBridge
         NativeUIProbe.Initialize(harmony, logger, launch.RunId, null, launch.Reports);
         StartupTiming.Mark("bridge-ui-probe");
         NativeGameplayRank.Initialize(harmony, logger);
-        StartupTiming.Mark("bridge-gameplay-rank");
         NativeAscensionBadge.Initialize(harmony);
+        StartupTiming.Mark("bridge-gameplay-rank");
         NativeProfileSelector.Initialize(harmony, logger, launch);
         StartupTiming.Mark("bridge-profile-selector");
 #if STANDARD_PROOF
@@ -650,6 +651,19 @@ internal static partial class ClientBridge
             if (!defs.ContainsKey(checkedDeck.Hero + "bp")) throw new InvalidOperationException("Current hero power definition missing: " + checkedDeck.Hero);
         }
         return new PreparedLocalMatch(deck, opponent, seed, player, prepared);
+    }
+
+    // Card mastery offers a Diamond (2) or Signature (3) version only when the client's own card data has it. Before that data is
+    // loaded the answer is no: the save's next commit grants what is due.
+    private static bool ClientHasVersion(string cardId, int premium)
+    {
+        try
+        {
+            var loader = DefLoader.Get();
+            return loader != null && loader.HasLoadedEntityDefs() && loader.GetAllEntityDefs().TryGetValue(cardId, out var definition)
+                && definition.GetTag((GAME_TAG)(premium == 2 ? 1932 : 2589)) != 0;
+        }
+        catch (Exception) { return false; }
     }
 
     // The native client has an entity definition for this card (debug scenario ids must be playable by the pinned client).
