@@ -96,6 +96,7 @@ internal static partial class ClientBridge
     {
         if (!OwnsLiveMatch || __1 == null || (int)__1.GetBlockType() != (int)SabberStoneCore.Enums.BlockType.POWER)
             return true;
+        CancelUnusedAimSpell(__1);
         var source = __1.GetSourceEntity(false)?.GetCardId();
         // Extra Powder's impact throws; Dog Whistle's missile callback throws when a passive/aura enchants
         // the summoned Bloodhound (e.g. Companionship, Entrenchment); legacy Hunter missiles for On the Hunt,
@@ -104,6 +105,17 @@ internal static partial class ClientBridge
             return true;
         __result = false;
         return false;
+    }
+
+    // Aiming a card starts its play spell on the hero (InputManager.ActivatePlaySpell), and the POWER block normally takes
+    // that spell over. With both Choose One effects (Fandral Staghelm) the POWER blocks name a sub-option and play that
+    // option's own spell, and PowerProcessor's cleanup skips a PLAY block that holds a POWER one: Wrath's vines stayed
+    // around the hero for the rest of the match.
+    private static void CancelUnusedAimSpell(PowerTaskList task)
+    {
+        if ((task.GetBlockStart()?.SubOption ?? -1) < 0) return;
+        var card = task.GetSourceEntity(false)?.GetCard();
+        if (card != null) card.DeactivatePlaySpell();
     }
 
     private static string reports;

@@ -765,6 +765,15 @@ void Definition(bool context, bool loaded, bool canonical, string id, int tag, b
     Check((bool)Call("TryGetDefinitionTag",args) == applies && (int)args[5] == value,
         "definition " + context + ":" + loaded + ":" + canonical + ":" + id + ":" + tag);
 }
+void Printed(string id, SabberStoneCore.Enums.GameTag tag, bool applies, int expected) =>
+    Check(NativeUIProjection.TryGetEnginePrintedNumber(id, (int)tag, out int printed) == applies && printed == expected, "engine printed number " + id + ":" + tag);
+Printed("CFM_649", SabberStoneCore.Enums.GameTag.COST, true, 3);
+Printed("CFM_902", SabberStoneCore.Enums.GameTag.ATK, true, 5);
+Printed("CFM_717", SabberStoneCore.Enums.GameTag.HEALTH, true, 2);
+Printed("CFM_649", SabberStoneCore.Enums.GameTag.TAUNT, false, 0);
+Printed("HERO_08", SabberStoneCore.Enums.GameTag.HEALTH, false, 0);
+Printed("NO_SUCH_CARD", SabberStoneCore.Enums.GameTag.COST, false, 0);
+Printed(null, SabberStoneCore.Enums.GameTag.COST, false, 0);
 void Dbf(bool context, string id, int tag, bool applies, int value) {
     object[] args = { context, id, tag, 0 };
     Check((bool)Call("TryGetDbfTag",args) == applies && (int)args[3] == value,

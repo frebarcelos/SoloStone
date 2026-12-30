@@ -381,6 +381,24 @@ internal static class NativeUIProjection
         value = card[engineTag];
         return true;
     }
+    // Cards.FromId throws for an id the engine does not have, and the client asks about those too.
+    private static readonly Lazy<Dictionary<string, SabberStoneCore.Model.Card>> EnginePrintedCards =
+        new Lazy<Dictionary<string, SabberStoneCore.Model.Card>>(() => SabberStoneCore.Model.Cards.All
+            .Where(card => card.Type == SabberStoneCore.Enums.CardType.MINION || card.Type == SabberStoneCore.Enums.CardType.SPELL
+                || card.Type == SabberStoneCore.Enums.CardType.WEAPON).ToDictionary(card => card.Id, StringComparer.Ordinal));
+    // The cost, attack or health the engine prints on a card, whatever the installed client's definition says.
+    internal static bool TryGetEnginePrintedNumber(string id, int nativeTag, out int value)
+    {
+        value = 0;
+        var tag = (SabberStoneCore.Enums.GameTag)nativeTag;
+        if (id == null || tag != SabberStoneCore.Enums.GameTag.COST && tag != SabberStoneCore.Enums.GameTag.ATK
+            && tag != SabberStoneCore.Enums.GameTag.HEALTH) return false;
+        if (!EnginePrintedCards.Value.TryGetValue(id, out var card)) return false;
+        if (tag == SabberStoneCore.Enums.GameTag.HEALTH && card.Type == SabberStoneCore.Enums.CardType.WEAPON)
+            tag = SabberStoneCore.Enums.GameTag.DURABILITY;
+        value = card[tag];
+        return true;
+    }
     internal static bool TryGetDbfTag(bool uiContext, string id, int nativeTag, out int value)
     {
         value = 0;

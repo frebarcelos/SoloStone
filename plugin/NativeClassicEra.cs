@@ -178,18 +178,19 @@ internal static partial class NativeUIProbe
     // Standard's Year of the Kraken: the April 2017 text of its rewritten cards, in Brazilian Portuguese (written for SoloStone).
     private static readonly Dictionary<string, string> KrakenPortuguese = new Dictionary<string, string>(StringComparer.Ordinal) {
         ["VAN_CS2_233"] = "Destrua sua arma e cause o dano dela a todos os lacaios inimigos.",
-        ["VAN_EX1_089"] = "<b>Grito de Guerra:</b> Dê um Cristal de Mana ao seu oponente.",
-        ["VAN_EX1_571"] = "Evoque três Treants 2/2.",
+        ["VAN_EX1_089"] = "<b>Grito de Guerra:</b> DÃª um Cristal de Mana ao seu oponente.",
+        ["VAN_EX1_571"] = "Evoque trÃªs Treants 2/2.",
         ["VAN_NEW1_008"] = "<b>Escolha Um -</b> Compre um card; ou restaure #5 de Vida.",
         ["VAN_NEW1_008a"] = "Compre um card.",
-        ["VAN_NEW1_014"] = "<b>Grito de Guerra:</b> Conceda <b>Furtividade</b> a um lacaio aliado até o seu próximo turno.",
-        ["OG_044"] = "Seus cards de <b>Escolha Um</b> têm os dois efeitos combinados.",
+        ["VAN_NEW1_014"] = "<b>Grito de Guerra:</b> Conceda <b>Furtividade</b> a um lacaio aliado atÃ© o seu prÃ³ximo turno.",
+        ["OG_044"] = "Seus cards de <b>Escolha Um</b> tÃªm os dois efeitos combinados.",
+        ["OG_044a"] = "<b>Investida</b>\n<b>Provocar</b>",
         ["OG_116"] = "Cause $9 de dano dividido aleatoriamente entre TODOS os personagens.",
-        ["OG_313"] = "Depois que você evocar um lacaio, conceda +1/+1 a ele.",
-        ["KAR_076"] = "Cause $5 de dano. Evoque um lacaio aleatório de Custo 5.",
-        ["CFM_020"] = "<b>Grito de Guerra:</b> Se o seu deck não tiver cards repetidos, seu Poder Heroico custa (0) nesta partida.",
+        ["OG_313"] = "Depois que vocÃª evocar um lacaio, conceda +1/+1 a ele.",
+        ["KAR_076"] = "Cause $5 de dano. Evoque um lacaio aleatÃ³rio de Custo 5.",
+        ["CFM_020"] = "<b>Grito de Guerra:</b> Se o seu deck nÃ£o tiver cards repetidos, seu Poder Heroico custa (0) nesta partida.",
         ["CFM_020e"] = "Seu <b>Poder Heroico</b> custa (0).",
-        ["CFM_637"] = "<b>Investida</b>\nDepois que você jogar um Pirata, evoque este lacaio do seu deck.",
+        ["CFM_637"] = "<b>Investida</b>\nDepois que vocÃª jogar um Pirata, evoque este lacaio do seu deck.",
         ["CFM_690"] = "Cause $2 de dano. <b>Combo:</b> Evoque um <b>Golem de Jade</b>.",
     };
 
@@ -256,16 +257,39 @@ internal static partial class NativeUIProbe
         }
     }
 
-    // A printed tag of a card definition in the era context: its era value when the era changed the card.
+    private static int liveMatchContextFrame = -1;
+    private static bool liveMatchContext;
+    private static bool LiveMatchContext
+    {
+        get
+        {
+            if (!active) return false;
+            int frame = UnityEngine.Time.frameCount;
+            if (frame != liveMatchContextFrame)
+            {
+                liveMatchContextFrame = frame;
+                try { liveMatchContext = ClientBridge.OwnsLiveMatch; }
+                catch (Exception) { liveMatchContext = false; }
+            }
+            return liveMatchContext;
+        }
+    }
+
+    // A printed tag of a card definition: its era value when the era changed the card, or else, in an era context or a live
+    // match, the engine's printed cost, attack and health. The client colours a number by comparing the match's value with
+    // its own definition, and a later client than the engine's card data prints other numbers (Kabal Courier costs 2 in
+    // 37.2, 3 in the engine), so unmodified cards showed red or green numbers.
     internal static bool TryClassicTgtTag(EntityBase entity, int tag, out int value)
     {
         value = 0;
 #if ENGINE_SOURCE
         if (!(entity is EntityDef definition) || !classicTgtTags.Value.Contains(tag)) return false;
         var variants = DisplayVariants;
-        if (variants == null) return false;
+        if (variants == null && !LiveMatchContext) return false;
         string id = definition.GetCardId();
-        if (id == null || !variants.TryGetValue(id, out var era)) return false;
+        if (id == null) return false;
+        if (variants == null || !variants.TryGetValue(id, out var era))
+            return NativeUIProjection.TryGetEnginePrintedNumber(id, tag, out value);
         var engineTag = (SabberStoneCore.Enums.GameTag)tag;
         if (engineTag == SabberStoneCore.Enums.GameTag.HEALTH && era.Type == SabberStoneCore.Enums.CardType.WEAPON)
             engineTag = SabberStoneCore.Enums.GameTag.DURABILITY;
