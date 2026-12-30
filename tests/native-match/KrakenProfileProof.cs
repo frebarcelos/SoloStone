@@ -100,6 +100,25 @@ internal static partial class Program
         Check(earned == "EX1_383:1,EX1_383:3,VAN_CS2_029:1,VAN_EX1_298:1,VAN_EX1_298:2,VAN_EX1_383:1", "Classic printings' mastery: " + earned);
         Check(mastery.MasteryGrants.All(g => LocalClassRewards.IsAvailable(g.CardId)), "earned Classic versions show in the collection");
 
+        // Every card a Classic win counts for must reach the client's collection: startup stops on an owned version it dropped.
+        // Basic originals such as Swipe (CS2_012) are in no craftable or playable list.
+        var printed = LocalDecks.ClassicCards.Value.Select(c => c.Id).Where(id => LocalCardMastery.PrintedCard(id) != null).ToArray();
+        foreach (var match in mastery.Matches) match.AchievementContext.MainDeck = printed.Select(Played).ToList();
+        LocalCardMastery.Grant(mastery, null);
+        var earnedData = ReadProfile(path);
+        earnedData.MasteryGrants = mastery.MasteryGrants;
+        earnedData.PremiumCollection = mastery.PremiumCollection;
+        string earnedPath = Path.Combine(directory, "mastery-originals.xml");
+        WriteProfile(earnedPath, earnedData);
+        using (var p = new LocalProfile(earnedPath, options)) {
+            Check(p.OwnedCount("CS2_012", 1) > 0 && !LocalDecks.IsLegalWildCard("CS2_012"), "the original Swipe is earned and only collected");
+            CheckNativeCollection(p, "Classic mastery");
+        }
+        using (var p = new LocalProfile(path, options))
+            Check(!NativeUIProjection.IsNativeCollectible("CS2_012", p)
+                && !NativeUIProjection.NativeCollectiblePool(LocalCrafting.CraftableCardIds, p.OwnedCards).Contains("CS2_012"),
+                "an original nobody earned stays out of the collection");
+
         // V23 upgrade: today's Standard decks stay in the save (the client shows them as Wild), with a .v23.bak backup.
         var data = ReadProfile(path);
         var modern = data.CustomDecks.Single(d => d.Id == deckId);
@@ -114,5 +133,13 @@ internal static partial class Program
         Check(ReadProfile(v23).Version == LocalProfile.SaveVersion
             && original.SequenceEqual(File.ReadAllBytes(v23 + ".v23.bak")), "V23 upgrades with a byte-exact backup");
         Console.WriteLine("PASS Kraken Standard profile: legality, display, starters, Kraken decks, Kraken match, mode checks, Standard ladder, reload, V23 upgrade");
+    }
+
+    private static void CheckNativeCollection(LocalProfile p, string label)
+    {
+        var pool = new HashSet<string>(NativeUIProjection.NativeCollectiblePool(LocalCrafting.CraftableCardIds, p.OwnedCards), StringComparer.Ordinal);
+        var dropped = p.OwnedCards.Where(row => row.Count > 0 && (!pool.Contains(row.Id) || !NativeUIProjection.IsNativeCollectible(row.Id, p)))
+            .Select(row => row.Id + "/" + row.Premium).ToArray();
+        Check(dropped.Length == 0, label + ": the client would drop owned cards " + string.Join(",", dropped));
     }
 }

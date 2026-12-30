@@ -93,7 +93,7 @@ internal static class NativeUIProjection
     internal static IEnumerable<int> DisplayableSetIds(IEnumerable<int> sets, IEnumerable<LocalCardCount> owned) =>
         DisplayableSetIds(sets.Concat(LocalDecks.ClassicCards.Value.Select(c => (int)c.Set))
             .Concat(LocalDecks.WildCards.Value.Select(c => (int)c.Set)).Concat(LocalDecks.EraExpansionCards.Value.Select(c => (int)c.Set)))
-            .Concat(OwnedGrantOnlyIds(owned).Select(id => GrantPresentationSet((int)SabberStoneCore.Model.Cards.FromId(id).Set)))
+            .Concat(OwnedOnlyIds(owned).Select(id => GrantPresentationSet((int)SabberStoneCore.Model.Cards.FromId(id).Set)))
             .Distinct();
     // The set an owned admitted grant-only card presents under: EVENT when its own set is an unreleased meta set
     // (where retail would place the card only once the expansion is live), otherwise its own, already displayable set.
@@ -298,17 +298,20 @@ internal static class NativeUIProjection
     // owned version, so they never list as missing and CanUpgradeCardToGolden answers NotUpgradable.
     internal static List<string> NativeCollectiblePool(IEnumerable<string> craftable, IEnumerable<LocalCardCount> owned = null) => Supported.Concat(CosmeticHeroPool)
         .Concat(LocalDecks.ClassicCards.Value.Select(card => card.Id)).Concat(LocalDecks.WildCards.Value.Select(card => card.Id))
-        .Concat(LocalDecks.EraExpansionCards.Value.Select(card => card.Id)).Concat((craftable ?? Enumerable.Empty<string>()).Where(id => !LocalDecks.HiddenClassicCard(id))).Concat(OwnedGrantOnlyIds(owned))
+        .Concat(LocalDecks.EraExpansionCards.Value.Select(card => card.Id)).Concat((craftable ?? Enumerable.Empty<string>()).Where(id => !LocalDecks.HiddenClassicCard(id))).Concat(OwnedOnlyIds(owned))
         .Distinct(StringComparer.Ordinal).OrderBy(id => id).ToList();
     private static bool AdmittedGrantOnly(string id) => LocalWelcomeGift.HistoricalCardIds.Contains(id)
         && LocalProfile.KnownLedgerCard(id) && LocalCardCatalog.InActiveMeta(SabberStoneCore.Model.Cards.FromId(id));
-    private static IEnumerable<string> OwnedGrantOnlyIds(IEnumerable<LocalCardCount> owned) =>
-        (owned ?? Enumerable.Empty<LocalCardCount>()).Where(card => card.Count > 0 && AdmittedGrantOnly(card.Id)).Select(card => card.Id);
+    // Card mastery can earn a card nobody can craft or put in a deck, such as the original Swipe that Classic wins count for.
+    // LocalProfile.OwnedCards lists every available card, and startup stops when the client dropped one of those.
+    private static bool RegistersOnceOwned(string id) => AdmittedGrantOnly(id) || LocalClassRewards.IsAvailable(id);
+    private static IEnumerable<string> OwnedOnlyIds(IEnumerable<LocalCardCount> owned) =>
+        (owned ?? Enumerable.Empty<LocalCardCount>()).Where(card => card.Count > 0 && RegistersOnceOwned(card.Id)).Select(card => card.Id);
     // Deck-slot collectibility: native EvaluateSlot checks it before ownership, so narrowing it turns missing cards
-    // (blue ghosts) into invalid ones. Keep the historical predicate and only add owned admitted grants.
+    // (blue ghosts) into invalid ones. Keep the historical predicate and only add owned cards outside it.
     internal static bool IsNativeCollectible(string id, LocalProfile profile) =>
         LocalDecks.IsLegalClassicCard(id) || LocalDecks.IsEraExpansionCard(id) || LocalDecks.IsAdmittedWildCard(id) || Supported.Contains(id) || LocalDecks.TestStandardCardIds.Contains(id) || CosmeticHeroPool.Contains(id)
-        || (AdmittedGrantOnly(id) && profile.TotalOwnedCount(id) > 0);
+        || (RegistersOnceOwned(id) && profile != null && profile.TotalOwnedCount(id) > 0);
     internal static readonly HashSet<string> Supported = new HashSet<string>(LocalEconomy.Catalog.Select(c => c.Id)
 #if STANDARD_PROOF
         .Concat(ProofDecks.Get("proof-mage").CardIds).Concat(ProofDecks.Get("proof-warrior").CardIds)

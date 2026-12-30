@@ -18,6 +18,8 @@ its own is Ragnaros the Firelord, in Diamond. For the others, a win with the Cla
 card when that one has a Signature or Diamond version. The version goes to the original card, which Wild decks use; the
 Classic printing itself keeps Golden as its best version, because the client has no other art for it.
 
+A few originals, such as Swipe (`CS2_012`), fit no deck format here. They join the collection once earned and are only for show.
+
 ## The lists
 
 `everyVersion` in `data/progression/card-mastery.json` holds the Hearthstone wiki's lists of collectible cards with a
