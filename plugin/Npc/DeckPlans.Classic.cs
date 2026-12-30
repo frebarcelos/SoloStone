@@ -9,7 +9,8 @@ public static partial class DeckPlans
 
     // The era through The League of Explorers' lists of the same archetypes play the same hand-written plans (on the era
     // bench they helped Freeze and Handlock). The era's warlock is Renolock since the League of Explorers lists: it keeps
-    // its derived plan, as the Handlock plan holds its hand for giants and never plans Reno Jackson.
+    // its derived plan, as the Handlock plan holds its hand for giants and never plans Reno Jackson. The Year of the
+    // Kraken's Freeze Mage plays the same Freeze plan.
     internal static string ClassicArchetype(string deckId)
     {
         switch (deckId)
@@ -17,7 +18,7 @@ public static partial class DeckPlans
             // The era's Miracle list keeps its derived plan: on the 2026-12-18 bench the Launch overlay lost all 12 of its games.
             case Miracle: return Miracle;
             case Savage: case "npc-classic-tgt-combo-druid": return Savage;
-            case Freeze: case "npc-classic-tgt-freeze-mage": return Freeze;
+            case Freeze: case "npc-classic-tgt-freeze-mage": case "npc-kraken-freeze-mage": return Freeze;
             case Handlock: return Handlock;
             default: return null;
         }
@@ -38,7 +39,8 @@ public static partial class DeckPlans
                 roles = new[] { new CardRoleEntry("VAN_EX1_571", CardRole.Finisher), new CardRoleEntry("VAN_CS2_011", CardRole.Finisher) };
                 break;
             case Freeze:
-                keeps = new[] { "VAN_EX1_015", "VAN_EX1_096", "VAN_NEW1_021", "VAN_CS2_024" };
+                // Later lists drop Novice Engineer for Mad Scientist and keep Arcane Intellect; a keep the list lacks is inert.
+                keeps = new[] { "VAN_EX1_015", "VAN_EX1_096", "VAN_NEW1_021", "VAN_CS2_024", "FP1_004", "VAN_CS2_023" };
                 roles = new[] { new CardRoleEntry("VAN_EX1_561", CardRole.Finisher), new CardRoleEntry("VAN_EX1_295", CardRole.Shield) };
                 break;
             case Handlock:
@@ -55,7 +57,7 @@ public static partial class DeckPlans
     // Only the acting seat's hand and public board, life and mana enter these positional values.
     // The engine search still establishes lethal, including taunts, secrets, board space and mana costs.
     internal static double ClassicPosition(string deckId, FairPlayer own, FairPlayer enemy, IReadOnlyList<FairCard> hand,
-        IEnumerable<FairCard> secrets)
+        IEnumerable<FairCard> secrets, bool afterReply = false)
     {
         bool Has(string id) => hand.Any(c => c.CardId == id);
         switch (ClassicArchetype(deckId))
@@ -73,8 +75,7 @@ public static partial class DeckPlans
             case Freeze:
                 bool block = secrets.Any(c => c.CardId == "VAN_EX1_295");
                 int nextMana = Math.Max(0, Math.Min(10, own.BaseMana + 1) - own.OverloadOwed);
-                int spellPower = own.Board.Where(c => !c.Untouchable).Sum(c =>
-                    c.Tags.TryGetValue(SabberStoneCore.Enums.GameTag.SPELLPOWER, out int power) ? power : SabberStoneCore.Model.Cards.FromId(c.CardId).SpellPower);
+                int spellPower = SpellPower(own);
                 int damage = MageBurn(hand, 0, nextMana, 0, false, spellPower);
                 int target = enemy.Hero.Health + enemy.Hero.Armor;
                 int gap = Math.Max(0, target - damage);
@@ -89,7 +90,8 @@ public static partial class DeckPlans
                 double finish = survives && damage > 0 ? 1.5 * Math.Max(0, 8 - gap) : 0;
                 if (survives && gap == 0 && damage > 0) finish += 14;
                 return pressure + finish + (block ? (own.Hero.Health <= 15 ? 5 : 2) : 0)
-                    + (Has("VAN_EX1_561") && target > 15 && damage > 0 ? 2 : 0);
+                    + (Has("VAN_EX1_561") && target > 15 && damage > 0 ? 2 : 0)
+                    + (Has(Doomsayer) && Has("VAN_CS2_026") ? 4 : 0) + DoomsayerSwing(own, enemy, afterReply);
             case Handlock:
                 int incoming = enemy.Board.Where(c => !c.Frozen).Sum(c => c.Attack) + (enemy.Weapon?.Attack ?? 0);
                 if (own.Hero.Health + own.Hero.Armor <= incoming + 3 && !own.Board.Any(c => c.Taunt)) return -6;
@@ -100,6 +102,28 @@ public static partial class DeckPlans
             default: return 0;
         }
     }
+
+    private const string Doomsayer = "VAN_NEW1_021";
+
+    // Doomsayer destroys every minion at the start of its owner's next turn, which a one-turn search never reaches: it was
+    // priced as a plain 0/7 and played alone into boards that killed it (104 of 110 plays on the 2026-12-23 bench, Frost Nova
+    // beside it in 6). If it outlives the attacks the enemy board still has, both boards go; if not, it only soaked damage.
+    private static double DoomsayerSwing(FairPlayer own, FairPlayer enemy, bool afterReply)
+    {
+        var doom = own.Board.FirstOrDefault(c => c.CardId == Doomsayer
+            && !(c.Tags.TryGetValue(SabberStoneCore.Enums.GameTag.SILENCED, out int silenced) && silenced != 0));
+        if (doom == null) return 0;
+        // On the owner's turn Exhausted is left over from the enemy's last turn; after the reply it means the attack is spent.
+        bool Ready(FairCard c) => !c.Frozen && !c.CantAttack && !c.Untouchable && !(afterReply && c.Exhausted);
+        int incoming = enemy.Board.Where(Ready).Sum(c => c.Attack * c.AttackLimit)
+            + (enemy.Hero.Frozen || afterReply && enemy.Hero.Exhausted ? 0 : enemy.Weapon?.Attack ?? 0);
+        if (incoming >= doom.Health) return -6;
+        double Body(FairCard c) => c.Untouchable ? 0 : 2 + 1.1 * c.Attack + c.Health + .6 * c.Cost;
+        return .8 * (enemy.Board.Sum(Body) - own.Board.Where(c => c != doom).Sum(Body));
+    }
+
+    private static int SpellPower(FairPlayer own) => own.Board.Where(c => !c.Untouchable).Sum(c =>
+        c.Tags.TryGetValue(SabberStoneCore.Enums.GameTag.SPELLPOWER, out int power) ? power : SabberStoneCore.Model.Cards.FromId(c.CardId).SpellPower);
 
     private static int RoarFaceDamage(FairCard c)
     {
@@ -120,6 +144,8 @@ public static partial class DeckPlans
                 case "VAN_CS2_029": hit = 6; break;
                 case "VAN_EX1_279": hit = 10; break;
                 case "VAN_CS2_024": hit = 3; break;
+                case "LOE_002": hit = 3; break;       // Forgotten Torch
+                case "LOE_002t": hit = 6; break;      // Roaring Torch
                 case "VAN_CS2_031": hit = 0; break;
                 default: continue;
             }

@@ -84,7 +84,7 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
             + QuestAssets(own, hand, true) - QuestAssets(enemy, enemy.Hand, false)
             + (w.ActiveAura * k.Aura) * (own.Auras.Sum(c => (long)AuraTicks(c)) - enemy.Auras.Sum(c => (long)AuraTicks(c)))
             + (3 * k.Location) * (own.Locations.Sum(c => (long)c.Durability) - enemy.Locations.Sum(c => (long)c.Durability));
-        if (hasClassicOverlay) value += DeckPlans.ClassicPosition(Plan.DeckId, own, enemy, hand, secrets);
+        if (hasClassicOverlay) value += DeckPlans.ClassicPosition(Plan.DeckId, own, enemy, hand, secrets, reversed);
         if (RecurringValue) value += RecurringTerm(own, enemy, turn, life, otherLife);
         if (TriggerValue) value += TriggerTerm(own, enemy);
         if (OwnDeckValue) value += DeckTerm(own, true, turn, life, otherLife) - DeckTerm(enemy, false, turn, life, otherLife);

@@ -118,6 +118,17 @@ internal static partial class Program
         double unprotected = Score(DeckPlans.Freeze, mage);
         SabberStoneCore.Model.Entities.Entity.FromCard(mage.CurrentPlayer, Cards.FromId("VAN_EX1_295"), zone: mage.CurrentPlayer.SecretZone);
         Check(unprotected > 0 && Score(DeckPlans.Freeze, mage) > unprotected, "Freeze Mage values Alexstrasza burn and active Ice Block");
+        var doom = Position(CardClass.MAGE, 5, 30);
+        var yetis = Enumerable.Range(0, 2).Select(_ => (SabberStoneCore.Model.Entities.Minion)SabberStoneCore.Model.Entities.Entity.FromCard(
+            doom.CurrentPlayer.Opponent, Cards.FromId("VAN_CS2_182"), zone: doom.CurrentPlayer.Opponent.BoardZone)).ToArray();
+        double noDoom = Score(DeckPlans.Freeze, doom);
+        var doomsayer = (SabberStoneCore.Model.Entities.Minion)SabberStoneCore.Model.Entities.Entity.FromCard(
+            doom.CurrentPlayer, Cards.FromId("VAN_NEW1_021"), zone: doom.CurrentPlayer.BoardZone);
+        Check(Score(DeckPlans.Freeze, doom) < noDoom, "Doomsayer alone in front of eight attack dies before it sweeps");
+        foreach (var yeti in yetis) yeti.IsFrozen = true;
+        Check(Score(DeckPlans.Freeze, doom) > noDoom + 10, "Doomsayer behind a frozen board is worth that board");
+        doomsayer.Silence();
+        Check(Score(DeckPlans.Freeze, doom) == noDoom, "a silenced Doomsayer never sweeps");
         var warlock = Position(CardClass.WARLOCK, 3, 30, "VAN_EX1_105", "VAN_EX1_620", "VAN_EX1_058");
         double safe = Score(DeckPlans.Handlock, warlock);
         warlock.CurrentPlayer.Hero.Damage = 20;
