@@ -376,9 +376,9 @@ internal static class CraftingLedgerTests
         string upgradeSides = Fresh("upgrade-sideboard", 10000);
         string sideCard = LocalShop.StandardCollectionCards.First(card => LocalCrafting.TryGetUpgradePrice(card.Id, out _)
             && SabberStoneCore.Actions.DeckbuildingRules.Eligible("JAIL_831", card, SabberStoneCore.Enums.FormatType.FT_WILD)
-            && card.Rarity != Rarity.LEGENDARY && LocalProfile.CardPackType(card.Id) != null).Id;
+            && card.Rarity != Rarity.LEGENDARY && FairPackRules.PoolsHolding(card.Id).Any()).Id;
         var sideData = Read(upgradeSides);
-        foreach (var card in FairPackRules.Eligible(LocalProfile.CardPackType(sideCard), 1)
+        foreach (var card in FairPackRules.PoolsHolding(sideCard).First().Cards
             .Where(card => card.Rarity == SabberStoneCore.Model.Cards.FromId(sideCard).Rarity))
             sideData.Collection.Add(new LocalCardCount { Id = card.Id, Count = 0, Acquired = Cap(card) });
         sideData.Collection.Single(card => card.Id == sideCard).Count = 3;

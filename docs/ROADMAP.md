@@ -37,8 +37,7 @@ client with installer 0.8.0 (2026-12-23). The design is in [KRAKEN-STANDARD.md](
 
 Left over:
 
-- **Packs.** The shop, pack opening, Arena and class rewards still use the modern Standard sets. Switch the Standard
-  pack to the Kraken sets (decided 2026-12-23: later, not part of the first change).
+- The shop's Standard decks, the Arena draft and class rewards still use the modern Standard sets.
 - Importing a Kraken deck from a deck code.
 
 ### Classic through The League of Explorers: left over
@@ -83,8 +82,8 @@ Card back ids come from the Hearthstone wiki's card back list, never from client
 ## Bringing in the original project's changes
 
 The original project has moved on (165 commits on 2026-12-30). Bringing them in needs a save migration first: this version's
-save schemas V23 to V25 (the Classic era, the Kraken Standard and Ascension) mean something else there, and the original is at V35. Our formats
-must move above its version, with a migration that recognises the V25 saves of this version, tested on copies of real saves.
+save schemas V23 to V26 (the Classic era, the Kraken Standard, Ascension and the Kraken packs) mean something else there, and the original is at V35. Our formats
+must move above its version, with a migration that recognises the V26 saves of this version, tested on copies of real saves.
 
 ## Later: new hero cards built on existing cards
 

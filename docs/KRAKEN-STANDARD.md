@@ -49,13 +49,34 @@ Cursed Blade (`LOE_118`) is left out, as in the Classic era: the engine has no h
 - Save V24 brings the `Kraken` format. A V23 save upgrades with a `.v23.bak` backup and keeps every deck.
 - A Core reprint the player owns also owns its Kraken printing, as in the Classic era ([CLASSIC-ERA.md](CLASSIC-ERA.md#cards-reprinted-in-core)).
 
+## Packs
+
+`data/packs/kraken-eligibility-v1.json` lists the pack cards: every collectible card of the six expansions the engine admits.
+
+| Pack | Cards | Client booster |
+| --- | --- | --- |
+| Standard | All six expansions. The adventures (Blackrock Mountain, League of Explorers, Karazhan) come only from here | 713 |
+| The Grand Tournament | Its set | 10 |
+| Whispers of the Old Gods | Its set | 11 |
+| Mean Streets of Gadgetzan | Its set | 19 |
+
+- The Classic pack holds the Classic cards Standard also plays.
+- Odds and guarantees are the same as every other pack (`FairPackRules`).
+- Standard packs a player already had open as the Year of the Kraken and keep their guarantee counters. A receipt says which pool
+  it drew from (`PoolVersion`: 0 today's Standard, 1 the Year of the Kraken). A card admitted later goes into a new wave.
+- Today's expansions are still sold, on the shop's Wild tab, where their cards play.
+- Milestones, achievements, the welcome gift and Arena pay Standard packs or one of the three set packs.
+- Without the installed Classic printings there is no Kraken Standard, so Standard packs hold today's Standard and the three
+  set packs are not sold.
+- Save V26 brings these packs. A V25 save upgrades with a `.v25.bak` backup.
+
 ## The client's gates
 
 The client knows only today's Standard. Two kinds of patch make its Standard the Year of the Kraken:
 
 1. The client's format answers (`GameUtils.IsSetRotated`, `IsCardRotated`, `IsWildCard`, `IsStandardCard`) give the
    Kraken answer inside `KrakenContext`: the collection, the deck picker and a match. In the hub, the shop and pack
-   opening they keep today's answers, because the packs still sell today's sets. `IsCardValidForFormat(FT_STANDARD)`
+   opening they keep today's answers, because today's expansions are still sold and opened there. `IsCardValidForFormat(FT_STANDARD)`
    always answers with Kraken legality.
 2. The patches of the Classic era (gates 1 and 3 to 7 in [CLASSIC-ERA.md](CLASSIC-ERA.md#the-clients-gates)) also
    admit a Kraken card into a deck the client shows as Standard. A Classic printing in a Standard deck is checked
@@ -63,7 +84,7 @@ The client knows only today's Standard. Two kinds of patch make its Standard the
 
 The collection filter for a Standard deck logs `NATIVE_CLASSIC_ERA deck=… era=kraken filter=…`.
 
-While a Standard deck is edited, the collection shows Standard, or a Standard match is played, cards show their April
+While a Standard deck is edited, the collection shows Standard, a Kraken pack is opened, or a Standard match is played, cards show their April
 2017 cost, stats, tribe and text (`KrakenDisplayContext`). The rewritten cards have their own Brazilian Portuguese text
 in `KrakenPortuguese`.
 
@@ -71,7 +92,6 @@ in `KrakenPortuguese`.
 
 - The client gates have not been tested live. Test the collection filter, a Standard deck with Classic printings and
   Old Gods cards, the league lock, the deck tray and a mouse-dragged play before a release.
-- Packs, the shop, Arena and class rewards still use today's sets. Kraken packs (Old Gods, Karazhan, Gadgetzan) are a
-  roadmap item.
+- The shop's Standard decks, the Arena draft and class rewards still use today's sets.
 - A pasted deck code of Standard makes a Wild deck: deck codes of the Year of the Kraken are not read as Standard yet.
 - The client gates are not yet checked by `native-bindings` beyond the methods they patch.

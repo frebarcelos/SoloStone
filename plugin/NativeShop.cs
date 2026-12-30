@@ -86,14 +86,9 @@ internal sealed class NativeShopPurchase
         get
         {
             if (!ReferenceEquals(catalogue, LocalShop.Default)) Seed(null, null);
-            if (!FairPackRules.IsKnown(FairPackRules.Classic) && offeredProducts.Any(p => p.IsClassicOffer)) {
-                foreach (var classic in offeredProducts.Where(p => p.IsClassicOffer)) productMap.Remove(PmtId(classic));
-                offeredProducts = offeredProducts.Where(p => !p.IsClassicOffer).ToArray();
-                CatalogueVersion++;
-            }
-            if (!FairPackRules.IsKnown(FairPackRules.Wild) && offeredProducts.Any(p => p.IsWildOffer)) {
-                foreach (var wild in offeredProducts.Where(p => p.IsWildOffer)) productMap.Remove(PmtId(wild));
-                offeredProducts = offeredProducts.Where(p => !p.IsWildOffer).ToArray();
+            if (!offeredProducts.All(LocalShop.Installed)) {
+                foreach (var gone in offeredProducts.Where(p => !LocalShop.Installed(p))) productMap.Remove(PmtId(gone));
+                offeredProducts = offeredProducts.Where(LocalShop.Installed).ToArray();
                 CatalogueVersion++;
             }
             return offeredProducts;
@@ -2040,10 +2035,10 @@ internal static class NativeShop
         var shopRecipes = LocalShop.Default.Recipes; // One clone of the library per catalogue build.
         var groups = new[] { Tuple.Create("meta", "Meta"), Tuple.Create("fan", "Fan favourite") };
         string packsLabel = NativeStrings.Get("GLUE_BOX_PACKS", "Packs");
-        // Standard: Standard/expansion packs + Standard decks grouped by playstyle (Aggro, Tempo, Midrange, Control, Combo).
+        // Standard: Standard packs (LocalShop.IsStandardPack) + Standard decks grouped by playstyle (Aggro, Tempo, Midrange, Control, Combo).
         category(NativeShopTabs.Standard, NativeStrings.Get("GLOBAL_STANDARD", "Standard"), NativeShopTabs.Icon(NativeShopTabs.Standard));
         begin("standard_packs", packsLabel);
-        section("local-packs-standard", packsLabel, "", offered.Where(p => p.Kind == "Pack" && !p.IsWildOffer && !p.IsClassicOffer));
+        section("local-packs-standard", packsLabel, "", offered.Where(LocalShop.IsStandardPack));
         foreach (var style in NativeShopTabs.DeckStyles) {
             begin("standard_" + style.Style, style.Label);
             foreach (var group in groups)
@@ -2052,10 +2047,10 @@ internal static class NativeShop
                         .SelectMany(r => offered.Where(p => p.RecipeId == r.Id && (p.Kind == "Deck" || p.Kind == "Recipe")
                             && !NativeShopDecks.PageVariant(p))));
         }
-        // Wild: Wild packs + Wild decks grouped by playstyle (Aggro, Tempo, Midrange, Control, Combo).
+        // Wild: the Wild pack and the expansions outside Standard + Wild decks grouped by playstyle (Aggro, Tempo, Midrange, Control, Combo).
         category(NativeShopTabs.Wild, NativeStrings.Get("GLOBAL_WILD", "Wild"), NativeShopTabs.Icon(NativeShopTabs.Wild));
         begin("wild_packs", packsLabel);
-        section("local-packs-wild", packsLabel, "", offered.Where(p => p.Kind == "Pack" && p.IsWildOffer));
+        section("local-packs-wild", packsLabel, "", offered.Where(p => p.Kind == "Pack" && !p.IsClassicOffer && !LocalShop.IsStandardPack(p)));
         foreach (var style in NativeShopTabs.DeckStyles) {
             begin("wild_" + style.Style, style.Label);
             foreach (var group in groups)

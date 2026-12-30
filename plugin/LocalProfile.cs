@@ -680,7 +680,9 @@ public sealed partial class LocalProfile : IDisposable
     // V25: a ladder can ascend (Ascensions, LocalLadderState.LegendOne), a match can name an ascended difficulty ("medium@3")
     // and Legend receipts store their rating step, none of which the V24 release can read. Every V24 save upgrades with a
     // .v24.bak backup.
-    private const int CurrentVersion = 25;
+    // V26: the Standard pack holds the Year of the Kraken (LocalPackResult.PoolVersion 1) and the era's three packs exist, which
+    // the V25 release cannot read. Every V25 save upgrades with a .v25.bak backup.
+    private const int CurrentVersion = 26;
     internal const int SaveVersion = CurrentVersion;
     internal const string ClassicFormat = "Classic";
     internal const string StandardFormat = "Standard";
@@ -842,6 +844,9 @@ public sealed partial class LocalProfile : IDisposable
         }
     }
     public LocalPackResult LastPack => Copy(data.LastPack);
+    // The cards being revealed came from a Year of the Kraken pack.
+    internal bool RevealsKrakenPack => data.PackRevealPending && (FairPackRules.IsKrakenSet(data.LastPack.PackType)
+        || data.LastPack.PackType == FairPackRules.Standard && data.LastPack.PoolVersion != 0);
     // Non-copying shop status queries: native availability runs them per product on the main thread.
     public bool HasDeckReceipt(string recipeId) => data.Purchases.Any(r => r.Kind == "Deck" && r.Granted.RecipeId == recipeId);
     public bool OwnsRecipe(string recipeId) => data.OwnedRecipes.Contains(recipeId);
@@ -883,7 +888,7 @@ public sealed partial class LocalProfile : IDisposable
 
     // Versions the constructor loads (older ones are upgraded in place). The startup preflight shares this so the two cannot drift.
     internal static bool IsSupportedVersion(int version) =>
-        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == 23 || version == 24 || version == CurrentVersion;
+        version == 13 || version == 14 || version == 15 || version == ClassicMigrationVersion || version == 17 || version == 18 || version == 19 || version == 20 || version == 21 || version == 22 || version == 23 || version == 24 || version == 25 || version == CurrentVersion;
 
     public LocalProfile(string path) : this(path, false) { }
 
@@ -962,9 +967,7 @@ public sealed partial class LocalProfile : IDisposable
             }
             if (!snapshot) {
                 // The receipt and its cards have already been committed. Finish only the missing presentation.
-                if (data.PackRevealPending && data.LastPack.PackType == FairPackRules.Classic && !FairPackRules.IsKnown(FairPackRules.Classic))
-                    CompleteNativePackReveal(PackSequence, PendingPacks.SelectMany(pack => pack.Cards.Select(card => card.Key)));
-                if (data.PackRevealPending && data.LastPack.PackType == FairPackRules.Wild && !FairPackRules.IsKnown(FairPackRules.Wild))
+                if (data.PackRevealPending && !FairPackRules.IsKnown(data.LastPack.PackType))
                     CompleteNativePackReveal(PackSequence, PendingPacks.SelectMany(pack => pack.Cards.Select(card => card.Key)));
                 var reward = PendingRewardPresentation;
                 // A missing Classic catalog cannot render the Arena pack preview. Clear only the match
@@ -1444,7 +1447,7 @@ public sealed partial class LocalProfile : IDisposable
         LocalPackResult result;
         var progress = next.PackCounters.SingleOrDefault(entry => entry.PackType == packType);
         if (progress == null) {
-            if (packType != FairPackRules.Classic && packType != FairPackRules.Wild) throw new InvalidOperationException("Missing pack counters.");
+            if (!FairPackRules.HasLateCounters(packType)) throw new InvalidOperationException("Missing pack counters.");
             progress = new LocalPackProgress { PackType = packType };
             next.PackCounters.Add(progress);
         }
@@ -1459,7 +1462,7 @@ public sealed partial class LocalProfile : IDisposable
         } else {
             var acquired = next.Collection.Concat(next.PremiumCollection).GroupBy(card => card.Id)
                 .ToDictionary(group => group.Key, group => group.Sum(card => card.Acquired), StringComparer.Ordinal);
-            int poolVersion = packType == FairPackRules.Wild ? FairPackRules.CurrentWildPoolVersion : 0;
+            int poolVersion = FairPackRules.CurrentPoolVersion(packType);
             var draw = FairPackRules.Generate(packType, FairPackRules.RuleVersion, (ulong)next.PackSeed, next.PackSequence,
                 before.Copy(), id => acquired.TryGetValue(id, out int count) ? count : 0, poolVersion);
             result = new LocalPackResult { PackRuleVersion = FairPackRules.RuleVersion, PoolVersion = poolVersion,
@@ -2053,7 +2056,7 @@ public sealed partial class LocalProfile : IDisposable
             // #87: no Classic/Basic starter cards (they are Wild); a new save starts with every Core common (GrantCoreUnlocks).
             Collection = new List<LocalCardCount>(),
             NextCustomDeckId = FirstAllocatedCustomDeckId,
-            PackCounters = new[] { FairPackRules.Legacy }.Concat(FairPackRules.PackTypes.Where(type => type != FairPackRules.Classic && type != FairPackRules.Wild))
+            PackCounters = new[] { FairPackRules.Legacy }.Concat(FairPackRules.MetaTypes)
                 .Select(type => new LocalPackProgress { PackType = type }).ToList(),
             LadderRuleVersion = LadderRules.RuleVersion,
             LadderState = new LocalLadderState { StarIndex = freshLadder.StarIndex, BestStarIndex = freshLadder.BestStarIndex,
@@ -2926,11 +2929,15 @@ public sealed partial class LocalProfile : IDisposable
     internal static string RewardPackSet(LocalProfileData next, LocalMatchRecord match)
     {
         var acquired = next.Collection.ToDictionary(card => card.Id, card => card.Acquired, StringComparer.Ordinal);
-        var missing = FairPackRules.PackTypes.Where(type => type != FairPackRules.Classic && type != FairPackRules.Wild && type != FairPackRules.Standard && type != FairPackRules.Legacy)
-            .Select(type => new KeyValuePair<string, int>(type, FairPackRules.Eligible(type, FairPackRules.RuleVersion)
-                .Sum(card => Math.Max(0, Playset(card.Id) - (acquired.TryGetValue(card.Id, out int count) ? count : 0)))))
-            .ToList();
-        return LocalEconomy.RewardPackSet(LocalEconomy.RewardRollSeed(match.Id, match.Seed), missing, FairPackRules.NewestSet);
+        int Missing(IEnumerable<SabberStoneCore.Model.Card> cards) =>
+            cards.Sum(card => Math.Max(0, Playset(card.Id) - (acquired.TryGetValue(card.Id, out int count) ? count : 0)));
+        bool kraken = FairPackRules.KrakenEnabled;
+        var sets = kraken ? FairPackRules.PackTypes.Where(FairPackRules.IsKrakenSet) : FairPackRules.MetaExpansions;
+        var missing = sets.Select(type => new KeyValuePair<string, int>(type, Missing(FairPackRules.Eligible(type, FairPackRules.RuleVersion)))).ToList();
+        // The adventures have no pack of their own: their missing cards weigh for the Standard pack.
+        if (kraken) missing.Add(new KeyValuePair<string, int>(FairPackRules.Standard, Missing(FairPackRules.Eligible(FairPackRules.Standard,
+            FairPackRules.RuleVersion, FairPackRules.CurrentPoolVersion(FairPackRules.Standard)).Where(card => !FairPackRules.IsKrakenSet(card.Set.ToString())))));
+        return LocalEconomy.RewardPackSet(LocalEconomy.RewardRollSeed(match.Id, match.Seed), missing, kraken ? FairPackRules.Gadgetzan : FairPackRules.NewestSet);
     }
 
     // Rolled rewards recompute their versioned base roll from persisted Id and Seed; achievement payouts have separate receipts.
@@ -3039,7 +3046,7 @@ public sealed partial class LocalProfile : IDisposable
         next.UnopenedPacks = new List<LocalPackCount>();
         if (old.LegacyUnopenedPacks > 0) AddPacks(next, FairPackRules.Legacy, old.LegacyUnopenedPacks);
         next.LegacyUnopenedPacks = 0;
-        next.PackCounters = new[] { FairPackRules.Legacy }.Concat(FairPackRules.PackTypes.Where(type => type != FairPackRules.Classic && type != FairPackRules.Wild))
+        next.PackCounters = new[] { FairPackRules.Legacy }.Concat(FairPackRules.MetaTypes)
             .Select(type => new LocalPackProgress { PackType = type }).ToList();
         foreach (var card in next.Collection) card.Acquired = Math.Min(card.Count, Playset(card.Id));
         foreach (var match in next.Matches) match.Packs = match.PackReward

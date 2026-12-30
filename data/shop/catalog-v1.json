@@ -11,6 +11,33 @@
       "Description": "Five Normal cards; Rare or better guaranteed. Legendary within first 10, then within 40 packs; Epic within 10. Retail fair rules pending generator integration."
     },
     {
+      "Id": "pack-gadgetzan",
+      "Kind": "Pack",
+      "Price": 100,
+      "MinQuantity": 1,
+      "MaxQuantity": 50,
+      "PackType": "GANGS",
+      "Description": "Five Mean Streets of Gadgetzan cards with at least one Rare or better."
+    },
+    {
+      "Id": "pack-old-gods",
+      "Kind": "Pack",
+      "Price": 100,
+      "MinQuantity": 1,
+      "MaxQuantity": 50,
+      "PackType": "OG",
+      "Description": "Five Whispers of the Old Gods cards with at least one Rare or better."
+    },
+    {
+      "Id": "pack-grand-tournament",
+      "Kind": "Pack",
+      "Price": 100,
+      "MinQuantity": 1,
+      "MaxQuantity": 50,
+      "PackType": "TGT",
+      "Description": "Five The Grand Tournament cards with at least one Rare or better."
+    },
+    {
       "Id": "pack-classic",
       "Kind": "Pack",
       "Price": 100,

@@ -33,6 +33,17 @@ public static class FairPackRules
     internal const int LegacyBoosterId = 23;
     public const string Standard = "STANDARD";
     public const string Legacy = "LEGACY";
+    // The Year of the Kraken's own packs. Its adventures (Blackrock Mountain, The League of Explorers, One Night in Karazhan)
+    // never had one: their cards come from the Standard pack, which holds all six sets since pool version 1.
+    public const string GrandTournament = "TGT", OldGods = "OG", Gadgetzan = "GANGS";
+    internal static bool IsKrakenSet(string type) => type == GrandTournament || type == OldGods || type == Gadgetzan;
+    // Types added after V10: a save gets their counters with the first pack, not at creation.
+    internal static bool HasLateCounters(string type) => type == Classic || type == Wild || IsKrakenSet(type);
+    // Every active type with counters from the start: the Standard pack and today's expansions.
+    internal static IEnumerable<string> MetaTypes => PackTypes.Where(type => !HasLateCounters(type));
+    internal static IEnumerable<string> MetaExpansions => MetaTypes.Where(type => type != Standard);
+    // Standard is the Year of the Kraken when its Classic printings are installed; without them it is today's Standard.
+    internal static bool KrakenEnabled => ClassicCompatibility.Enabled && Catalogue.Value.HasKraken;
     // Pack rolls are deterministic and a pending pack is re-generated from its seed and sequence when a profile is validated,
     // so the data behind a rule version must never change silently. ManifestHash pins the embedded eligibility file;
     // SignatureHashV2 pins the set of Signature-capable cards that rule 2 draws from. If either has to change, add a new
@@ -54,16 +65,22 @@ public static class FairPackRules
 #endif
     });
     public static string MetaHash => Catalogue.Value.MetaHash;
-    public static IReadOnlyList<string> PackTypes => ClassicCompatibility.Enabled ? Catalogue.Value.PackTypes : Catalogue.Value.PackTypes.Where(t => t != Classic).ToArray();
-    internal static IEnumerable<string> StoredPackTypes => Catalogue.Value.PackTypes.Union(new[] { Classic, Wild });
-    internal static bool KnownStoredType(string type) => type == Classic || type == Wild || IsKnown(type);
+    public static IReadOnlyList<string> PackTypes => ClassicCompatibility.Enabled ? Catalogue.Value.PackTypes : Catalogue.Value.PackTypes.Where(t => t != Classic && !IsKrakenSet(t)).ToArray();
+    internal static IEnumerable<string> StoredPackTypes => Catalogue.Value.PackTypes.Union(new[] { Classic, GrandTournament, OldGods, Gadgetzan, Wild });
+    internal static bool KnownStoredType(string type) => HasLateCounters(type) || IsKnown(type);
     public static string NewestSet => Catalogue.Value.NewestSet;
-    public static bool IsKnown(string packType) => (packType != Classic || ClassicCompatibility.Enabled) && Catalogue.Value.IsKnown(packType);
+    public static bool IsKnown(string packType) => (packType != Classic && !IsKrakenSet(packType) || ClassicCompatibility.Enabled) && Catalogue.Value.IsKnown(packType);
     public static int CurrentWildPoolVersion => Catalogue.Value.CurrentWildPoolVersion;
     public static IReadOnlyList<string> WildAdmittedIds => Catalogue.Value.WildAdmittedIds;
     public static bool IsWildAdmitted(string cardId) => Catalogue.Value.IsWildAdmitted(cardId);
-    internal static bool HasWildPoolVersion(int poolVersion) => Catalogue.Value.HasWildPoolVersion(poolVersion);
-    internal static IEnumerable<IReadOnlyList<EngineCard>> HistoricalWildPools(string cardId) => Catalogue.Value.HistoricalWildPools(cardId);
+    // The pool a pack opened now draws from. 0 is an unversioned pool: Classic, today's expansions and today's Standard.
+    internal static int CurrentPoolVersion(string packType) => packType == Wild ? CurrentWildPoolVersion
+        : IsKrakenSet(packType) || packType == Standard && KrakenEnabled ? Catalogue.Value.CurrentKrakenPoolVersion : 0;
+    // A saved receipt's pool. Standard keeps 0 for the packs opened while it was today's Standard.
+    internal static bool ValidPoolVersion(string packType, int poolVersion) => Catalogue.Value.ValidPoolVersion(packType, poolVersion);
+    // Every pool that ever gave this card, for the "extras need a complete rarity" rule. Today's Standard is only the union
+    // of its expansions, so it is left out.
+    internal static IEnumerable<Pool> PoolsHolding(string cardId) => Catalogue.Value.PoolsHolding(cardId);
 
     // Pinned Assembly-CSharp.dll BoosterDbId enum, carried by the generated policy catalogue.
     public static int NativeBoosterId(string packType) => Catalogue.Value.NativeBoosterId(packType);
@@ -169,11 +186,18 @@ public static class FairPackRules
         private readonly HashSet<string> wildAdmittedSet;
         private readonly Dictionary<string, Pool> pools;
         private readonly Dictionary<int, Pool> wildPools;
+        private readonly Dictionary<string, Dictionary<int, Pool>> krakenPools;
+        internal readonly int CurrentKrakenPoolVersion;
+        internal readonly bool HasKraken;
         private readonly Dictionary<string, object> boosters;
 
         internal PackCatalogue(IReadOnlyList<string> types, string newestSet, string metaHash, Dictionary<string, Pool> pools,
-            Dictionary<string, object> boosters, Dictionary<int, Pool> wildPools = null, int currentWildPoolVersion = 0)
+            Dictionary<string, object> boosters, Dictionary<int, Pool> wildPools = null, int currentWildPoolVersion = 0,
+            Dictionary<string, Dictionary<int, Pool>> krakenPools = null, int currentKrakenPoolVersion = 0)
         {
+            this.krakenPools = krakenPools ?? new Dictionary<string, Dictionary<int, Pool>>();
+            CurrentKrakenPoolVersion = currentKrakenPoolVersion;
+            HasKraken = types.Any(IsKrakenSet);
             PackTypes = types; NewestSet = newestSet; MetaHash = metaHash; this.pools = pools; this.boosters = boosters;
             this.wildPools = wildPools ?? new Dictionary<int, Pool>();
             CurrentWildPoolVersion = currentWildPoolVersion;
@@ -185,14 +209,13 @@ public static class FairPackRules
 
         internal bool IsKnown(string type) => type != null && (type == Legacy || PackTypes.Contains(type));
         internal bool IsWildAdmitted(string cardId) => cardId != null && wildAdmittedSet.Contains(cardId);
-        internal bool HasWildPoolVersion(int poolVersion) => wildPools.ContainsKey(poolVersion);
-        internal IEnumerable<IReadOnlyList<EngineCard>> HistoricalWildPools(string cardId)
-        {
-            if (cardId == null) yield break;
-            foreach (var pair in wildPools.OrderBy(p => p.Key))
-                if (pair.Value.Cards.Any(c => c.Id == cardId))
-                    yield return pair.Value.Cards;
-        }
+        internal bool ValidPoolVersion(string type, int poolVersion) => type == Wild ? wildPools.ContainsKey(poolVersion)
+            : IsKrakenSet(type) ? krakenPools[type].ContainsKey(poolVersion)
+            : poolVersion == 0 || type == Standard && krakenPools[Standard].ContainsKey(poolVersion);
+        internal IEnumerable<Pool> PoolsHolding(string cardId) => cardId == null ? Enumerable.Empty<Pool>()
+            : pools.Where(pair => pair.Key != Standard && pair.Key != Wild && !IsKrakenSet(pair.Key)).Select(pair => pair.Value)
+                .Concat(wildPools.OrderBy(pair => pair.Key).Select(pair => pair.Value))
+                .Concat(krakenPools.Values.SelectMany(versions => versions.Values)).Where(pool => pool.Holds(cardId));
         internal int NativeBoosterId(string type)
         {
             if (!IsKnown(type)) throw new ArgumentOutOfRangeException(nameof(type), "Unknown pack type.");
@@ -209,7 +232,14 @@ public static class FairPackRules
                     throw new ArgumentOutOfRangeException(nameof(poolVersion), "Unknown Wild fair-pack pool version.");
                 return wildPool;
             }
-            if (poolVersion != 0) throw new ArgumentOutOfRangeException(nameof(poolVersion), "Non-Wild pack types require poolVersion 0.");
+            if (IsKrakenSet(type) || type == Standard && poolVersion != 0)
+            {
+                if (!krakenPools.TryGetValue(type, out var versions)
+                    || !versions.TryGetValue(poolVersion == 0 ? CurrentKrakenPoolVersion : poolVersion, out var krakenPool))
+                    throw new ArgumentOutOfRangeException(nameof(poolVersion), "Unknown Year of the Kraken fair-pack pool version.");
+                return krakenPool;
+            }
+            if (poolVersion != 0) throw new ArgumentOutOfRangeException(nameof(poolVersion), "This pack type requires poolVersion 0.");
             if (type == null || !pools.ContainsKey(type)) throw new ArgumentOutOfRangeException(nameof(type), "Not a fair-pack type.");
             return pools[type];
         }
@@ -220,9 +250,12 @@ public static class FairPackRules
         internal readonly IReadOnlyList<EngineCard> Cards;
         internal readonly Dictionary<Rarity, string[]> ByRarity;
         internal readonly int MaxRarityCount;
+        private readonly HashSet<string> ids;
+        internal bool Holds(string cardId) => ids.Contains(cardId);
         internal Pool(IEnumerable<EngineCard> cards)
         {
             Cards = Array.AsReadOnly(cards.OrderBy(c => c.Id, StringComparer.Ordinal).ToArray());
+            ids = new HashSet<string>(Cards.Select(c => c.Id), StringComparer.Ordinal);
             var extras = ActiveMetaExtraCards();
             foreach (var card in Cards)
                 // EVENT = 1941 in the pinned client; the engine's older enum has no named value.
@@ -303,7 +336,10 @@ public static class FairPackRules
         string canonicalMeta = metaId + "\n" + string.Join(",", types.Skip(1)) + "\n" + newestSet + "\n";
         var wildPools = new Dictionary<int, Pool>();
         int currentWildPoolVersion = 0;
+        var krakenPools = new Dictionary<string, Dictionary<int, Pool>>(StringComparer.Ordinal);
+        int currentKrakenPoolVersion = 0;
         #if ENGINE_SOURCE
+        currentKrakenPoolVersion = LoadKraken(krakenPools, boosters);
         var installed = Cards.All.Where(c => Cards.IsFormatLegal(c, SabberStoneCore.Enums.FormatType.FT_CLASSIC)).ToArray();
         var ledger = installed.Length == 0 ? SabberStoneCore.Loader.InstalledClassicDefinitions.CollectionLedger() : installed;
         var classic = ledger.Where(c => c.Rarity != Rarity.FREE &&
@@ -311,7 +347,7 @@ public static class FairPackRules
         pools.Add(Classic, new Pool(classic));
         if (installed.Length != 0) {
             boosters[Classic] = 1;
-            types = Array.AsReadOnly(types.Concat(new[] { Classic }).ToArray());
+            types = Array.AsReadOnly(types.Concat(new[] { Classic, GrandTournament, OldGods, Gadgetzan }).ToArray());
         }
         var wildRoot = (Dictionary<string, object>)MiniJSON.Json.Deserialize(Encoding.UTF8.GetString(ReadResource("FairPackWildEligibilityV1.json")));
         if (Convert.ToInt32(wildRoot["schemaVersion"]) != 1)
@@ -347,8 +383,47 @@ public static class FairPackRules
         boosters[Wild] = wildBoosterId;
         types = Array.AsReadOnly(types.Concat(new[] { Wild }).ToArray());
 #endif
-        return new PackCatalogue(types, newestSet, Hash(Encoding.UTF8.GetBytes(canonicalMeta)), pools, boosters, wildPools, currentWildPoolVersion);
+        return new PackCatalogue(types, newestSet, Hash(Encoding.UTF8.GetBytes(canonicalMeta)), pools, boosters, wildPools, currentWildPoolVersion,
+            krakenPools, currentKrakenPoolVersion);
     }
+
+#if ENGINE_SOURCE
+    // Cumulative waves like the Wild manifest: a card admitted later goes into a new wave, so older receipts keep their pool.
+    private static int LoadKraken(Dictionary<string, Dictionary<int, Pool>> pools, Dictionary<string, object> boosters)
+    {
+        var root = (Dictionary<string, object>)MiniJSON.Json.Deserialize(Encoding.UTF8.GetString(ReadResource("FairPackKrakenEligibilityV1.json")));
+        if (Convert.ToInt32(root["schemaVersion"]) != 1) throw new InvalidOperationException("Unsupported Kraken fair-pack manifest schemaVersion.");
+        var art = (Dictionary<string, object>)root["boosters"];
+        if (art.Count != 3 || !art.Keys.All(IsKrakenSet)) throw new InvalidOperationException("Kraken fair-pack manifest must name its three packs.");
+        foreach (var pair in art) { boosters[pair.Key] = Convert.ToInt32(pair.Value); pools[pair.Key] = new Dictionary<int, Pool>(); }
+        pools[Standard] = new Dictionary<int, Pool>();
+        var bySet = new Dictionary<string, List<EngineCard>>(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        int version = 0;
+        foreach (var wave in ((List<object>)root["waves"]).Cast<Dictionary<string, object>>())
+        {
+            if (Convert.ToInt32(wave["poolVersion"]) != ++version)
+                throw new InvalidOperationException("Kraken fair-pack wave versions must be contiguous from 1.");
+            foreach (var set in (Dictionary<string, object>)wave["sets"])
+            {
+                if (!bySet.TryGetValue(set.Key, out var cards)) bySet.Add(set.Key, cards = new List<EngineCard>());
+                foreach (string id in ((List<object>)set.Value).Cast<string>())
+                {
+                    EngineCard card = Cards.FromId(id);
+                    if (!seen.Add(id) || card == null || card.Id != id || !card.Collectible || card.Rarity == Rarity.FREE
+                        || card.Set.ToString() != set.Key || !Cards.IsFormatLegal(card, SabberStoneCore.Enums.FormatType.FT_CLASSIC, SabberStoneCore.Config.ClassicEra.Kraken))
+                        throw new InvalidOperationException("Invalid Kraken fair-pack card: " + id);
+                    cards.Add(card);
+                }
+            }
+            foreach (string type in art.Keys) pools[type].Add(version, new Pool(bySet[type]));
+            pools[Standard].Add(version, new Pool(bySet.Values.SelectMany(cards => cards)));
+        }
+        if (version == 0 || Convert.ToInt32(root["currentPoolVersion"]) != version)
+            throw new InvalidOperationException("Kraken fair-pack manifest waves mismatch currentPoolVersion.");
+        return version;
+    }
+#endif
 
     private struct PackRandom
     {

@@ -132,7 +132,112 @@ internal static partial class Program
             Check(p.GetDraft(deckId)?.Format == LocalProfile.StandardFormat, "a V23 deck of today's Standard keeps its cards and format");
         Check(ReadProfile(v23).Version == LocalProfile.SaveVersion
             && original.SequenceEqual(File.ReadAllBytes(v23 + ".v23.bak")), "V23 upgrades with a byte-exact backup");
+        KrakenPacks(directory);
         Console.WriteLine("PASS Kraken Standard profile: legality, display, starters, Kraken decks, Kraken match, mode checks, Standard ladder, reload, V23 upgrade");
+    }
+
+    // Standard packs hold the Year of the Kraken, and its three sets that had packs have their own.
+    private static void KrakenPacks(string directory)
+    {
+        string path = Path.Combine(directory, "kraken-packs.xml");
+        string[] sets = { FairPackRules.GrandTournament, FairPackRules.OldGods, FairPackRules.Gadgetzan };
+        var products = new Dictionary<string, (string Type, int Booster)> { ["pack-standard"] = (FairPackRules.Standard, 713),
+            ["pack-grand-tournament"] = (FairPackRules.GrandTournament, 10), ["pack-old-gods"] = (FairPackRules.OldGods, 11),
+            ["pack-gadgetzan"] = (FairPackRules.Gadgetzan, 19) };
+        Check(LocalShop.Default.Products.Where(LocalShop.IsStandardPack).Select(p => p.Id).ToHashSet().SetEquals(products.Keys),
+            "Standard sells its mixed pack and the era's three packs; today's expansions are Wild packs");
+        using (var p = new LocalProfile(path)) {
+            p.CommitChange(next => { next.GoldBalance = 100000; return true; });
+            Check(p.PackCounters.All(row => !sets.Contains(row.PackType)), "a new save needs no counters for the era's packs");
+            foreach (var product in products) p.Purchase(product.Key, 41, 4100, product.Key);
+            var stacks = NativeUIProjection.ProjectedPackStacks(p.PackInventory.Select(row => (row.PackType, row.Count)).ToArray(), null, 0, false);
+            Check(products.Values.All(row => stacks.Single(s => s.boosterId == row.Booster).count == 41
+                && NativeUIProjection.PackTypeForBooster(row.Booster) == row.Type), "each pack shows as its own native booster");
+        }
+        foreach (var product in products.Values) {
+            var era = LocalDecks.KrakenExpansionCards.Value.Where(c => product.Type == FairPackRules.Standard || c.Set.ToString() == product.Type)
+                .Select(c => c.Id).ToHashSet();
+            string[] drawn;
+            using (var p = new LocalProfile(path)) {
+                var pack = p.BeginNativePack(product.Type);
+                Check(pack.PoolVersion == 1 && pack.Cards.Count == 5 && pack.Cards.All(c => era.Contains(c.Id)) && p.RevealsKrakenPack,
+                    "a pack draws five cards of its sets: " + product.Type);
+                CheckNativeCollection(p, product.Type + " pack");
+            }
+            using (var p = new LocalProfile(path)) {
+                Check(p.PackRevealPending && p.LastPack.PackType == product.Type, "a pending reveal survives a restart: " + product.Type);
+                p.CompleteNativePackReveal(p.PackSequence, p.LastPack.Cards.Select(c => c.Key));
+                Check(!p.RevealsKrakenPack, "an opened pack is no longer revealing");
+                drawn = p.BeginNativePacks(product.Type, 40).SelectMany(pack => pack.Cards).Select(c => c.Id).ToArray();
+            }
+            using (var p = new LocalProfile(path)) {
+                Check(p.PendingPacks.Count == 40 && drawn.All(era.Contains) && drawn.Any(id => Cards.FromId(id).Rarity == Rarity.LEGENDARY),
+                    "a pending mass opening survives a restart: " + product.Type);
+                p.CompleteNativePackReveal(p.PackSequence, p.PendingPacks.SelectMany(pack => pack.Cards).Select(c => c.Key));
+            }
+        }
+
+        // Repeats: once a set's rarity is complete its pack repeats cards, although the Wild pool holds them too and is not complete.
+        string extras = Path.Combine(directory, "kraken-extras.xml");
+        var data = ReadProfile(path);
+        var tgt = FairPackRules.Eligible(FairPackRules.GrandTournament, FairPackRules.RuleVersion);
+        foreach (var card in tgt) {
+            int playset = LocalEconomy.PlayableCap(card);
+            data.Collection.RemoveAll(row => row.Id == card.Id); data.PremiumCollection.RemoveAll(row => row.Id == card.Id);
+            data.Collection.Add(new LocalCardCount { Id = card.Id, Count = playset, Acquired = playset });
+        }
+        data.UnopenedPacks.Single(row => row.PackType == FairPackRules.GrandTournament).Count = 5;
+        WriteProfile(extras, data);
+        using (var p = new LocalProfile(extras)) for (int i = 0; i < 5; i++) p.OpenPack(FairPackRules.GrandTournament);
+        using (var p = new LocalProfile(extras)) Check(p.OwnedCards.Any(row => row.Id.StartsWith("AT_", StringComparison.Ordinal)
+            && row.Premium == 0 && row.Count > LocalEconomy.PlayableCap(Cards.FromId(row.Id))), "repeats of a complete set load again");
+        data = ReadProfile(extras);
+        string one = tgt.First(c => c.Rarity == Rarity.COMMON).Id;
+        data.Collection.Single(row => row.Id == one).Count = 1; data.Collection.Single(row => row.Id == one).Acquired = 1;
+        foreach (var row in data.Collection.Where(row => tgt.Any(c => c.Id == row.Id && c.Rarity == Rarity.COMMON) && row.Id != one)) row.Count = 3;
+        WriteProfile(extras, data);
+        bool refused = false;
+        try { using var p = new LocalProfile(extras); } catch (InvalidOperationException) { refused = true; }
+        Check(refused, "repeats of an incomplete set and rarity stay invalid");
+
+        // V25: a Standard pack opened as today's Standard, still being revealed, keeps its cards; the ones left in the bag open as Kraken.
+        string old = Path.Combine(directory, "kraken-v25.xml");
+        using (var p = new LocalProfile(old)) p.CommitChange(next => { next.GoldBalance = 100; return true; });
+        data = ReadProfile(old);
+        var progress = data.PackCounters.Single(row => row.PackType == FairPackRules.Standard);
+        var acquired = data.Collection.Concat(data.PremiumCollection).GroupBy(row => row.Id).ToDictionary(g => g.Key, g => g.Sum(row => row.Acquired));
+        var draw = FairPackRules.Generate(FairPackRules.Standard, FairPackRules.RuleVersion, (ulong)data.PackSeed, data.PackSequence, progress.Counters,
+            id => acquired.TryGetValue(id, out int count) ? count : 0);
+        data.LastPack = new LocalPackResult { PackType = FairPackRules.Standard, PackRuleVersion = FairPackRules.RuleVersion, CountersBefore = progress.Counters.Copy(),
+            Cards = draw.CardIds.Select((id, slot) => new LocalPackCard { Id = id, Premium = draw.Premiums[slot] }).ToList() };
+        foreach (var group in data.LastPack.Cards.GroupBy(c => (c.Id, c.Premium))) {
+            var into = group.Key.Premium == 0 ? data.Collection : data.PremiumCollection;
+            var row = into.SingleOrDefault(c => c.Id == group.Key.Id && c.Premium == group.Key.Premium);
+            if (row == null) into.Add(row = new LocalCardCount { Id = group.Key.Id, Premium = group.Key.Premium });
+            foreach (var card in group) card.AcquiredBefore = row.Acquired;
+            row.Count += group.Count(); row.Acquired += group.Count();
+        }
+        progress.Counters = draw.After.Copy();
+        data.PackSequence++; data.PackRevealPending = true; data.Version = 25;
+        data.UnopenedPacks.RemoveAll(row => row.PackType == FairPackRules.Standard);
+        data.UnopenedPacks.Add(new LocalPackCount { PackType = FairPackRules.Standard, Count = 1 });
+        WriteProfile(old, data);
+        byte[] original = File.ReadAllBytes(old);
+        using (var p = new LocalProfile(old)) {
+            Check(p.PackRevealPending && !p.RevealsKrakenPack && p.LastPack.PoolVersion == 0
+                && p.LastPack.Cards.Select(c => c.Id).SequenceEqual(draw.CardIds), "a V25 pack being revealed keeps its cards");
+            p.CompleteNativePackReveal(p.PackSequence, p.LastPack.Cards.Select(c => c.Key));
+            var next = p.OpenPack(FairPackRules.Standard);
+            Check(next.PoolVersion == 1 && next.CountersBefore.PacksOpened == draw.After.PacksOpened && next.Cards.All(c => LocalDecks.IsKrakenExpansionCard(c.Id)),
+                "a Standard pack already in the bag opens as the Year of the Kraken, with the same pity");
+        }
+        Check(ReadProfile(old).Version == LocalProfile.SaveVersion && original.SequenceEqual(File.ReadAllBytes(old + ".v25.bak")), "V25 upgrades with a byte-exact backup");
+
+        // A pack reward is one of the three packs, or the Standard pack for the adventures' missing cards.
+        var rewards = Enumerable.Range(0, 400).Select(i => LocalProfile.RewardPackSet(new LocalProfileData(), new LocalMatchRecord { Id = Guid.NewGuid().ToString(), Seed = i }))
+            .Distinct().ToArray();
+        Check(rewards.ToHashSet().SetEquals(sets.Append(FairPackRules.Standard)), "pack rewards come from the era: " + string.Join(",", rewards));
+        Console.WriteLine("PASS Kraken packs: shop, native boosters, draws, restarts, mass opening, repeats, V25 upgrade, rewards");
     }
 
     private static void CheckNativeCollection(LocalProfile p, string label)

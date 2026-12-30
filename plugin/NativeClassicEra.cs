@@ -239,7 +239,7 @@ internal static partial class NativeUIProbe
     }
     private static int krakenContextFrame = -1;
     private static bool krakenContext;
-    // A Kraken deck is edited, the collection shows Standard, or a Standard match is played.
+    // A Kraken deck is edited, the collection shows Standard, a Kraken pack is opened, or a Standard match is played.
     internal static bool KrakenDisplayContext
     {
         get
@@ -250,6 +250,7 @@ internal static partial class NativeUIProbe
             {
                 krakenContextFrame = frame;
                 try { krakenContext = ClientBridge.OwnsKrakenMatch || EditingKraken
+                        || SceneMgr.Get()?.GetMode() == SceneMgr.Mode.PACKOPENING && Profile.RevealsKrakenPack
                         || SceneMgr.Get()?.GetMode() == SceneMgr.Mode.COLLECTIONMANAGER && Options.GetFormatType() == FormatType.FT_STANDARD; }
                 catch (Exception) { krakenContext = false; }
             }

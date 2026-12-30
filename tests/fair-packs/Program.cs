@@ -12,10 +12,11 @@ static class Program
 {
     const ulong Seed = 0x534f4c4f53544f4eUL;
     static readonly string[] PreBE = { "EMERALD_DREAM", "THE_LOST_CITY", "TIME_TRAVEL", "CATACLYSM", "ESCAPEFROM_VIOLET_HOLD" };
+    static readonly string[] KrakenSets = { "TGT", "OG", "GANGS" };
     static IEnumerable<string> WithInstalledPacks(IEnumerable<string> standardTypes)
     {
         var types = Cards.All.Any(c => c.Id == "VAN_EX1_298" && c.Collectible)
-            ? standardTypes.Append(FairPackRules.Classic) : standardTypes;
+            ? standardTypes.Append(FairPackRules.Classic).Concat(KrakenSets) : standardTypes;
         return FairPackRules.CurrentWildPoolVersion > 0 ? types.Append(FairPackRules.Wild) : types;
     }
 
@@ -37,17 +38,20 @@ static class Program
         Manifest();
         var available = FairPackRules.PackTypes.ToArray();
         ClassicCompatibility.Enabled = false;
-        Check(FairPackRules.PackTypes.SequenceEqual(available.Where(type => type != FairPackRules.Classic)) &&
+        Check(FairPackRules.PackTypes.SequenceEqual(available.Where(type => type != FairPackRules.Classic && !KrakenSets.Contains(type))) &&
             !FairPackRules.IsKnown(FairPackRules.Classic) && FairPackRules.KnownStoredType(FairPackRules.Classic),
             "losing Classic after the catalog loads keeps Standard packs available and Classic receipts valid");
         ClassicCompatibility.Enabled = true;
         SignatureCapabilities();
         PackExclusions();
+        Kraken();
         ActiveMeta();
         Boundaries();
         Golden();
         int packs = Environment.GetEnvironmentVariable("HS_FAIRPACK_FULL") == "1" ? 1_000_000 : 100_000;
-        foreach (string type in FairPackRules.PackTypes) Statistics(type, packs);
+        // The Kraken packs are drawn here with or without the installed Classic catalogue; Standard draws both its pools.
+        foreach (string type in FairPackRules.PackTypes.Union(KrakenSets)) Statistics(type, packs);
+        Statistics(FairPackRules.Standard, packs, 1);
         Console.WriteLine("FairPackTests PASS");
     }
 
@@ -262,7 +266,7 @@ static class Program
         using var premiumGolden = JsonDocument.Parse(Resource("FairPackGoldenV2.json"));
         var states = new[] { new FairPackCounters(), new FairPackCounters { PacksOpened = 9, PacksSinceLegendary = 9, PacksSinceEpic = 9 },
             new FairPackCounters { PacksOpened = 100, PacksSinceLegendary = 12, PacksSinceEpic = 4, FirstLegendaryReceived = true } };
-        var standardTypes = FairPackRules.PackTypes.Where(t => t != FairPackRules.Classic && t != FairPackRules.Wild).ToArray();
+        var standardTypes = FairPackRules.MetaTypes.ToArray();
         foreach (string type in standardTypes)
         {
             string key = type == "STANDARD" ? type + ":" + string.Join(",", standardTypes.Skip(1)) : type;
@@ -282,9 +286,46 @@ static class Program
         }
     }
 
-    static void Statistics(string type, int packs)
+    // The Year of the Kraken: three set packs, and a Standard pack that also holds the adventures.
+    static void Kraken()
     {
-        var pool = FairPackRules.Eligible(type, 1).ToDictionary(c => c.Id);
+        string[] Ids(string type, int poolVersion) => FairPackRules.Eligible(type, 1, poolVersion).Select(c => c.Id).ToArray();
+        var standard = FairPackRules.Eligible("STANDARD", 1, 1);
+        Check(standard.Count == 518 && standard.GroupBy(c => c.Set.ToString()).OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => g.Key + g.Count()).SequenceEqual(new[] { "BRM31", "GANGS132", "KARA45", "LOE44", "OG134", "TGT132" }), "Kraken Standard pool");
+        // The manifest is the engine's own list of the era's cards. A card admitted later needs a new wave, never an edit.
+        Check(standard.Select(c => c.Id).SequenceEqual(Cards.All.Where(c => c.Collectible && c.Rarity != Rarity.FREE
+                && !Cards.IsFormatLegal(c, FormatType.FT_CLASSIC) && Cards.IsFormatLegal(c, FormatType.FT_CLASSIC, SabberStoneCore.Config.ClassicEra.Kraken))
+            .Select(c => c.Id).Order(StringComparer.Ordinal)), "The Kraken manifest lists every card of the era's expansions");
+        foreach (string type in KrakenSets)
+        {
+            Check(Ids(type, 0).SequenceEqual(Ids(type, 1)) && Ids(type, 1).SequenceEqual(standard.Where(c => c.Set.ToString() == type).Select(c => c.Id)),
+                "A set pack holds exactly its set: " + type);
+            Check(FairPackRules.CurrentPoolVersion(type) == 1 && FairPackRules.ValidPoolVersion(type, 1) && !FairPackRules.ValidPoolVersion(type, 0)
+                && !FairPackRules.ValidPoolVersion(type, 2) && FairPackRules.KnownStoredType(type), "Set pack receipts name their pool: " + type);
+        }
+        bool installed = FairPackRules.PackTypes.Contains(FairPackRules.Classic);
+        Check(FairPackRules.KrakenEnabled == installed && FairPackRules.CurrentPoolVersion("STANDARD") == (installed ? 1 : 0)
+            && KrakenSets.All(type => FairPackRules.IsKnown(type) == installed), "Standard is the Year of the Kraken only with its Classic printings");
+        Check(FairPackRules.ValidPoolVersion("STANDARD", 0) && FairPackRules.ValidPoolVersion("STANDARD", 1) && !FairPackRules.ValidPoolVersion("STANDARD", 2)
+            && !FairPackRules.ValidPoolVersion("CLASSIC", 1) && !FairPackRules.ValidPoolVersion("EMERALD_DREAM", 1), "Standard receipts of both pools stay valid");
+        Check(!Ids("STANDARD", 0).Intersect(Ids("STANDARD", 1)).Any(), "Today's Standard pool is unchanged by the era");
+        Reject(() => FairPackRules.Eligible("STANDARD", 1, 2));
+        Reject(() => FairPackRules.Eligible("OG", 1, 2));
+        // One pinned draw per pack: a receipt pending in a save is drawn again when the save loads.
+        var pinned = new[] { ("TGT", 0), ("OG", 0), ("GANGS", 0), ("STANDARD", 1) }.Select(row => row.Item1 + "=" + string.Join(",",
+            FairPackRules.Generate(row.Item1, 2, Seed, 42, new(), _ => 0, row.Item2).CardIds)).ToArray();
+        Console.WriteLine("kraken " + string.Join(" ", pinned));
+        Check(pinned.SequenceEqual(KrakenGolden), "Kraken golden draws");
+    }
+
+    static readonly string[] KrakenGolden = {
+        "TGT=AT_015,AT_073,AT_060,AT_064,AT_053", "OG=OG_096,OG_149,OG_302,OG_327,OG_156",
+        "GANGS=CFM_649,CFM_066,CFM_602,CFM_310,CFM_602", "STANDARD=BRM_002,CFM_854,OG_142,CFM_665,OG_176" };
+
+    static void Statistics(string type, int packs, int poolVersion = 0)
+    {
+        var pool = FairPackRules.Eligible(type, 1, poolVersion).ToDictionary(c => c.Id);
         var rarityPools = pool.Values.GroupBy(c => c.Rarity).ToDictionary(g => g.Key, g => g.Select(c => c.Id).ToArray());
         var counts = pool.Keys.ToDictionary(id => id, _ => 0);
         var remaining = rarityPools.ToDictionary(g => g.Key, g => g.Value.Sum(Cap));
@@ -297,11 +338,11 @@ static class Program
         for (int i = 0; i < packs; i++)
         {
             var before = counters;
-            var draw = FairPackRules.Generate(type, 2, Seed, i, before, id => counts[id]);
-            var normal = FairPackRules.Generate(type, 1, Seed, i, before, id => counts[id]);
+            var draw = FairPackRules.Generate(type, 2, Seed, i, before, id => counts[id], poolVersion);
+            var normal = FairPackRules.Generate(type, 1, Seed, i, before, id => counts[id], poolVersion);
             Check(Receipt(draw) == Receipt(normal) && normal.Premiums.All(p => p == 0), "Rule 2 preserves rule 1 identity and counters");
-            if (i < 100) Check(draw.Premiums.SequenceEqual(FairPackRules.Generate(type, 2, Seed, i, before, id => counts[id]).Premiums), "Deterministic quality replay");
-            var exhausted = FairPackRules.Generate(type, 1, Seed, i, before, Cap);
+            if (i < 100) Check(draw.Premiums.SequenceEqual(FairPackRules.Generate(type, 2, Seed, i, before, id => counts[id], poolVersion).Premiums), "Deterministic quality replay");
+            var exhausted = FairPackRules.Generate(type, 1, Seed, i, before, Cap, poolVersion);
             Check(draw.CardIds.Count == 5 && draw.CardIds.All(pool.ContainsKey), "Five eligible cards");
             Check(draw.CardIds.Select(id => pool[id].Rarity).SequenceEqual(exhausted.CardIds.Select(id => pool[id].Rarity)), "Protection must never alter rarity");
             Check(draw.After.PacksSinceLegendary == exhausted.After.PacksSinceLegendary && draw.After.PacksSinceEpic == exhausted.After.PacksSinceEpic, "Protection must never alter pity");
