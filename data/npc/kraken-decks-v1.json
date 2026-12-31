@@ -2,7 +2,7 @@
   "schema": 1,
   "libraryVersion": 1,
   "activeMeta": "kraken",
-  "_source": "Lists of Standard in the Year of the Kraken (Basic, Classic, Blackrock Mountain, The Grand Tournament, The League of Explorers, Whispers of the Old Gods, One Night in Karazhan, Mean Streets of Gadgetzan; April 2016 to April 2017), written for SoloStone from the period's known archetypes: a budget list per class for the lower bands, one Casual list per class, and the Mean Streets of Gadgetzan ladder decks at the top (Pirate Warrior, Jade Druid, Jade and Aggro Shaman, Reno Mage, Renolock, Dragon Priest, Miracle and Jade Rogue, Midrange Hunter, Grimy Paladin).",
+  "_source": "Lists of Standard in the Year of the Kraken (Basic, Classic, Blackrock Mountain, The Grand Tournament, The League of Explorers, Whispers of the Old Gods, One Night in Karazhan, Mean Streets of Gadgetzan; April 2016 to April 2017), written for SoloStone from the period's known archetypes: a budget list per class for the lower bands, one Casual list per class, and the Mean Streets of Gadgetzan ladder decks at the top (Pirate Warrior, Jade and Combo Druid, Jade and Aggro Shaman, Reno Mage, Renolock, Dragon Priest, Miracle and Jade Rogue, Midrange Hunter, Grimy Paladin).",
   "decks": [
     {
       "id": "npc-kraken-shield-wall",
@@ -1994,6 +1994,96 @@
         },
         {
           "id": "VAN_EX1_284",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "npc-kraken-combo-druid",
+      "version": 1,
+      "name": "Combo Druid",
+      "hero": "HERO_06",
+      "class": "DRUID",
+      "origin": "candidate:kraken-combo-druid",
+      "admission": "admitted",
+      "tags": {
+        "archetype": "combo",
+        "powerTier": 2,
+        "pilotDifficulty": 4,
+        "annoyance": 3,
+        "fun": 3,
+        "bands": [
+          "silver",
+          "diamond"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_169",
+          "count": 2
+        },
+        {
+          "id": "AT_037",
+          "count": 2
+        },
+        {
+          "id": "AT_038",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_154",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_011",
+          "count": 2
+        },
+        {
+          "id": "AT_039",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_012",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_166",
+          "count": 2
+        },
+        {
+          "id": "OG_044",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_005",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_571",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_165",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "BRM_028",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_008",
           "count": 2
         }
       ]

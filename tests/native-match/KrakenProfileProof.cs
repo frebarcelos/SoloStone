@@ -22,9 +22,12 @@ internal static partial class Program
         // The 2017 display reads the engine's era version.
         Check(Cards.ForClassicEra(Cards.FromId("CFM_325"), kraken).Health == 1 && Cards.FromId("CFM_325").Health != 1
             && Cards.ForClassicEra(Cards.FromId("OG_116"), kraken).Text.Contains("$9")
-            && Cards.ForClassicEra(LocalDecks.StoredCard("VAN_EX1_571"), kraken).Cost == 5
+            && Cards.ForClassicEra(Cards.FromId("VAN_EX1_571"), kraken).Cost == 6
             && ReferenceEquals(Cards.ForClassicEra(Cards.FromId("CS2_120"), kraken), Cards.FromId("CS2_120")),
-            "Kraken display: Small-Time Buccaneer 1/1, Spreading Madness 9, Force of Nature (5); unchanged cards stay");
+            "Kraken display: Small-Time Buccaneer 1/1, Spreading Madness 9, Force of Nature (6); unchanged cards stay");
+        // No 2016 nerf of a Classic card is in, so its printing's own text is right. Only Warsong Commander (October 2015) differs.
+        Check(LocalDecks.ClassicCards.Value.Where(c => Cards.ForClassicEra(c, kraken).Text != c.Text).Select(c => c.Id)
+            .SequenceEqual(new[] { "VAN_EX1_084" }), "Kraken keeps the 2014 text of Classic cards except Warsong Commander");
         Check(LocalDecks.KrakenStarters.Count == 9 && LocalDecks.KrakenStarters.All(d => d.IsKraken && !d.IsClassic && d.Build().Count == 30),
             "nine Standard starters");
 

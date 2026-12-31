@@ -57,7 +57,7 @@ TGT, League of Explorers, Old Gods, Karazhan and Gadgetzan cards, played by the 
 `ClassicEra.Kraken`. What it holds and why: [KRAKEN-STANDARD.md](KRAKEN-STANDARD.md).
 
 - The `classic-cards` CI suite plays the era's rewritten cards and checks its legality, pools and snapshots on synthetic
-  definitions (`KrakenEraScenarios`). The April 2016 nerfs of Classic cards need the real Classic printings:
+  definitions (`KrakenEraScenarios`). That no 2016 nerf reaches a Classic card needs the real Classic printings:
   `classic-cards-client` (`kraken-*` cases).
 - `classic-profile-client` checks Standard legality, the April 2017 display, the starters, a Kraken deck's save,
   refusals, match, mode checks and Standard ladder, the V23 upgrade (`KrakenProfileProof`), and the Kraken opponent

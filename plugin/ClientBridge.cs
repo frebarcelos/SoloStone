@@ -1251,10 +1251,10 @@ internal static partial class ClientBridge
 
     private static bool LocalRawCardText(string __0, ref string __result)
     {
+        // An era shows its own text on the cards it changed (NativeClassicEra), its Classic printings included, so it goes first.
+        if (NativeUIProbe.TryClassicTgtText(__0, TextUtils.GetDefaultTextVariant, out string eraText)) { __result = eraText; return false; }
         // The installed Classic printing provides the native text in the active client locale.
         if (__0 != null && __0.StartsWith("VAN_", StringComparison.Ordinal)) return true;
-        // The era through The Grand Tournament shows its cards' August 2015 text (NativeClassicEra).
-        if (NativeUIProbe.TryClassicTgtText(__0, TextUtils.GetDefaultTextVariant, out string eraText)) { __result = eraText; return false; }
         if (!LocalNativeText.TryGetOverride(staged || NativeUIProbe.Active, __0, TextUtils.GetDefaultTextVariant, out string text))
             return true;
         __result = text;

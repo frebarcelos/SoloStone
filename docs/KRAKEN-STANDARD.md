@@ -12,13 +12,12 @@ The League of Explorers, Whispers of the Old Gods, One Night in Karazhan and Mea
 Goblins vs Gnomes are not in it; cards a player owns from them stay owned and play in Wild and in Classic through The
 League of Explorers.
 
-Every card plays as it did on 5 April 2017, with one choice by the owner (2026-12-23): the nerfs of October 2016
-(Call of the Wild, Execute, Rockbiter Weapon, Abusive Sergeant, Charge, Tuskarr Totemic, Yogg-Saron and the Murloc
-wording) are left out. So the cards take:
+Every card plays as it did on 5 April 2017, with one choice by the owner (2026-12-31): the year's nerfs of older cards are
+left out, those of April 2016 (5.0.0.12574, from Force of Nature and Knife Juggler to Blade Flurry and Molten Giant) and those
+of October 2016 (Call of the Wild, Execute, Rockbiter Weapon, Abusive Sergeant, Charge, Tuskarr Totemic, Yogg-Saron and the
+Murloc wording). So Classic, Basic, Blackrock Mountain, The Grand Tournament and The League of Explorers play as in Classic
+through The League of Explorers, and the year's own cards take:
 
-- the Standard-launch nerfs of April 2016 (5.0.0.12574): Ancient of Lore, Arcane Golem, Big Game Hunter, Blade Flurry,
-  Force of Nature, Hunter's Mark, Ironbeak Owl, Keeper of the Grove, Knife Juggler, Leper Gnome, Master of Disguise and
-  Molten Giant;
 - the 7.1 nerfs of 28 February 2017: Small-Time Buccaneer and Spirit Claws;
 - nothing later: a Whispers, Karazhan or Gadgetzan card that changed after 5 April 2017 plays its version of that day.
 

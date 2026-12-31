@@ -8,7 +8,7 @@ using SabberStoneCore.Tasks.PlayerTasks;
 
 // The Year of the Kraken Standard (5 April 2017 without the October 2016 changes): legality, pools, snapshots, the values
 // of 2017 and the rewritten cards. Sources: hearthstone.wiki.gg patch notes and each card's "Patch changes". The Classic
-// printings' Standard launch nerfs need the real Classic catalog: ClassicScenarios "kraken-*" (classic-cards-client).
+// printings, which take no 2016 nerf, need the real Classic catalog: ClassicScenarios "kraken-*" (classic-cards-client).
 internal static class KrakenEraScenarios
 {
     private static readonly string[] NeutralPairs =

@@ -10,14 +10,14 @@ public static partial class DeckPlans
     // The era through The League of Explorers' lists of the same archetypes play the same hand-written plans (on the era
     // bench they helped Freeze and Handlock). The era's warlock is Renolock since the League of Explorers lists: it keeps
     // its derived plan, as the Handlock plan holds its hand for giants and never plans Reno Jackson. The Year of the
-    // Kraken's Freeze Mage plays the same Freeze plan.
+    // Kraken's Freeze Mage and Combo Druid play the same plans.
     internal static string ClassicArchetype(string deckId)
     {
         switch (deckId)
         {
             // The era's Miracle list keeps its derived plan: on the 2026-12-18 bench the Launch overlay lost all 12 of its games.
             case Miracle: return Miracle;
-            case Savage: case "npc-classic-tgt-combo-druid": return Savage;
+            case Savage: case "npc-classic-tgt-combo-druid": case "npc-kraken-combo-druid": return Savage;
             case Freeze: case "npc-classic-tgt-freeze-mage": case "npc-kraken-freeze-mage": return Freeze;
             case Handlock: return Handlock;
             default: return null;

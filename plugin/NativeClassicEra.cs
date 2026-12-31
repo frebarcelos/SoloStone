@@ -177,12 +177,6 @@ internal static partial class NativeUIProbe
 
     // Standard's Year of the Kraken: the April 2017 text of its rewritten cards, in Brazilian Portuguese (written for SoloStone).
     private static readonly Dictionary<string, string> KrakenPortuguese = new Dictionary<string, string>(StringComparer.Ordinal) {
-        ["VAN_CS2_233"] = "Destrua sua arma e cause o dano dela a todos os lacaios inimigos.",
-        ["VAN_EX1_089"] = "<b>Grito de Guerra:</b> Dê um Cristal de Mana ao seu oponente.",
-        ["VAN_EX1_571"] = "Evoque três Treants 2/2.",
-        ["VAN_NEW1_008"] = "<b>Escolha Um -</b> Compre um card; ou restaure #5 de Vida.",
-        ["VAN_NEW1_008a"] = "Compre um card.",
-        ["VAN_NEW1_014"] = "<b>Grito de Guerra:</b> Conceda <b>Furtividade</b> a um lacaio aliado até o seu próximo turno.",
         ["OG_044"] = "Seus cards de <b>Escolha Um</b> têm os dois efeitos combinados.",
         ["OG_044a"] = "<b>Investida</b>\n<b>Provocar</b>",
         ["OG_116"] = "Cause $9 de dano dividido aleatoriamente entre TODOS os personagens.",

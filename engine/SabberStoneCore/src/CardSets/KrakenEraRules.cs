@@ -15,10 +15,10 @@ namespace SabberStoneCore.CardSets
 {
     /// <summary>
     /// Each card that plays differently in the Year of the Kraken Standard than its definition does now. The era is the
-    /// Standard of 5 April 2017 without the October 2016 changes (6.1.3.14830 and 6.2.0.15181, by the owner's choice on
-    /// 2026-12-23): the Classic and Basic printings as the League of Explorers era plays them (TgtEraRules) with the Standard
-    /// launch nerfs of 5.0.0.12574 (24 April 2016), Blackrock Mountain, The Grand Tournament and The League of Explorers as
-    /// that era plays them, and Whispers of the Old Gods, One Night in Karazhan and Mean Streets of Gadgetzan with the
+    /// Standard of 5 April 2017 without that year's balance changes to older cards: neither the Standard launch nerfs of
+    /// 5.0.0.12574 (24 April 2016) nor the October 2016 changes (6.1.3.14830 and 6.2.0.15181), by the owner's choice on
+    /// 2026-12-31. So the Classic and Basic printings, Blackrock Mountain, The Grand Tournament and The League of Explorers
+    /// play as in the League of Explorers era (TgtEraRules), and Whispers of the Old Gods, One Night in Karazhan and Mean Streets of Gadgetzan with the
     /// 7.1.0.17720 nerfs (28 February 2017) and without every later change.
     /// Sources: the patch notes and the "Patch changes" section of each card on hearthstone.wiki.gg. Every collectible card of
     /// the three 2016 sets was checked there. Wording-only changes ("Lifesteal", "Poisonous", "Overheal", targeting text)
@@ -50,17 +50,6 @@ namespace SabberStoneCore.CardSets
         // Cost, attack and health on 5 April 2017; null keeps the value the card has (or the League of Explorers era's).
         private static readonly Dictionary<string, (int? Cost, int? Attack, int? Health)> EraStats =
             new Dictionary<string, (int?, int?, int?)>(StringComparer.Ordinal) {
-            // Standard launch, 5.0.0.12574 (24 April 2016).
-            ["VAN_CS2_084"] = (1, null, null),      // Hunter's Mark
-            ["VAN_CS2_203"] = (3, null, null),      // Ironbeak Owl
-            ["VAN_CS2_233"] = (4, null, null),      // Blade Flurry
-            ["VAN_EX1_005"] = (5, null, null),      // Big Game Hunter
-            ["VAN_EX1_029"] = (null, 1, null),      // Leper Gnome
-            ["VAN_EX1_089"] = (null, 4, 4),         // Arcane Golem
-            ["VAN_EX1_166"] = (null, null, 2),      // Keeper of the Grove
-            ["VAN_EX1_571"] = (5, null, null),      // Force of Nature
-            ["VAN_EX1_620"] = (25, null, null),     // Molten Giant
-            ["VAN_NEW1_019"] = (null, 2, null),     // Knife Juggler
             // Mean Streets of Gadgetzan and One Night in Karazhan, 7.1.0.17720 (28 February 2017).
             ["CFM_325"] = (null, null, 1),          // Small-Time Buccaneer
             ["KAR_063"] = (2, null, null),          // Spirit Claws
@@ -107,12 +96,6 @@ namespace SabberStoneCore.CardSets
 
         // Rules text on 5 April 2017 where the effect itself differs.
         private static readonly Dictionary<string, string> EraText = new Dictionary<string, string>(StringComparer.Ordinal) {
-            ["VAN_CS2_233"] = "Destroy your weapon and deal its damage to all enemy minions.",
-            ["VAN_EX1_089"] = "<b>Battlecry:</b> Give your opponent a Mana Crystal.",
-            ["VAN_EX1_571"] = "Summon three 2/2 Treants.",
-            ["VAN_NEW1_008"] = "<b>Choose One -</b> Draw a card; or Restore #5 Health.",
-            ["VAN_NEW1_008a"] = "Draw a card.",
-            ["VAN_NEW1_014"] = "<b>Battlecry:</b> Give a friendly minion <b>Stealth</b> until your next turn.",
             ["OG_044"] = "Your <b>Choose One</b> cards have both effects combined.",
             ["OG_044a"] = "<b>Charge</b>\n<b>Taunt</b>",
             ["OG_116"] = "Deal $9 damage randomly split among ALL characters.",
@@ -123,7 +106,6 @@ namespace SabberStoneCore.CardSets
 
         // Cards whose behaviour is rewritten below (the rest change by data alone).
         private static readonly string[] Scripted = {
-            "VAN_CS2_233", "VAN_EX1_089", "VAN_EX1_571", "VAN_EX1_tk9", "VAN_NEW1_008a", "VAN_NEW1_014",
             "OG_044a", "OG_116", "OG_313", "KAR_076", "CFM_020", "CFM_020e", "CFM_637", "CFM_690",
         };
 
@@ -144,30 +126,6 @@ namespace SabberStoneCore.CardSets
             if (EraText.TryGetValue(card.Id, out string text)) card.Text = text;
             switch (card.Id)
             {
-                // Blade Flurry after 5.0.0.12574: enemy minions only, as the card plays today.
-                case "VAN_CS2_233":
-                    card.Power = cards["CS2_233"].Power;
-                    break;
-                // Arcane Golem lost Charge in 5.0.0.12574.
-                case "VAN_EX1_089":
-                    card.SetPrintedCharge(false);
-                    break;
-                // Force of Nature's Treants no longer charge or die at the end of the turn (the Classic Treant token).
-                case "VAN_EX1_571":
-                    card.Power = new Power { PowerTask = new SummonTask(card: cards["VAN_EX1_tk9"], amount: 3) };
-                    break;
-                case "VAN_EX1_tk9":
-                    card.Power = null;
-                    break;
-                // Ancient Teachings draws one card.
-                case "VAN_NEW1_008a":
-                    card.Power = new Power { PowerTask = new DrawTask() };
-                    break;
-                // Master of Disguise's Stealth lasts until its owner's next turn.
-                case "VAN_NEW1_014":
-                    card.Power = cards["NEW1_014"].Power;
-                    card.SetPlayRequirements(new Dictionary<PlayReq, int>(cards["NEW1_014"].PlayRequirements));
-                    break;
                 // Druid of the Claw's combined form has Charge, as its Classic cat form, not today's Rush.
                 case "OG_044a":
                     card.Rush = false;

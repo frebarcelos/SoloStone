@@ -196,8 +196,9 @@ internal static class NpcWorldIntegrationTests
             var drafts = ArenaDeckCatalog.Parse(Data("arena-kraken-decks-v1.json"));
             NpcWorldRuntime.InstallKraken(kraken, drafts);
             KrakenArenaQueue(drafts);
-            Check(NpcWorldRuntime.HasKrakenOpponents && kraken.Decks.Count == 36
-                && kraken.Decks.GroupBy(d => d.Class).Count() == 9 && kraken.Decks.GroupBy(d => d.Class).All(g => g.Count() == 4)
+            Check(NpcWorldRuntime.HasKrakenOpponents && kraken.Decks.Count == 37
+                && kraken.Decks.GroupBy(d => d.Class).Count() == 9
+                && kraken.Decks.GroupBy(d => d.Class).All(g => g.Count() == (g.Key == "DRUID" ? 5 : 4))   // Combo Druid too
                 && kraken.Decks.Count(d => d.Admission == "casual") == 9, "Kraken library covers nine classes, one Casual list each");
             foreach (var deck in kraken.Decks) {
                 var built = NpcDeckLibrary.ToLocalDeck(deck, deck.Name);
@@ -235,7 +236,7 @@ internal static class NpcWorldIntegrationTests
                         && ((NpcProfile)NpcProfileField.GetValue(match))?.DeckId == pick.Deck.Id, "a Standard starter plays the Kraken world pilot");
                 } finally { match.StopNpc(); }
             } finally { NpcWorldRuntime.End(); }
-            Console.WriteLine("PASS Kraken NPC queues: 36 meta lists, ranked bands, Casual, plans, population and a Standard starter match");
+            Console.WriteLine("PASS Kraken NPC queues: 37 meta lists, ranked bands, Casual, plans, population and a Standard starter match");
         } finally { NpcWorldRuntime.Uninstall(); }
     }
 

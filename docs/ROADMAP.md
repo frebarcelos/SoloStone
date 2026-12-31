@@ -23,8 +23,8 @@ Reno Jackson). Look at their pilots after Freeze Mage.
 
 ### Standard becomes the Year of the Kraken (in live testing)
 
-The Standard button plays Standard as it was at the end of the Year of the Kraken, with Mean Streets of Gadgetzan: the
-April 2016 nerfs plus Small-Time Buccaneer and Spirit Claws, without the October 2016 nerfs. The owner tested it in the
+The Standard button plays Standard as it was at the end of the Year of the Kraken, with Mean Streets of Gadgetzan and
+only the nerfs of Small-Time Buccaneer and Spirit Claws (those of April and October 2016 are left out). The owner tested it in the
 client with installer 0.8.0 (2026-12-23). The design is in [KRAKEN-STANDARD.md](KRAKEN-STANDARD.md).
 
 Left over:
