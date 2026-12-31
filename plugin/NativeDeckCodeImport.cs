@@ -32,8 +32,6 @@ internal sealed class DeckCodePlan
 
 internal static class NativeDeckCodeImport
 {
-    // Wild-only cards are not imported today: the usable set follows the profile ledger, which PR #136 decides (owner ruling 3).
-
     // 32 UTF-16 code units, the limit LocalShop.ValidateDeck puts on a saved deck name (not 32 visible characters).
     internal const int NameLength = 32;
     private const int MaximumCodeCopies = 200; // a real code holds at most 40 main cards plus a few sideboard cards
@@ -44,11 +42,12 @@ internal static class NativeDeckCodeImport
     internal static bool Usable(string id) => id != null && Known(id) && Cards.FromId(id).Collectible
         && (LocalDecks.IsCustomCard(id) || LocalProfile.KnownLedgerCard(id) && LocalShop.IsStandardCard(Cards.FromId(id)));
 
-    // A Wild code takes an admitted Wild card, or what a Standard code takes (Usable). IsLegalWildCard alone also passes every
-    // card of a Standard set, uncollectible tokens included (MEND_046t): such a card is saved, but has no ledger entry, so the
-    // deck holding it is hidden while it keeps a deck slot (LocalProfile.VisibleDrafts). Fabled companions still ride with their primary.
+    // Check collectibility and ledger membership before importing Wild collection cards. A saved deck with a card missing
+    // from the ledger can occupy a slot while hidden by LocalProfile.VisibleDrafts. Fabled companions ride with their primary.
     // An active custom format (#221) also refuses cards outside its card sets.
-    internal static bool WildUsable(string id) => LocalDecks.IsLegalInWildFormat(id) && (LocalDecks.IsAdmittedWildCard(id) || Usable(id));
+    internal static bool WildUsable(string id) => LocalDecks.IsLegalInWildFormat(id) && (LocalDecks.IsWildCollectionCard(id)
+        ? Known(id) && Cards.FromId(id).Collectible && LocalProfile.KnownLedgerCard(id)
+        : Usable(id));
 
     // Whether a code that is not Classic is a deck of the Year of the Kraken. A Classic printing settles it: no other
     // format takes one here. Otherwise every card the engine knows must have a Kraken printing, and a player who is on the
@@ -174,8 +173,7 @@ internal static class NativeDeckCodeImport
             var board = new List<string>();
             if (!classic && !kraken && owner.Key.Length > 0 && ids.Contains(owner.Key) && LocalDecks.HasModelledSideboard(owner.Key))
                 foreach (string id in wanted)
-                    // Engine eligibility and the active meta say nothing about Wild admission: a pick WildDraft refuses (EX1_066 for
-                    // JAIL_397) is left out and counted here, instead of refusing the whole deck when it is saved.
+                    // Drop unsupported picks here so one invalid sideboard cannot prevent saving the main deck.
                     if (id != null && LocalDecks.SideboardEligible(owner.Key, id) && (!wild || WildUsable(id))
                         && board.Count < LocalDecks.SideboardSlotCount(owner.Key)) board.Add(id);
             bool accepted = board.Count > 0 && FitsSideboard(ids, owner.Key, board);

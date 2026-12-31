@@ -25,7 +25,7 @@ string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures/
 RecipeLibrary Fresh() => RecipeLibrary.LoadText(json);
 var shipped = RecipeLibrary.Load(path);
 Check(shipped.Validate().Count == 0, "shipped library validates");
-Check(shipped.Recipes.Count + shipped.Withheld.Count == 139, "all 139 shipped recipes accounted for");
+Check(shipped.Recipes.Count + shipped.Withheld.Count == 159, "all 159 shipped recipes accounted for");
 Check(shipped.Recipes.Count(r => r.Format == null) + shipped.Withheld.Count(r => r.Format == null) == 72, "72 recipes of today's Standard");
 var krakenRecipes = shipped.Recipes.Where(r => r.IsKraken).ToArray();
 Check(krakenRecipes.Length == 18 && shipped.Withheld.All(r => !r.IsKraken)
@@ -40,7 +40,7 @@ Check(krakenRecipes.Length == 18 && shipped.Withheld.All(r => !r.IsKraken)
             recipe.Id + " is its opponent's list");
 }
 Check(shipped.Recipes.Count(r => r.IsClassic) == 12 && shipped.Withheld.Count(r => r.IsClassic) == 0, "12 active Classic recipes");
-Check(shipped.Recipes.Count(r => r.IsWild) == 37 && shipped.Withheld.Count(r => r.IsWild) == 0, "37 active Wild recipes");
+Check(shipped.Recipes.Count(r => r.IsWild) == 57 && shipped.Withheld.Count(r => r.IsWild) == 0, "57 active Wild recipes");
 Check(shipped.Withheld.All(r => r.Pending != null && r.Pending.Waiting && r.Pending.Fallback == null
     && shipped.IsWithheld(r.Id) && !shipped.HasRecipe(r.Id)), "withheld recipes wait without a fallback and are not active");
 Check(shipped.Recipes.All(r => !shipped.IsWithheld(r.Id)), "active recipes are not withheld");
@@ -87,7 +87,7 @@ Check(shipped.Recipes.Select(recipe => recipe.Id).Distinct().Count() == shipped.
 // either may be the one in play. The data carries nothing else (no dead guide fields).
 {
     var rawRecipes = JsonNode.Parse(File.ReadAllText(path))!["recipes"]!.AsArray();
-    Check(rawRecipes.Count == 139, "guide check reads all 139 recipes");
+    Check(rawRecipes.Count == 159, "guide check reads all 159 recipes");
     string CardDisplayName(string id)
     {
         var card = RecipeLibrary.FindCard(id) ?? throw new Exception("Unknown recipe card: " + id);

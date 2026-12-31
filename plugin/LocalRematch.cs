@@ -17,7 +17,8 @@ internal static class LocalRematch
         int depth, NpcLegendField legend, double? placementRating = null, string format = LocalProfile.StandardFormat)
     {
         var ladder = profile.LadderFor(format);
-        int? legendNumber = ladder.LegendReached && legend != null ? legend.LegendNumber(ladder.Rating, matches.Count) : (int?)null;
+        int? legendNumber = profile.CurrentLegendNumber(format)
+            ?? (ladder.LegendReached ? legend?.LegendNumber(ladder.Rating, matches.Count) : null);
         // The save's NPC difficulty, raised by this ladder's ascension level, shapes every ladder pick and rematch
         // (NpcDifficulty.cs); plain Hard is the matchmaker's own pick.
         return new MatchRequest(profile.NpcProfileSeed, matches.Count, ladder.StarIndex, placementRating ?? ladder.Rating, legendNumber,

@@ -262,6 +262,13 @@ public sealed class OfflineProbe : BaseUnityPlugin
             throw new InvalidOperationException("Native options initialized before local settings registration");
         OptionDataTables.s_typeMap[Option.SPECTATOR_OPEN_JOIN] = typeof(bool);
         Options.Get().GetClientOptions()[Option.SPECTATOR_OPEN_JOIN] = "spectatoropenjoin";
+        harmony.Patch(AccessTools.Method(typeof(LocalOptions), "LoadAllLines",
+                new[] { typeof(string[]), typeof(bool).MakeByRefType() })
+            ?? throw new MissingMethodException(nameof(LocalOptions), "LoadAllLines"),
+            prefix: new HarmonyMethod(typeof(LocalOptionsRecovery), nameof(LocalOptionsRecovery.SkipMalformedOptionLines)));
+        harmony.Patch(AccessTools.Method(typeof(LocalOptions), nameof(LocalOptions.SetByLine), new[] { typeof(string), typeof(bool) })
+            ?? throw new MissingMethodException(nameof(LocalOptions), nameof(LocalOptions.SetByLine)),
+            prefix: new HarmonyMethod(typeof(LocalOptionsRecovery), nameof(LocalOptionsRecovery.HasOptionAssignment)));
         Logger.LogInfo("LOCAL_SETTINGS_REGISTERED before native options load");
         IdleThinkEmotes = Config.Bind("Gameplay", "IdleThinkEmotes", false,
             "Native idle 'thinking' voice lines are off by default: SoloStone is play-at-your-own-pace. Enable to restore native behaviour.");
@@ -548,6 +555,7 @@ public sealed class OfflineProbe : BaseUnityPlugin
     {
         if (paused) NativeMatchTracker.EndDrag();
         NativeSpellWatchdog.ApplicationPause(paused);
+        NativeWeaponDurabilityGate.ApplicationPause(paused);
         ClientBridge.ChoiceApplicationPause(paused);
         if (paused) NativeCollectionStatus.FlushPendingSeen(true, true);
     }
@@ -555,6 +563,7 @@ public sealed class OfflineProbe : BaseUnityPlugin
     {
         if (!focused) NativeMatchTracker.EndDrag();
         NativeSpellWatchdog.ApplicationFocus(focused);
+        NativeWeaponDurabilityGate.ApplicationFocus(focused);
         ClientBridge.ChoiceApplicationFocus(focused);
     }
     private void OnApplicationQuit() { ClientBridge.CloseMatchJournal(); NativeFxTelemetry.CloseDisk(); NativeCollectionStatus.FlushPendingSeen(true, true); }

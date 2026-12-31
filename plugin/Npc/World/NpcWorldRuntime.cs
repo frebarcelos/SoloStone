@@ -568,7 +568,8 @@ public static class NpcWorldRuntime
         var active = Active;
         if (active == null || active.Skill == null || active.Profile == null || profile == null || profile.Id != active.Profile.Id) return null;
         var skill = PlayedSkill(active);
-        return skill.Chance(MistakeKind.GreedyMulligan) > 0 ? new SkilledMulligan(plan, skill, active.MatchSeed) : null;
+        return profile.Arena != null || skill.Chance(MistakeKind.GreedyMulligan) > 0
+            ? new SkilledMulligan(plan, skill, active.MatchSeed, profile.Arena) : null;
     }
 
     // Who the player is about to meet, for the Finding Opponent popup: the name, and the way they play with a line about them

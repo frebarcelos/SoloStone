@@ -775,8 +775,8 @@ void Definition(bool context, bool loaded, bool canonical, string id, int tag, b
 }
 void Printed(string id, SabberStoneCore.Enums.GameTag tag, bool applies, int expected) =>
     Check(NativeUIProjection.TryGetEnginePrintedNumber(id, (int)tag, out int printed) == applies && printed == expected, "engine printed number " + id + ":" + tag);
-Printed("CFM_649", SabberStoneCore.Enums.GameTag.COST, true, 3);
-Printed("CFM_902", SabberStoneCore.Enums.GameTag.ATK, true, 5);
+Printed("CFM_649", SabberStoneCore.Enums.GameTag.COST, true, 2);
+Printed("CFM_902", SabberStoneCore.Enums.GameTag.ATK, true, 6);
 Printed("CFM_717", SabberStoneCore.Enums.GameTag.HEALTH, true, 2);
 Printed("CFM_649", SabberStoneCore.Enums.GameTag.TAUNT, false, 0);
 Printed("HERO_08", SabberStoneCore.Enums.GameTag.HEALTH, false, 0);
@@ -820,7 +820,7 @@ Definition(true,true,true,"CS1_112",48,true,5); // Holy Nova original mana.
 Definition(true,true,true,"CS2_093",48,true,4); // Consecration original mana.
 Definition(true,true,true,"EX1_005",48,true,5); // Leeroy pinned engine mana.
 Definition(true,true,true,"EX1_362",47,true,2); // Argent Protector pinned engine attack.
-Definition(true,true,true,"EX1_007",45,true,3); // Acolyte of Pain pinned engine health.
+Definition(true,true,true,"EX1_007",45,true,4); // Acolyte of Pain's Wild buff.
 Definition(true,true,true,"EX1_398t",47,true,2); // Generated Battle Axe attack.
 Definition(true,true,true,"EX1_398t",45,true,2); // Generated Battle Axe durability.
 

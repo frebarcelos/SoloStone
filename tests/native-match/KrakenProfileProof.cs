@@ -135,6 +135,7 @@ internal static partial class Program
             Check(p.GetDraft(deckId)?.Format == LocalProfile.StandardFormat, "a V23 deck of today's Standard keeps its cards and format");
         Check(ReadProfile(v23).Version == LocalProfile.SaveVersion
             && original.SequenceEqual(File.ReadAllBytes(v23 + ".v23.bak")), "V23 upgrades with a byte-exact backup");
+        KrakenBonusCards(directory, starter, opponent);
         KrakenDeckCodes(directory, options);
         KrakenShopDecks(directory);
         KrakenClassRewards(directory);
@@ -144,6 +145,27 @@ internal static partial class Program
     }
 
     // A pasted code of Year of the Kraken cards makes a Standard deck, whatever printing it names.
+    // The random card a win sometimes adds is one the Standard pack holds, and the save reads it back.
+    private static void KrakenBonusCards(string directory, LocalDeck starter, LocalDeck opponent)
+    {
+        string path = Path.Combine(directory, "kraken-bonus.xml");
+        var pool = FairPackRules.Eligible(FairPackRules.Standard, FairPackRules.RuleVersion, FairPackRules.CurrentPoolVersion(FairPackRules.Standard))
+            .Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        string[] given;
+        using (var p = new LocalProfile(path)) {
+            for (int seed = 0; seed < 90; seed++) {
+                var m = p.Begin(starter.Id, opponent.Id, seed, null, null, null, CasualRules.Mode);
+                p.Settle(m.Id, "Won", 10, false);
+                p.AcknowledgeRewardPresentation(m.Id);
+            }
+            given = p.History.Where(m => m.BonusCardId != null).Select(m => m.BonusCardId).ToArray();
+            Check(given.Length >= 3 && given.All(id => pool.Contains(id) && LocalDecks.IsLegalKrakenCard(id) && p.OwnedCount(id) > 0),
+                "bonus cards of Standard wins come from the Year of the Kraken pack: " + string.Join(",", given));
+        }
+        using (var p = new LocalProfile(path))
+            Check(p.History.Where(m => m.BonusCardId != null).Select(m => m.BonusCardId).SequenceEqual(given), "bonus cards survive a reload");
+    }
+
     private static void KrakenDeckCodes(string directory, ProfileOptions options)
     {
         string path = Path.Combine(directory, "kraken-codes.xml");

@@ -274,8 +274,7 @@ internal static partial class NativeUIProbe
 
     // A printed tag of a card definition: its era value when the era changed the card, or else, in an era context or a live
     // match, the engine's printed cost, attack and health. The client colours a number by comparing the match's value with
-    // its own definition, and a later client than the engine's card data prints other numbers (Kabal Courier costs 2 in
-    // 37.2, 3 in the engine), so unmodified cards showed red or green numbers.
+    // its own definition, and a later client than the engine's card data can print other numbers, so unmodified cards showed red or green numbers.
     internal static bool TryClassicTgtTag(EntityBase entity, int tag, out int value)
     {
         value = 0;

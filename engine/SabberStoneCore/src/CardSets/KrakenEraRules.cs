@@ -64,6 +64,11 @@ namespace SabberStoneCore.CardSets
             ["OG_301"] = (7, null, null),           // Ancient Shieldbearer, 27.2.0.183876
             ["OG_310"] = (null, 3, null),           // Steward of Darkshire, 27.2.0.183876
             ["OG_313"] = (3, 2, 2),                 // Addled Grizzly, 27.2.0.183876
+            ["OG_090"] = (5, null, null),           // Cabalist's Tome
+            ["OG_234"] = (null, 4, null),           // Darkshire Alchemist
+            ["OG_280"] = (10, null, null),          // C'Thun
+            ["OG_321"] = (5, null, null),           // Crazed Worshipper
+            ["OG_330"] = (null, null, 2),           // Undercity Huckster
             // One Night in Karazhan, changed after April 2017.
             ["KAR_009"] = (null, null, 1),          // Babbling Book, 26.0.0.170824
             ["KAR_021"] = (4, null, null),          // Wicked Witchdoctor, 27.2.0.183876
@@ -76,8 +81,17 @@ namespace SabberStoneCore.CardSets
             ["KAR_091"] = (5, null, null),          // Ironforge Portal, 27.2.0.183876
             ["KAR_114"] = (4, null, null),          // Barnes, 15.0.4.33402
             ["KAR_205"] = (null, null, 3),          // Silverware Golem, 27.2.0.183876
+            ["KAR_204"] = (5, null, null),          // Onyx Bishop
             // Mean Streets of Gadgetzan, changed after April 2017.
             ["CFM_061"] = (null, 3, null),          // Jinyu Waterspeaker, 27.2.2.184727
+            ["CFM_310"] = (4, null, null),          // Call in the Finishers
+            ["CFM_321"] = (null, 1, 1),             // Grimestreet Informant
+            ["CFM_649"] = (3, null, null),          // Kabal Courier
+            ["CFM_685"] = (7, null, 6),             // Don Han'Cho
+            ["CFM_715"] = (null, 2, null),          // Jade Spirit
+            ["CFM_815"] = (null, 2, 2),             // Wickerflame Burnbristle
+            ["CFM_852"] = (5, 5, null),             // Lotus Agents
+            ["CFM_902"] = (null, 5, null),          // Aya Blackpaw
             ["CFM_312"] = (7, null, null),          // Jade Chieftain, 27.2.0.183876
             ["CFM_334"] = (1, null, null),          // Smuggler's Crate, 27.2.0.183876
             ["CFM_336"] = (null, 3, null),          // Shaky Zipgunner, 27.2.0.183876

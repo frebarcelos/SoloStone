@@ -7,7 +7,7 @@ public sealed partial class LocalProfile
 {
     // NPC world seams (spec S9). The plugin wires them to NpcWorldRuntime (LocalProfileNpcWorld.cs); tests may set fakes.
     // Null = legacy: no Legend numbers, no Challengers, deck-named opponents. A failing seam never blocks a settlement.
-    internal static Func<double, int, int?> NpcLegendNumber;            // (rating after, settled match count) -> Legend number
+    internal static Func<double, int, int?> NpcLegendNumber;            // (rating, settled match count) -> Legend number
     internal static Func<int, double> NpcLegendTopRating;               // settled match count -> #1 field rating
     internal static Func<string, IReadOnlyList<string>> NpcChallengers; // milestone id -> notable NPC ids of that band
     internal static Func<string, string> NpcDisplayName;                // NPC id -> display name
@@ -15,15 +15,6 @@ public sealed partial class LocalProfile
     private static T Seam<T>(Func<T> lookup) where T : class
     {
         try { return lookup(); } catch (Exception) { return null; }
-    }
-
-    // Legend numbers count the NPC field at the ranked match count after this settlement (the match is not yet in history).
-    // An abandoned match (RecoverInterrupted) never pays them: its grants would never be presented.
-    private static int? LegendNumberAfter(LocalProfileData next, LocalMatchRecord match)
-    {
-        if (match.Result == "Abandoned" || match.Ladder.StarsAfter < LadderRules.LegendIndex || !match.Ladder.RatingAfter.HasValue) return null;
-        string format = LadderFormat(match.Mode);
-        return LegendNumberAt(match.Ladder.RatingAfter.Value, RankedMatches(next, format).Count + 1);
     }
 
     // The rating a Legend player's opponent counts as. On a shifted difficulty (Easy, Medium, an ascended ladder) the opponent
@@ -107,7 +98,8 @@ public sealed partial class LocalProfile
     private static List<LocalTierReward> SettleRankMilestones(LocalProfileData next, LocalMatchRecord match)
     {
         var context = new MatchMilestoneContext(next, match);
-        int? legendNumber = LegendNumberAfter(next, match);
+        // An abandoned match (RecoverInterrupted) never pays Legend numbers: its grants would never be presented.
+        int? legendNumber = match.Result == "Abandoned" ? null : match.Ladder.LegendNumberAfter;
         if (legendNumber == 1) LadderStateOf(next, LadderFormat(match.Mode)).LegendOne = true;   // Ascend is now open
         if (CasualRules.IsSideRanked(match.Mode)) {
             string format = LadderFormat(match.Mode);

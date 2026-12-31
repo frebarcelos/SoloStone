@@ -71,6 +71,8 @@ namespace SabberStoneCore.CardSets
             ["AT_132"] = (6, null, 3), ["BRM_016"] = (null, null, 5), ["BRM_028"] = (6, 5, 5), ["FP1_012"] = (null, null, 5),
             ["FP1_025"] = (2, null, null), ["GVG_006"] = (2, 2, 3), ["GVG_009"] = (null, 2, null), ["GVG_050"] = (3, null, null),
             ["GVG_053"] = (6, null, null), ["GVG_109"] = (4, 4, null),
+            ["AT_034"] = (4, null, null), ["AT_061"] = (2, null, null), ["AT_062"] = (6, null, null), ["BRM_008"] = (5, null, null),
+            ["GVG_073"] = (5, null, null),
             // League of Explorers, changed after November 2015.
             ["LOE_003"] = (null, null, 3),  // Ethereal Conjurer, 20.0.0.77662
             ["LOE_012"] = (null, 5, null),  // Tomb Pillager, 27.2.0.183876

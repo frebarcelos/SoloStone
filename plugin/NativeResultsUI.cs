@@ -327,9 +327,9 @@ internal static class NativeResultsUI
             var rows = league.Ranks.Select(row => new LadderRankRow {
                 StarLevel = row.StarLevel, Stars = row.Stars, Legend = row.StarLevel == top }).ToArray();
             var before = NativeUIProbe.ProjectMedal(LadderRules.Medal(r.Position(false), league.ID, rows, r.ArrivedByWinBefore, r.Pace.Ladder),
-                r.Ladder.RatingBefore, r.SeasonGamesBefore, r.SeasonWinsBefore, format: format);
+                r.Ladder.RatingBefore, r.SeasonGamesBefore, r.SeasonWinsBefore, format: format, playerRank: r.Ladder.LegendNumberBefore);
             var after = NativeUIProbe.ProjectMedal(LadderRules.Medal(r.Position(true), league.ID, rows, r.ArrivedByWinAfter, r.Pace.Ladder),
-                r.Ladder.RatingAfter, r.SeasonGamesAfter, r.SeasonWinsAfter, format: format);
+                r.Ladder.RatingAfter, r.SeasonGamesAfter, r.SeasonWinsAfter, format: format, playerRank: r.Ladder.LegendNumberAfter);
             var translator = new MedalInfoTranslator(after, before);
             rankChange = translator.GetChangeType(format).ToString();
             NativeRewardUI.LoadRaw(RankPrefab, raw => {
