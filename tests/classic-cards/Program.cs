@@ -47,6 +47,7 @@ static InstalledClassicDefinitions ReadInstalledTables(System.Xml.Linq.XDocument
     }
     return catalog;
 }
+if (args.Length == 2 && args[0] == "--era-snapshot") { EraSnapshot.Write(args[1]); return; }
 var rows = Cards.All.Where(c => c.Id.StartsWith("VAN_", StringComparison.Ordinal)).OrderBy(c => c.AssetId).ToArray();
 Console.WriteLine($"Classic definitions={rows.Length} collectible={rows.Count(c => c.Collectible)}");
 foreach (var card in rows.Where(c => !c.Implemented)) Console.WriteLine($"Unregistered {card.Type} {card.Id} collectible={card.Collectible}");
