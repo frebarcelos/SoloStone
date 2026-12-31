@@ -370,9 +370,15 @@ public sealed class SkilledPilot : IFrameSlicedGoldenPilot, IGoldenPilotHost
             bool onlyHeld = facts.Own.Hand.Any(c => c.EntityId == best.Source && c.Cost > 0)
                 && view.Actions.All(a => a.Type == PlayerTaskType.END_TURN || a.Source == best.Source);
             mistakes = new MistakeContext(context.Turn, false, 0, false, facts.Opponent.Hero.EntityId,
-                facts.Opponent.Board.Select(c => c.EntityId), null, owner.held, onlyHeld,
+                facts.Opponent.Board.Select(c => c.EntityId), PlanLine(best), owner.held, onlyHeld,
                 facts.Own.Hand.Any(c => c.EntityId == best.Source && c.Cost <= 0), facts);
             Select();
+        }
+        // The line the search just accepted, when it starts with the action being decided (Misorder plays a later step first).
+        private IReadOnlyList<BotAction> PlanLine(BotAction best)
+        {
+            var line = primary?.LastLine;
+            return line != null && line.Count > 1 && line[0].Equals(best) ? line : null;
         }
         private void Select()
         {
@@ -563,7 +569,9 @@ public sealed class SkilledPilot : IFrameSlicedGoldenPilot, IGoldenPilotHost
             case MistakeKind.Misorder:
                 // Needs the search's own line (a later plan step); without it the kind never fires.
                 return context.PlanLine != null && best.Type != PlayerTaskType.END_TURN && best.Type != PlayerTaskType.CHOOSE
-                    && other.Type != PlayerTaskType.END_TURN && context.PlanLine.Skip(1).Contains(other);
+                    && other.Type != PlayerTaskType.END_TURN
+                    // Without the board position: an earlier play shifts where the later one lands.
+                    && context.PlanLine.Skip(1).Any(step => step.WithoutPosition == other.WithoutPosition);
             default: return false;
         }
     }

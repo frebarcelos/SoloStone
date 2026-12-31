@@ -20,6 +20,7 @@ internal static class SkillSuite
         Bounds(skills);
         Kinds(skills);
         Mulligans(skills);
+        Leanings(skills);
         Variants(skills);
     }
 
@@ -129,6 +130,42 @@ internal static class SkillSuite
         var order = new List<KeyValuePair<BotAction, double>> { Pair(Attack(10, 30), 20), Pair(Play(41), 19) };
         var line = Context(null, new[] { Attack(10, 30), Play(42) });
         Program.Require(Enumerable.Range(0, 3000).All(s => SkilledPilot.Select(order, novice, s, line).Kind != MistakeKind.Misorder), "misorder needs a later plan step");
+        var laterStep = Context(null, new[] { Attack(10, 30), Play(42), Play(41) });
+        Program.Require(Enumerable.Range(0, 3000).Any(s => SkilledPilot.Select(order, novice, s, laterStep).Kind == MistakeKind.Misorder)
+            && Enumerable.Range(0, 3000).All(s => SkilledPilot.Select(order, skills.Find("elite"), s, laterStep).Index == 0), "misorder plays a later plan step first");
+    }
+
+    // A personality changes which mistakes an NPC makes, hardly how many, and never teaches a tier a new one.
+    private static void Leanings(SkillCatalog skills)
+    {
+        var personalities = PersonalityCatalog.Parse(Program.Data("personalities-v1.json"));
+        Func<SkillProfile, double> turn = s => s.Mistakes.Where(m => SkillProfile.TurnKinds.Contains(m.Kind)).Sum(m => m.Chance);
+        foreach (var tier in skills.Tiers)
+            foreach (var who in personalities.Archetypes)
+            {
+                var leaned = tier.Leaning(who.Mistakes);
+                Program.Require(leaned.Mistakes.Select(m => m.Kind).SequenceEqual(tier.Mistakes.Select(m => m.Kind))
+                    && leaned.Mistakes.Zip(tier.Mistakes, (a, b) => a.MaxValueLoss == b.MaxValueLoss && a.MinLethalActions == b.MinLethalActions).All(same => same)
+                    && leaned.Mistakes.All(m => m.Chance >= 0 && m.Chance <= Math.Max(SkillProfile.MaxLeanedChance, tier.Chance(m.Kind))),
+                    "leaning keeps kinds and bounds: " + tier.Id + "/" + who.Id);
+                Program.Require(Math.Abs(turn(leaned) - turn(tier)) < 1e-9, "leaning keeps the summed chance: " + tier.Id + "/" + who.Id);
+                Program.Require(leaned.IsPerfect == tier.IsPerfect && leaned.Budget == tier.Budget && leaned.PersonalityStyle == tier.PersonalityStyle,
+                    "leaning keeps the rest: " + tier.Id + "/" + who.Id);
+            }
+        var regular = skills.Find("regular");
+        Program.Require(regular.Leaning(personalities.Find("pro").Mistakes) == regular, "no weights, no change");
+        Func<string, MistakeKind, double> chance = (who, kind) => regular.Leaning(personalities.Find(who).Mistakes).Chance(kind);
+        Program.Require(chance("gambler", MistakeKind.FaceBias) > 2 * chance("veteran", MistakeKind.FaceBias)
+            && chance("veteran", MistakeKind.HoldTooLong) > 2 * chance("gambler", MistakeKind.HoldTooLong)
+            && chance("speedster", MistakeKind.Misorder) > 2 * chance("professor", MistakeKind.Misorder), "personalities err differently");
+        Program.Require(personalities.Archetypes.All(a => a.Blurb.Length > 0 && a.Blurb.Length <= 120 && a.Label.Length > 0), "every style can be described before a match");
+        foreach (var bad in new[] { "0.1", "4", "\"x\"" })
+        {
+            bool refused = false;
+            try { PersonalityCatalog.Parse(Program.Data("personalities-v1.json").Replace("\"holdTooLong\": 0.7", "\"holdTooLong\": " + bad)); }
+            catch (System.IO.InvalidDataException) { refused = true; }
+            Program.Require(refused, "bad mistake weight refused: " + bad);
+        }
     }
 
     private static void Mulligans(SkillCatalog skills)

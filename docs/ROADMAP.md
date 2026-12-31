@@ -19,14 +19,6 @@ Planning over several turns is a project of its own. Both Kraken decks play only
 Face Warrior and Deathrattle Rogue also won 1 in 12, and Renolock 4 in 12 (Renolock plays a derived plan that never plans
 Reno Jackson). Look at their pilots after Freeze Mage.
 
-### Phase 4: varied opponents, named before the match
-
-Vary which AI and which style the player meets, and show the opponent's name and style before the match starts.
-
-### Phase 2: human-like mistakes
-
-Let a lower-skill AI make the mistakes a person makes, instead of playing perfectly or randomly.
-
 ## Formats
 
 ### Standard becomes the Year of the Kraken (in live testing)

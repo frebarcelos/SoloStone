@@ -14,6 +14,8 @@ internal static partial class NativeMatchmaking
     private static MatchingPopupDisplay popup;
     private static readonly FieldInfo classicPewter = AccessTools.Field(typeof(MatchingPopupDisplay), "m_classicPewter");
     private static readonly FieldInfo wildVines = AccessTools.Field(typeof(MatchingPopupDisplay), "m_wildVines");
+    private static readonly FieldInfo tipOfTheDay = AccessTools.Field(typeof(MatchingPopupDisplay), "m_tipOfTheDay");
+    private static Type UberTextType => GameTypes.ByName("UberText");   // asked at use: its assembly may load after this class
     private static bool classicQueue;
     private static bool available, active, preloadHooked;
     private static float shownAt, readyAt;
@@ -90,7 +92,9 @@ internal static partial class NativeMatchmaking
         }
     }
 
-    public static void Begin(bool classic)
+    // opponent and style name who the player is about to meet: the wheel stops on the name and the tip line describes the
+    // style. Null keeps the client's own texts (no world opponent, for example a run's boss).
+    public static void Begin(bool classic, string opponent = null, string style = null)
     {
         if (!available || active) return;
         HookPreload();
@@ -110,6 +114,7 @@ internal static partial class NativeMatchmaking
             popup = manager.GetTransitionPopup() as MatchingPopupDisplay;
             if (popup == null || !popup.IsShown()) throw new InvalidOperationException("native prefab did not show");
             ShowDisabledCancel(popup);
+            NameOpponent(popup, opponent, style);
             log.LogInfo("LOCAL_MATCHMAKING shown; Cancel disabled");
         }
         catch (Exception error)
@@ -150,6 +155,26 @@ internal static partial class NativeMatchmaking
         button.SetEnabled(false);
         button.Flip(false, true);
     }
+
+    // The client writes both texts in Show, just before this, and again in every later Show, so nothing has to be restored.
+    // Failing to name the opponent must never cost the popup.
+    private static void NameOpponent(MatchingPopupDisplay shown, string opponent, string style)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(opponent))
+            {
+                var name = Array.Find(shown.GetComponentsInChildren(UberTextType, true), text => text.name == "NAME_PerfectOpponent");
+                if (name != null) SetText(name, opponent);
+                else log.LogWarning("LOCAL_MATCHMAKING opponent name text not found");
+            }
+            if (!string.IsNullOrEmpty(style)) SetText(tipOfTheDay.GetValue(shown), style);
+        }
+        catch (Exception error) { log.LogWarning("LOCAL_MATCHMAKING opponent not named: " + error.Message); }
+    }
+
+    // UberText lives in a client assembly the plugin does not reference: reached by name, like the other native text.
+    private static void SetText(object text, string value) => AccessTools.Property(UberTextType, "Text").SetValue(text, value, null);
 
     private static bool Owns(TransitionPopup instance) => active && popup != null && instance == popup;
     // Held at least 4 s from Show even if the local game loads instantly, and at least 3.5 s after the scene is ready.

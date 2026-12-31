@@ -1,6 +1,6 @@
 {
  "version": 1,
- "_doc": "Personality archetypes (WP3): HOW an NPC plays and behaves, never how well (skills-v1). pro/veteran/gambler are the golden personalities, 1:1 with NpcCatalog.cs. Warm archetypes may not mock (load fails). Mock rules only on HumanMisplay/HumanBigTurn (public-only detection), capped at PersonalityCatalog.MaxMocksPerMatch per match by NpcPresentation. Bot emotes: Greetings, WellPlayed, Thanks, Wow, Oops, Threaten (Sorry has no qualified native transport). bandWeights = [bronze, silver, gold, platinum, diamond, legend] generation weights; tasteAffinity multiplies them per DeckTaste. Optional style: evaluation scale multipliers (BrainOptions.ScaleNames), applied only on skill tiers with personalityStyle (novice to expert). Three sets: aggro (gambler, showboat, speedster), control (veteran, grinder) and value (professor); the others have none. Measured December 2026 on the classic bench at casual, 1000 games each against the unstyled AI: aggro 47.9%, control 50.9%, value 48.7% (about +/-3.1), each within about 2 points. Stronger scales and a near-tie personality lean cost 3 to 7 points and were not adopted. pacing: seconds drawn per turn (preTurn) and per action (action); a close call (other searched plays within a few points of the chosen one) adds a think of up to preTurnMax + actionMax, half after the turn's first action, less the search already spent (NpcTurnRunner.DeliberationMilliseconds). All artificial delay stays within 4 s per turn.",
+ "_doc": "Personality archetypes (WP3): HOW an NPC plays and behaves, never how well (skills-v1). pro/veteran/gambler are the golden personalities, 1:1 with NpcCatalog.cs. Warm archetypes may not mock (load fails). Mock rules only on HumanMisplay/HumanBigTurn (public-only detection), capped at PersonalityCatalog.MaxMocksPerMatch per match by NpcPresentation. Bot emotes: Greetings, WellPlayed, Thanks, Wow, Oops, Threaten (Sorry has no qualified native transport). bandWeights = [bronze, silver, gold, platinum, diamond, legend] generation weights; tasteAffinity multiplies them per DeckTaste. Optional style: evaluation scale multipliers (BrainOptions.ScaleNames), applied only on skill tiers with personalityStyle (novice to expert). Three sets: aggro (gambler, showboat, speedster), control (veteran, grinder) and value (professor); the others have none. Measured December 2026 on the classic bench at casual, 1000 games each against the unstyled AI: aggro 47.9%, control 50.9%, value 48.7% (about +/-3.1), each within about 2 points. Stronger scales and a near-tie personality lean cost 3 to 7 points and were not adopted. Optional mistakes: weights (0.25 to 3) on the skill tier's mistake chances, so opponents of one skill err in different ways; the summed chance of the per-decision kinds is kept (SkillProfile.Leaning), tiers without a kind never gain it. pacing: seconds drawn per turn (preTurn) and per action (action); a close call (other searched plays within a few points of the chosen one) adds a think of up to preTurnMax + actionMax, half after the turn's first action, less the search already spent (NpcTurnRunner.DeliberationMilliseconds). All artificial delay stays within 4 s per turn.",
  "archetypes": [
   {
    "id": "pro",
@@ -98,6 +98,14 @@
    "riskBias": -0.3,
    "aggressionBias": -0.2,
    "style": {"enemyBoard": 1.3, "ownLife": 1.25, "lowLife": 1.2, "hand": 1.1},
+   "mistakes": {
+    "holdTooLong": 2,
+    "faceBias": 0.4,
+    "misorder": 0.8,
+    "ignoreAoeRisk": 0.6,
+    "greedyMulligan": 0.8,
+    "lethalMiss": 1.3
+   },
    "warm": true,
    "bandWeights": [
     1.0,
@@ -211,6 +219,13 @@
    "riskBias": 0.6,
    "aggressionBias": 0.5,
    "style": {"enemyLife": 1.3, "aggression": 1.25, "enemyBoard": 0.85},
+   "mistakes": {
+    "faceBias": 2,
+    "holdTooLong": 0.4,
+    "ignoreAoeRisk": 1.5,
+    "greedyMulligan": 1.5,
+    "lethalMiss": 0.8
+   },
    "warm": false,
    "bandWeights": [
     1.0,
@@ -356,6 +371,14 @@
    "riskBias": -0.3,
    "aggressionBias": -0.2,
    "style": {"enemyBoard": 1.3, "ownLife": 1.25, "lowLife": 1.2, "hand": 1.1},
+   "mistakes": {
+    "holdTooLong": 2,
+    "tradeTarget": 0.8,
+    "faceBias": 0.4,
+    "ignoreAoeRisk": 0.6,
+    "greedyMulligan": 0.7,
+    "lethalMiss": 1.2
+   },
    "warm": false,
    "bandWeights": [
     0.6,
@@ -446,6 +469,13 @@
    "riskBias": 0.4,
    "aggressionBias": 0.4,
    "style": {"enemyLife": 1.3, "aggression": 1.25, "enemyBoard": 0.85},
+   "mistakes": {
+    "faceBias": 1.6,
+    "misorder": 1.5,
+    "holdTooLong": 0.8,
+    "ignoreAoeRisk": 1.4,
+    "greedyMulligan": 1.6
+   },
    "warm": false,
    "bandWeights": [
     1.0,
@@ -584,6 +614,11 @@
    "concedeFromTurn": 8,
    "riskBias": 0.0,
    "aggressionBias": 0.0,
+   "mistakes": {
+    "holdTooLong": 0.7,
+    "misorder": 0.6,
+    "greedyMulligan": 0.6
+   },
    "warm": false,
    "bandWeights": [
     0.4,
@@ -635,6 +670,13 @@
    "concedeFromTurn": 12,
    "riskBias": 0.1,
    "aggressionBias": 0.3,
+   "mistakes": {
+    "tradeTarget": 1.4,
+    "misorder": 1.8,
+    "faceBias": 0.8,
+    "greedyMulligan": 1.3,
+    "lethalMiss": 1.3
+   },
    "warm": true,
    "bandWeights": [
     1.8,
@@ -739,6 +781,12 @@
    "riskBias": 0.2,
    "aggressionBias": -0.1,
    "style": {"hand": 1.25, "unknownCard": 1.25, "enemyBoard": 1.1},
+   "mistakes": {
+    "holdTooLong": 1.8,
+    "misorder": 0.5,
+    "faceBias": 0.5,
+    "greedyMulligan": 1.3
+   },
    "warm": true,
    "bandWeights": [
     0.8,
@@ -820,6 +868,13 @@
    "riskBias": 0.2,
    "aggressionBias": 0.3,
    "style": {"enemyLife": 1.3, "aggression": 1.25, "enemyBoard": 0.85},
+   "mistakes": {
+    "misorder": 2.5,
+    "tradeTarget": 1.2,
+    "holdTooLong": 0.4,
+    "ignoreAoeRisk": 1.3,
+    "lethalMiss": 1.3
+   },
    "warm": false,
    "bandWeights": [
     0.9,
@@ -892,6 +947,13 @@
    "concedeFromTurn": 16,
    "riskBias": 0.6,
    "aggressionBias": 0.2,
+   "mistakes": {
+    "misorder": 2,
+    "faceBias": 1.4,
+    "tradeTarget": 0.8,
+    "ignoreAoeRisk": 1.3,
+    "greedyMulligan": 1.7
+   },
    "warm": false,
    "bandWeights": [
     1.8,

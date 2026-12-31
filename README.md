@@ -32,7 +32,8 @@
 > - **Monthly ranked seasons**: ladders restart each month and pay a chest and card backs ([SEASONS.md](docs/SEASONS.md)).
 > - **A complete shop**: every hero skin, card back and coin the client shows ([SHOP.md](docs/SHOP.md)).
 > - **Every Diamond and Signature card**, earned by winning with it ([CARD-MASTERY.md](docs/CARD-MASTERY.md)).
-> - **Opponents** with play styles, better board control and a better use of The Coin.
+> - **Opponents** with play styles, better board control and a better use of The Coin. Each one makes the mistakes of its
+>   own style, and the matchmaking screen tells you who you are about to meet ([OPPONENTS.md](docs/OPPONENTS.md)).
 > - What comes next is in the [roadmap](docs/ROADMAP.md).
 
 > [!WARNING]

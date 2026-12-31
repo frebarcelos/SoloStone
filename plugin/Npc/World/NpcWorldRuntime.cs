@@ -525,7 +525,7 @@ public static class NpcWorldRuntime
     {
         var active = Active;
         if (active == null || active.Skill == null || active.Profile == null || profile == null || profile.Id != active.Profile.Id) return pilot;
-        var skill = active.Skill;
+        var skill = PlayedSkill(active);
         if (skill.Mistakes.Count == 0 && skill.Temperature <= 0) return pilot;
         var inner = pilot as IFrameSlicedGoldenPilot;
         if (inner == null) return pilot;
@@ -549,8 +549,22 @@ public static class NpcWorldRuntime
     {
         var active = Active;
         if (active == null || active.Skill == null || active.Profile == null || profile == null || profile.Id != active.Profile.Id) return null;
-        return active.Skill.Chance(MistakeKind.GreedyMulligan) > 0 ? new SkilledMulligan(plan, active.Skill, active.MatchSeed) : null;
+        var skill = PlayedSkill(active);
+        return skill.Chance(MistakeKind.GreedyMulligan) > 0 ? new SkilledMulligan(plan, skill, active.MatchSeed) : null;
     }
+
+    // Who the player is about to meet, for the Finding Opponent popup: the name, and the way they play with a line about them
+    // (a notable NPC's own bio). Nulls when this deck is not the active encounter's.
+    internal static (string Name, string Style) Introduction(string deckId)
+    {
+        var active = Active;
+        if (active?.Npc == null || active.Deck == null || active.Deck.Id != deckId) return (null, null);
+        string label = active.Personality?.Label, about = string.IsNullOrWhiteSpace(active.Npc.Bio) ? active.Personality?.Blurb : active.Npc.Bio;
+        return (active.Npc.DisplayName, string.IsNullOrWhiteSpace(label) ? null : string.IsNullOrWhiteSpace(about) ? label : label + ". " + about);
+    }
+
+    // The skill an encounter plays with: its tier's (and difficulty's) mistakes, leaning towards the ones its personality makes.
+    internal static SkillProfile PlayedSkill(NpcEncounter encounter) => encounter.Skill.Leaning(encounter.Personality?.Mistakes);
 
     // Milestone "Challengers: band" grants (IMilestoneContext.ChallengersFor): notable NPC ids of the reached band,
     // strongest first, at most ChallengersPerMilestone. Milestone ids: "floor:<league>-<n>" or "legend".

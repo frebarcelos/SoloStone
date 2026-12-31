@@ -451,6 +451,7 @@ internal static class MatchmakerSuite
             NpcWorldRuntime.Begin(plain);
             Program.Require(ReferenceEquals(NpcWorldRuntime.Active, plain), "option off keeps the encounter itself");
             NpcWorldRuntime.InferredReplyPrior = null;
+            Introduced(plain);
             NpcWorldRuntime.Begin(plain);
             Program.Require(ReferenceEquals(NpcWorldRuntime.Active, plain), "no option host keeps the encounter itself");
             NpcWorldRuntime.InferredReplyPrior = () => true;
@@ -485,6 +486,25 @@ internal static class MatchmakerSuite
                 && brain.ReplyPrior == ReplyPrior.Class, "WithReplyPrior keeps every other brain field");
         }
         finally { NpcWorldRuntime.InferredReplyPrior = null; NpcWorldRuntime.End(); }
+    }
+
+    // A live encounter plays its personality's mistakes, and the Finding Opponent popup can say who it is.
+    private static void Introduced(NpcEncounter plain)
+    {
+        var gambler = PersonalityCatalog.Parse(Program.Data("personalities-v1.json")).Find("gambler");
+        var regular = SkillCatalog.Parse(Program.Data("skills-v1.json")).Find("regular");
+        Func<string, NpcEncounter> meet = bio => new NpcEncounter(new NpcIdentity(plain.Npc.Id, plain.Npc.Version, "Pebble42", bio, bio.Length > 0,
+            plain.Npc.HomeRating, gambler.Id, plain.Npc.Taste, plain.Npc.FavoriteClasses, plain.Npc.DeckIds, null, null, plain.Npc.CardBack, regular.Id),
+            plain.Deck, regular, gambler, plain.Profile, plain.Rating, plain.MatchSeed, plain.Reason);
+        Program.Require(NpcWorldRuntime.PlayedSkill(meet("")).Chance(MistakeKind.FaceBias) > regular.Chance(MistakeKind.FaceBias),
+            "an encounter plays its personality's mistakes");
+        NpcWorldRuntime.Begin(meet(""));
+        Program.Require(NpcWorldRuntime.Introduction(plain.Deck.Id) == ("Pebble42", gambler.Label + ". " + gambler.Blurb), "name, style and what it means");
+        Program.Require(NpcWorldRuntime.Introduction("another-deck") == ((string)null, (string)null), "only the encounter's own match is introduced");
+        NpcWorldRuntime.Begin(meet("Counts your outs."));
+        Program.Require(NpcWorldRuntime.Introduction(plain.Deck.Id).Style == gambler.Label + ". Counts your outs.", "a notable NPC's own bio");
+        NpcWorldRuntime.End();
+        Program.Require(NpcWorldRuntime.Introduction(plain.Deck.Id).Name == null, "nobody to introduce");
     }
 
     private static void Runtime()

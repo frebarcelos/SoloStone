@@ -129,7 +129,7 @@ public sealed class NpcDifficultyLevel
         if (IsHard) return skill;
         var boost = BoostAt(position);
         var kinds = new[] { MistakeKind.TradeTarget, MistakeKind.FaceBias, MistakeKind.HoldTooLong, MistakeKind.IgnoreAoeRisk,
-            MistakeKind.GreedyMulligan, MistakeKind.LethalMiss };
+            MistakeKind.GreedyMulligan, MistakeKind.LethalMiss, MistakeKind.Misorder };
         var mistakes = new List<MistakeRule>();
         foreach (var kind in kinds)
         {
@@ -144,7 +144,7 @@ public sealed class NpcDifficultyLevel
             int minLethal = Math.Max(SkillCatalog.MinMissableLethalActions, model?.MinLethalActions ?? 0);
             mistakes.Add(new MistakeRule(kind, chance, loss, kind == MistakeKind.LethalMiss ? minLethal : 0));
         }
-        // Misorder and any future kind the tier carries stay as they are.
+        // Any future kind the tier carries stays as it is.
         mistakes.AddRange(skill.Mistakes.Where(m => !kinds.Contains(m.Kind)));
         var b = skill.Budget;
         int plan = Math.Max(Math.Min(b.PlanNodes, MinPlanNodes), (int)Math.Round(b.PlanNodes * boost.BudgetScale));

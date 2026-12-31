@@ -556,6 +556,8 @@ public sealed class NativeMatch
         matchRecorder = new MatchRecorder(line => BotTrace?.Invoke(line));
     }
 
+    internal string OpponentDeckId => opponentDeck?.Id;
+
     public NativeMatch(Action<int, IProtoBuf> send, string playerDeck, string opponentDeck, int seed, int startingStars = 0,
         IEnumerable<LocalDeckCard> cardEntries = null) : this(send)
     {

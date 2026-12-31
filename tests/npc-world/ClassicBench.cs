@@ -31,7 +31,8 @@ internal static class ClassicBench
 
     // Optional brains file: a JSON object of named brains, each shaped like a skill tier's `budget.brain`. A schedule row's
     // optional sixth and seventh fields name the brain of the first and second seat; `base` (or no field) is the tier's own,
-    // and `-<fix>[~<fix>...]` is the tier's own with those AI fixes off.
+    // and `-<fix>[~<fix>...]` is the tier's own with those AI fixes off. `@<personality>` is the tier's own brain with the
+    // mistakes that personality leans to (SkillProfile.Leaning), as a live encounter plays.
     private static Dictionary<string, BrainOptions> Brains(string path)
     {
         var brains = new Dictionary<string, BrainOptions>(StringComparer.Ordinal);
@@ -64,6 +65,7 @@ internal static class ClassicBench
             .Concat(starters).ToArray();
         var krakenPopulation = decks.Values.Where(d => d.IsKraken).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
             .Concat(LocalDecks.KrakenStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds))).ToArray();
+        var personalities = PersonalityCatalog.Parse(Program.Data("personalities-v1.json"));
         var tiers = SkillCatalog.Parse(Program.Data("skills-v1.json")).Tiers.ToDictionary(s => s.Id);
         using (var trace = new StreamWriter(log + ".actions"))
         using (var output = new StreamWriter(log)) {
@@ -73,6 +75,7 @@ internal static class ClassicBench
                 int turn = 0, moves = 0, fallbacks = 0;
                 var diagnostics = new List<string>();
                 string result;
+                SkilledPilot[] seatPilots = null;
                 try {
                     var pair = new[] { decks[fields[1]], decks[fields[2]] };
                     int seed = int.Parse(fields[3]);
@@ -88,17 +91,20 @@ internal static class ClassicBench
                         SkipMulligan = false, History = true, Logging = false, EnableCorpses = false,
                         ClassicEra = kraken ? ClassicEra.Kraken : tgt ? ClassicEra.GrandTournament : ClassicEra.Launch });
                     var plans = pair.Select(AutoDeckPlan.Derive).ToArray();
-                    var seatBrains = new[] { fields.Length > 5 ? fields[5] : "base", fields.Length > 6 ? fields[6] : "base" };
+                    var seatBrains = new[] { 5, 6 }.Select(n => fields.Length > n && fields[n].Length > 0 ? fields[n] : "base").ToArray();
                     // A seat brain `-<fix>[~<fix>...]` plays the tier's own brain with those AI fixes switched off.
                     var profiles = pair.Select((d, i) => new NpcProfile(d.Id, 1, d.Name, d.Id, null, 0, NpcCatalog.All[0].Personality,
-                        seatBrains[i] == "base" || seatBrains[i].StartsWith("-", StringComparison.Ordinal) ? skill.Budget
+                        seatBrains[i] == "base" || seatBrains[i][0] == '-' || seatBrains[i][0] == '@' ? skill.Budget
                             : skill.Budget.WithBrain(brains[seatBrains[i]]), d.EffectivePlanId,
                         fixes: new AiFixes(seatBrains[i].StartsWith("-", StringComparison.Ordinal) ? seatBrains[i].Substring(1).Split('~') : null)
                             .ForSoftmax(skill.Temperature))).ToArray();
                     // SkilledPilot.Wrap takes the budget from the skill, so a seat's brain rides on its own copy of the tier.
                     var seatSkills = profiles.Select(p => p.Budget == skill.Budget ? skill : new SkillProfile(skill.Id, skill.Tier, skill.RatingMin,
-                        skill.RatingMax, p.Budget, skill.Temperature, skill.TopN, skill.ReplyBlendScale, skill.Mistakes, skill.SoftmaxMaxValueLoss)).ToArray();
+                        skill.RatingMax, p.Budget, skill.Temperature, skill.TopN, skill.ReplyBlendScale, skill.Mistakes, skill.SoftmaxMaxValueLoss))
+                        .Select((s, i) => seatBrains[i][0] != '@' ? s : s.Leaning((personalities.Find(seatBrains[i].Substring(1))
+                            ?? throw new InvalidDataException("unknown personality " + seatBrains[i])).Mistakes)).ToArray();
                     var pilots = profiles.Select((p, i) => SkilledPilot.Wrap(p, seatSkills[i], seed, plans[i])).ToArray();
+                    seatPilots = pilots;
                     var indices = new int[2];
                     game.StartGame();
                     var seats = new[] { game.Player1, game.Player2 };
@@ -141,6 +147,12 @@ internal static class ClassicBench
                     result = game.State != State.COMPLETE ? "unfinished" : seats[0].PlayState == PlayState.WON ? "P1"
                         : seats[1].PlayState == PlayState.WON ? "P2" : "tie";
                 } catch (Exception ex) { result = "error"; diagnostics.Add(ex.ToString()); }
+                // What each seat got wrong: typed mistakes by kind, then softmax deviations.
+                if (seatPilots != null)
+                    for (int i = 0; i < 2; i++)
+                        trace.WriteLine(fields[0] + "\tmistakes\t" + (i + 1) + "\t" + (fields.Length > 5 + i ? fields[5 + i] : "base") + "\t"
+                            + string.Join(" ", seatPilots[i].MistakeCounts.Where(p => p.Value > 0).Select(p => p.Key + "=" + p.Value))
+                            + " softmax=" + seatPilots[i].SoftmaxDeviations);
                 output.WriteLine(line + "\t" + result + "\t" + turn + "\t" + moves + "\t" + fallbacks + "\t" +
                     string.Join("; ", diagnostics).Replace('\n', ' ').Replace('\r', ' ').Replace('\t', ' '));
                 trace.Flush();

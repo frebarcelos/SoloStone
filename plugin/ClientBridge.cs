@@ -869,7 +869,11 @@ internal static partial class ClientBridge
             : match.IsWild ? PegasusShared.FormatType.FT_WILD : PegasusShared.FormatType.FT_STANDARD);
         // An encounter may name a mission (e.g. 2663, Dungeon Run): the client then builds that mission's game entity.
         Set(manager, "m_nextMissionId", match.ActiveEncounter?.MissionId ?? 0);
-        if (nativeMatchmaking) NativeMatchmaking.Begin(match.IsClassic);
+        if (nativeMatchmaking)
+        {
+            var (opponent, style) = NpcWorldRuntime.Introduction(match.OpponentDeckId);
+            NativeMatchmaking.Begin(match.IsClassic, opponent, style);
+        }
         var transition = new JobDefinition("Offline.StageGame", StageGame(), Array.Empty<IJobDependency>());
         if (SplashScreen.Get() != null)
             Processor.QueueJob("Offline.HideSplash", SplashScreen.Get().Hide(transition), Array.Empty<IJobDependency>());

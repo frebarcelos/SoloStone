@@ -49,6 +49,24 @@ public sealed class SkillProfile
     public bool PersonalityStyle { get; internal set; }
     public double Chance(MistakeKind kind) => Mistakes.Where(m => m.Kind == kind).Select(m => m.Chance).DefaultIfEmpty(0).Max();
     public MistakeRule Rule(MistakeKind kind) => Mistakes.Where(m => m.Kind == kind).OrderByDescending(m => m.Chance).FirstOrDefault();
+    // The kinds rolled per decision; Leaning keeps their summed chance, so a personality changes which mistakes an NPC
+    // makes and hardly how many.
+    internal static readonly MistakeKind[] TurnKinds = { MistakeKind.TradeTarget, MistakeKind.FaceBias, MistakeKind.HoldTooLong, MistakeKind.Misorder };
+    public const double MaxLeanedChance = 0.6;
+    // This skill with each mistake chance weighted by a personality (PersonalityArchetype.Mistakes). Mistakes the tier does
+    // not make stay unmade, and every maxValueLoss stays as it is.
+    public SkillProfile Leaning(IReadOnlyDictionary<MistakeKind, double> weights)
+    {
+        if (weights == null || weights.Count == 0 || Mistakes.Count == 0) return this;
+        Func<MistakeRule, double> weighted = m => m.Chance * (weights.TryGetValue(m.Kind, out double w) ? w : 1);
+        var turn = Mistakes.Where(m => TurnKinds.Contains(m.Kind)).ToList();
+        double after = turn.Sum(weighted), keep = after > 0 ? turn.Sum(m => m.Chance) / after : 1;
+        return new SkillProfile(Id, Tier, RatingMin, RatingMax, Budget, Temperature, TopN, ReplyBlendScale,
+            // A chance already above the cap (Easy) is never lowered by it.
+            Mistakes.Select(m => new MistakeRule(m.Kind, Math.Min(Math.Max(MaxLeanedChance, m.Chance),
+                weighted(m) * (TurnKinds.Contains(m.Kind) ? keep : 1)), m.MaxValueLoss, m.MinLethalActions)),
+            SoftmaxMaxValueLoss) { PersonalityStyle = PersonalityStyle };
+    }
     // Elite: no mistakes and no noise, so SkilledPilot returns the search's own choice unchanged.
     public bool IsPerfect => Temperature <= 0 && Mistakes.All(m => m.Chance <= 0);
 }

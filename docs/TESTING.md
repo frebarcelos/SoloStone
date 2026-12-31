@@ -104,6 +104,8 @@ card IDs in ordinal order as two tab-separated fields. Keep these client-derived
 Two optional fields, sixth and seventh, choose the brain of each seat. `base` or an empty field keeps the
 skill's brain. A name selects a brain from the JSON file given with `--brains <file>`. `-<fix>[~<fix>...]`
 keeps the skill's brain with those AI fixes turned off, so a fix can be measured against the AI without it.
+`@<personality>` keeps the skill's brain and gives the seat the mistakes that personality leans to
+(`data/npc/personalities-v1.json`), as in a live match.
 
 The output appends winner, half-turns, actions, driver fallbacks and diagnostics to each schedule row.
 The adjacent `.actions` file records individual moves. Each move also records:
@@ -112,6 +114,8 @@ The adjacent `.actions` file records individual moves. Each move also records:
 - the type of the source card;
 - the player's hand size and how many cards they could play;
 - `burn` for a spell that can hit the enemy hero, or `buff` for a pure buff spell.
+
+After each game, one `mistakes` line per seat counts the mistakes it made by kind, then its softmax deviations.
 
 To audit passes on selected games, use
 `--classic-bench-audit` with a separate output path. It searches for lethal before each end turn

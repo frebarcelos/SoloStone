@@ -48,6 +48,11 @@ public sealed class PersonalityArchetype
     // AI-leap research: optional evaluation style (BrainOptions scale multipliers, personalities JSON `style`). Applied only
     // on skill tiers with personalityStyle=true (NpcEncounterProfiles.Build); empty = no style.
     public IReadOnlyDictionary<string, double> Style { get; internal set; } = new Dictionary<string, double>();
+    // Weights on the skill tier's mistake chances (personalities JSON `mistakes`, SkillProfile.Leaning): which mistakes this
+    // archetype is prone to. A kind left out weighs 1.
+    public IReadOnlyDictionary<MistakeKind, double> Mistakes { get; internal set; } = new Dictionary<MistakeKind, double>();
+    // One or two sentences a player may read before the match.
+    public string Blurb { get; internal set; } = "";
     public const int BandCount = 6;
     public double BandWeight(LadderBand band) => BandWeights[(int)band];
     public double AffinityFor(DeckTaste taste) { double value; return TasteAffinity.TryGetValue(taste, out value) ? value : 1; }
@@ -63,6 +68,7 @@ public sealed class PersonalityCatalog
 {
     public const string ResourceName = "SoloStone.Npc.personalities-v1.json";
     public const int MaxMocksPerMatch = 2;
+    public const double MinMistakeWeight = 0.25, MaxMistakeWeight = 3;
     // NPC profiles choose the default slots. NativeMatch replaces Wow when Gullible Guard unlocks Sorry.
     public static readonly IReadOnlyList<string> BotEmotes = Array.AsReadOnly(new[] { "Greetings", "WellPlayed", "Thanks", "Wow", "Oops", "Threaten" });
     // Emotes a human may send (ReplyToHumanEmote detail).
@@ -140,10 +146,20 @@ public sealed class PersonalityCatalog
                     style[key] = v;
                 }
             }
+            var mistakes = new Dictionary<MistakeKind, double>();
+            if (row.ContainsKey("mistakes") && row["mistakes"] != null) {
+                var weights = NpcWorldJson.Object(row["mistakes"]);
+                foreach (var key in weights.Keys.ToArray()) {
+                    double w = NpcWorldJson.Number(weights, key);
+                    if (!(w >= MinMistakeWeight && w <= MaxMistakeWeight))
+                        throw new InvalidDataException("mistakes weights must be " + MinMistakeWeight + " to " + MaxMistakeWeight + ": " + id);
+                    mistakes[NpcDeckLibrary.ParseEnum<MistakeKind>(key)] = w;
+                }
+            }
             archetypes.Add(new PersonalityArchetype(id, NpcWorldJson.Text(row, "label"), preMin, preMax, actMin, actMax,
                 beta, concede, NpcWorldJson.Integer(row, "concedeFromTurn"), risk, aggression, warm,
                 new EmoteProfile(NpcWorldJson.Integer(emotes, "budget"), NpcWorldJson.Number(emotes, "gapSeconds"), rules),
-                bands, tastes) { Style = style });
+                bands, tastes) { Style = style, Mistakes = mistakes, Blurb = NpcWorldJson.Text(row, "blurb", false) ?? "" });
         }
         return new PersonalityCatalog(NpcWorldJson.Integer(top, "version"), archetypes);
     }

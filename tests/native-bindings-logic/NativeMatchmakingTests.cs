@@ -43,11 +43,13 @@ internal static class MatchmakingTests
         SceneMgr.Get().FirePreLoad(SceneMgr.Mode.DRAFT);
         Check(GameMgr.Get().LoadCalls == 2, "existing preloaded popup is reused on DRAFT");
         Time.realtimeSinceStartup = 10;
-        Call("Begin", true);
+        Call("Begin", true, "Pebble42", "Showboat. Every big turn is a highlight reel.");
         var popup = (MatchingPopupDisplay)GameMgr.Get().GetTransitionPopup();
         Call("ShowClassicTrim", popup);
         Check(popup.m_classicPewter.activeSelf && !popup.m_wildVines.activeSelf, "Classic queue shows pewter trim");
         Check(GameMgr.Get().LoadCalls == 2, "Begin shows the popup preloaded at scene load");
+        Check(popup.Worthy.Text == "Pebble42" && popup.m_tipOfTheDay.Text == "Showboat. Every big turn is a highlight reel.",
+            "the wheel stops on the opponent's name and the tip names the style");
         var cancel = popup.m_cancelButton;
         Check(Visible && popup.Shows == 1, "show native prefab once, suppress fallback overlay");
         // Retail disabled look: the button object stays drawn, flipped face down onto its charcoal back plate, no input.
@@ -81,8 +83,10 @@ internal static class MatchmakingTests
 
         cancel.gameObject.SetActive(false); cancel.SetEnabled(true); cancel.Flip(true, true);
         Time.realtimeSinceStartup = 20;
-        Call("Begin", false);
+        Call("Begin", false, null, null);
         Check(cancel.gameObject.activeSelf && !cancel.IsEnabled() && cancel.FaceDown, "Begin restores the disabled face-down plate");
+        Check(popup.Worthy.Text == MatchingPopupDisplay.RetailName && popup.m_tipOfTheDay.Text == MatchingPopupDisplay.RetailTip,
+            "without a named opponent the client's own texts return");
         Time.realtimeSinceStartup = 29;
         Call("Update");
         Check(popup.IsShown(), "slow scene remains covered past minimum");
@@ -97,21 +101,28 @@ internal static class MatchmakingTests
         Call("Update");
 
         Time.realtimeSinceStartup = 40;
-        Call("Begin", false);
+        Call("Begin", false, null, null);
         Time.realtimeSinceStartup = 85;
         Call("Update");
         Check(!Visible && popup.Destroyed && log.Warnings.Any(line => line.Contains("timed out")),
             "watchdog releases native blocker and logs fallback without cancelling pending match");
         Check(GameMgr.Get().QueueCalls == 0, "presentation never calls network queue or cancellation");
+        // A client whose popup lost the name text still queues.
+        Time.realtimeSinceStartup = 90;
+        MatchingPopupDisplay.LoseName = true;
+        Call("Begin", false, "Pebble42", "Showboat");
+        MatchingPopupDisplay.LoseName = false;
+        Check(Visible && log.Warnings.Any(line => line.Contains("name text not found")), "a missing name text never costs the popup");
+        Call("Abort");
         GameMgr.Get().FailShow = true;
-        Call("Begin", false);
+        Call("Begin", false, null, null);
         Check(!Visible && log.Warnings.Any(line => line.Contains("fallback")), "prefab failure keeps old overlay");
         GameMgr.Get().FailShow = false;
         // Popup gone (destroyed by the fallback above) and no scene event since: Begin loads it just in time.
         Check(GameMgr.Get().GetTransitionPopup() == null, "fallback destroyed the popup");
         int loads = GameMgr.Get().LoadCalls;
         Time.realtimeSinceStartup = 100;
-        Call("Begin", false);
+        Call("Begin", false, null, null);
         var staging = (MatchingPopupDisplay)GameMgr.Get().GetTransitionPopup();
         Check(Visible && GameMgr.Get().LoadCalls == loads + 1 && staging.Shows == 1,
             "missed preload loads the prefab before Show");
@@ -122,13 +133,13 @@ internal static class MatchmakingTests
         Call("Abort");
         GameMgr.Get().FailLoad = true;
         int shows = GameMgr.Get().ShowCalls;
-        Call("Begin", false);
+        Call("Begin", false, null, null);
         Check(!Visible && GameMgr.Get().ShowCalls == shows && log.Warnings.Any(line => line.Contains("preload failed")),
             "prefab that cannot load uses fallback without calling Show");
         GameMgr.Get().FailLoad = false;
         Harmony.FailPatch = true;
         Call("Initialize", new Harmony(), log);
-        Call("Begin", false);
+        Call("Begin", false, null, null);
         Check(!Visible, "missing hooks use fallback rather than unsafe native Cancel");
         Harmony.FailPatch = false;
         // Hooked while the Arena screen is already up (a late boot straight into DRAFT): preload at registration.
@@ -158,6 +169,7 @@ internal sealed class Harmony
 internal sealed class HarmonyMethod { internal HarmonyMethod(Type type, string name) { } }
 internal static class AccessTools
 {
+    internal static PropertyInfo Property(Type type, string name) => type.GetProperty(name);
     internal static FieldInfo Field(Type type, string name) => type.GetField(name);
     internal static MethodInfo Method(Type type, string name, Type[] args = null) => args == null
         ? type.GetMethod(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
@@ -176,6 +188,8 @@ internal sealed class GameObject
     internal Action OnDestroy;
     internal void SetActive(bool active) => activeSelf = active;
 }
+internal sealed class UberText { public string name = ""; public string Text { get; set; } }
+internal static class GameTypes { internal static Type ByName(string name) => name == "UberText" ? typeof(UberText) : null; }
 internal static class UnityEngine
 {
     internal static class Object { internal static void Destroy(GameObject value) => value.OnDestroy?.Invoke(); }
@@ -202,9 +216,14 @@ internal class MatchingPopupDisplay : TransitionPopup
     public GameObject m_classicPewter = new(), m_wildVines = new() { activeSelf = true };
     public int Shows;
     public bool Destroyed;
+    internal const string RetailName = "Worthy Opponent", RetailTip = "Tip of the day";
+    internal static bool LoseName;
+    internal readonly UberText Worthy = new() { name = "NAME_PerfectOpponent" };
+    public UberText[] GetComponentsInChildren(Type type, bool inactive) => LoseName ? new UberText[0] : new[] { new UberText { name = "NAME_1" }, Worthy };
+    public UberText m_tipOfTheDay = new();
     public MatchingPopupDisplay() { gameObject.OnDestroy = () => { Destroyed = true; Shown = false; }; }
     private void ShowPopup() { }
-    public void Show() { Shows++; Shown = true; gameObject.SetActive(true); }
+    public void Show() { Worthy.Text = RetailName; m_tipOfTheDay.Text = RetailTip; Shows++; Shown = true; gameObject.SetActive(true); }
     public void Hide() => Shown = false;
     private bool OnNavigateBack() => false;
     protected void OnCancelButtonReleased(UIEvent e) { }
