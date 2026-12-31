@@ -205,8 +205,11 @@ internal static class RetailEngineStabilityProof
         Core2026Proof.Check(mapped[0].Id == "EDR_525A" && mapped[1].Id == "EDR_525B",
             "reprint of a mapped base resolves on the base mapping");
         // The default path for an unmapped plain parent is unchanged.
-        Card[] plain = ChooseOneOptions.Resolve(Cards.FromId("EX1_160"));
-        Core2026Proof.Check(plain[0].Id == "EX1_160a" && plain[1].Id == "EX1_160b", "unmapped plain parent keeps direct option IDs");
+        Card[] plain = ChooseOneOptions.Resolve(Cards.FromId("EX1_155"));
+        Core2026Proof.Check(plain[0].Id == "EX1_155a" && plain[1].Id == "EX1_155b", "unmapped plain parent keeps direct option IDs");
+        // Power of the Wild prints option b first, and the choice follows the text.
+        Card[] printed = ChooseOneOptions.Resolve(Cards.FromId("EX1_160"));
+        Core2026Proof.Check(printed[0].Id == "EX1_160b" && printed[1].Id == "EX1_160a", "options follow the printed order");
     }
 
     private static void LocationSurvivesAoeDamageList()
