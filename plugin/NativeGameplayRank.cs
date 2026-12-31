@@ -74,11 +74,8 @@ internal static class NativeGameplayRank
             var medal = LadderRules.Medal(position, league.ID, league.Ranks.Select(row => new LadderRankRow {
                 StarLevel = row.StarLevel, Stars = row.Stars, Legend = row.StarLevel == top
             }), arrivedByWin, GrindTiers.Find(pending.GrindTier).Ladder);   // the match's stamp, not a later pace change
-            // Season counters read this season's matches only; the lifetime ledger stays for the NPC field.
-            var seasonRanked = profile.SeasonRankedHistory(formatName);
-            if (__instance.GetSide() == Player.Side.FRIENDLY) wins = seasonRanked.Count(m => m.Result == "Won");
-            var packet = NativeUIProbe.ProjectMedal(medal, rating, seasonRanked.Count, wins, playerLegendRating,
-                format: format, lifetimeGames: ranked.Count, playerRank: profile.CurrentLegendNumber(formatName));
+            var packet = NativeUIProbe.ProjectMedal(medal, rating, ranked.Count, wins, playerLegendRating, format: format,
+                playerRank: profile.CurrentLegendNumber(formatName));
             if (!NativeUIProbe.CompleteGameplayMedal(medal, packet, format)) return;
             var translated = new MedalInfoTranslator(packet);
             var current = translated.GetCurrentMedal(format);

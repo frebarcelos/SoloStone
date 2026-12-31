@@ -98,49 +98,7 @@ public static class FairPackRules
             && !rarities.Contains(Rarity.LEGENDARY)) Guarantee(rarities, Rarity.LEGENDARY);
         if (before.PacksSinceEpic == 9 && !rarities.Contains(Rarity.EPIC)) Guarantee(rarities, Rarity.EPIC);
 
-        var result = DrawCards(pool, rarities, acquired, ref rng);
-        var after = before.Copy();
-        after.PacksOpened++;
-        bool legendary = rarities.Contains(Rarity.LEGENDARY), epic = rarities.Contains(Rarity.EPIC);
-        after.PacksSinceLegendary = legendary ? 0 : before.PacksSinceLegendary + 1;
-        after.PacksSinceEpic = epic ? 0 : before.PacksSinceEpic + 1;
-        after.FirstLegendaryReceived |= legendary;
-        var premiums = new List<int>(5);
-        var quality = new PackRandom(packSeed, packSequence, packType + ":quality-v2");
-        for (int slot = 0; slot < result.Count; slot++) {
-            int premium = 0;
-            if (ruleVersion >= 2) {
-                int roll = quality.Below(WeightTotal);
-                int golden = rarities[slot] == Rarity.COMMON ? GoldenCommonWeight : rarities[slot] == Rarity.RARE ? GoldenRareWeight
-                    : rarities[slot] == Rarity.EPIC ? GoldenEpicWeight : GoldenLegendaryWeight;
-                int signature = rarities[slot] == Rarity.LEGENDARY && LocalCardPremium.HasPackSignature(result[slot]) ? SignatureWeight : 0;
-                if (roll < signature) premium = 3;
-                else if (roll < signature + (long)(WeightTotal - signature) * golden / WeightTotal) premium = 1;
-            }
-            premiums.Add(premium);
-        }
-        return new FairPackDraw { CardIds = result, Premiums = premiums, After = after };
-    }
-
-    private static void Guarantee(Rarity[] rarities, Rarity rarity)
-    {
-        // Replace a low rarity first; if all five are the other high rarity, four still survive.
-        int slot = Array.FindIndex(rarities, r => r == Rarity.COMMON || r == Rarity.RARE);
-        rarities[slot < 0 ? 0 : slot] = rarity;
-    }
-
-    // Season rewards use the same lifetime duplicate protection, with their own seed stream.
-    internal static List<string> SeasonCards(string type, ulong seed, int season, int rares, int epics, Func<string, int> acquired)
-    {
-        if (rares == 0 && epics == 0) return new List<string>();
-        var rng = new PackRandom(seed, season, type + ":season");
-        var rarities = Enumerable.Repeat(Rarity.RARE, rares).Concat(Enumerable.Repeat(Rarity.EPIC, epics)).ToArray();
-        return DrawCards(GetPool(type, RuleVersion), rarities, acquired, ref rng);
-    }
-
-    private static List<string> DrawCards(Pool pool, Rarity[] rarities, Func<string, int> acquired, ref PackRandom rng)
-    {
-        var result = new List<string>(rarities.Length);
+        var result = new List<string>(5);
         var candidates = new string[pool.MaxRarityCount];
         for (int slot = 0; slot < rarities.Length; slot++)
         {
@@ -169,7 +127,34 @@ public static class FairPackRules
             }
             result.Add(candidates[rng.Below(count)]);
         }
-        return result;
+        var after = before.Copy();
+        after.PacksOpened++;
+        bool legendary = rarities.Contains(Rarity.LEGENDARY), epic = rarities.Contains(Rarity.EPIC);
+        after.PacksSinceLegendary = legendary ? 0 : before.PacksSinceLegendary + 1;
+        after.PacksSinceEpic = epic ? 0 : before.PacksSinceEpic + 1;
+        after.FirstLegendaryReceived |= legendary;
+        var premiums = new List<int>(5);
+        var quality = new PackRandom(packSeed, packSequence, packType + ":quality-v2");
+        for (int slot = 0; slot < result.Count; slot++) {
+            int premium = 0;
+            if (ruleVersion >= 2) {
+                int roll = quality.Below(WeightTotal);
+                int golden = rarities[slot] == Rarity.COMMON ? GoldenCommonWeight : rarities[slot] == Rarity.RARE ? GoldenRareWeight
+                    : rarities[slot] == Rarity.EPIC ? GoldenEpicWeight : GoldenLegendaryWeight;
+                int signature = rarities[slot] == Rarity.LEGENDARY && LocalCardPremium.HasPackSignature(result[slot]) ? SignatureWeight : 0;
+                if (roll < signature) premium = 3;
+                else if (roll < signature + (long)(WeightTotal - signature) * golden / WeightTotal) premium = 1;
+            }
+            premiums.Add(premium);
+        }
+        return new FairPackDraw { CardIds = result, Premiums = premiums, After = after };
+    }
+
+    private static void Guarantee(Rarity[] rarities, Rarity rarity)
+    {
+        // Replace a low rarity first; if all five are the other high rarity, four still survive.
+        int slot = Array.FindIndex(rarities, r => r == Rarity.COMMON || r == Rarity.RARE);
+        rarities[slot < 0 ? 0 : slot] = rarity;
     }
 
     private static Pool GetPool(string packType, int version, int poolVersion = 0) => Catalogue.Value.GetPool(packType, version, poolVersion);

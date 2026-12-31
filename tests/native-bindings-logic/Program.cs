@@ -9,7 +9,6 @@ if (gameplayRankOnly) { NativeGameplayRankBoundary.GameplayRankBindingTests.Run(
 string root = RepoRoot.Find("plugin/NativeFormatLock.cs") ?? throw new InvalidOperationException("repository root not found (plugin/NativeFormatLock.cs)");
 NativeGameplayRankBoundary.GameplayRankBindingTests.Run();
 NativeMatchmakingBoundary.MatchmakingTests.Run();
-CashInRankBoundary.CashInRankTests.Run();
 NativeCrafting.RunBatchTests();
 NativeCrafting.RunHookTests();
 NativeStringsTests.Run();

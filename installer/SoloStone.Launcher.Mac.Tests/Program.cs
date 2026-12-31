@@ -668,15 +668,7 @@ static class Program
         Check(InstallRecord.Load(r.Root).ReleaseVersion == "0.7.0", "a refused schema change keeps the record");
 
         string profile = Path.Combine(saves, "profile.xml");
-        string reset = File.ReadAllText(profile).Replace("<Version>23</Version>", "<Version>24</Version>")
-            .Replace("</LocalProfileData>", "<StandardSeason>2</StandardSeason></LocalProfileData>");
-        File.WriteAllText(profile, reset);
-        string beforeSeasons = BundleDir(Path.Combine(temp, "bundle-v23"), "0.8.0", "payload-v23", 23);
-        Check(Saves.Scan(saves).MaxVersion == 24 && MacInstaller.SyncBundledPayloadIfNeeded(r.Root, beforeSeasons, saves) == null
-            && File.ReadAllText(profile) == reset && File.ReadAllText(Path.Combine(r.Client, plugin)) == "payload-0.7",
-            "a V23 bundle cannot replace the payload over a V24 season reset");
-
-        string chapters = reset.Replace("<Version>24</Version>", "<Version>25</Version>")
+        string chapters = File.ReadAllText(profile).Replace("<Version>23</Version>", "<Version>25</Version>")
             .Replace("</LocalProfileData>", "<Runs><LocalRunSlot><Run><ChapterId>first</ChapterId></Run></LocalRunSlot></Runs></LocalProfileData>");
         File.WriteAllText(profile, chapters);
         string beforeChapters = BundleDir(Path.Combine(temp, "bundle-v24"), "0.8.0", "payload-v24", 24);

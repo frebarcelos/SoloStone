@@ -1159,25 +1159,21 @@ internal static partial class NativeUIProbe
         LadderPosition ladder = Profile.Ladder;
         var league = ResolveMedalLeague(ladder, out LadderMedal projected, LocalProfile.StandardFormat);
         var ranked = Profile.RankedHistory;
-        // Season counts read this season's matches only (a cash-in restarts them at zero); the lifetime ledger stays
-        // for the NPC field's Legend numbering.
-        var seasonRanked = Profile.SeasonRankedHistory(LocalProfile.StandardFormat);
-        var medal = ProjectMedal(projected, ladder.Rating, seasonRanked.Count, seasonRanked.Count(m => m.Result == "Won"),
-            format: FormatType.FT_STANDARD, lifetimeGames: ranked.Count, playerRank: Profile.CurrentLegendNumber(LocalProfile.StandardFormat));
+        var medal = ProjectMedal(projected, ladder.Rating, ranked.Count, ranked.Count(m => m.Result == "Won"), format: FormatType.FT_STANDARD,
+            playerRank: Profile.CurrentLegendNumber(LocalProfile.StandardFormat));
         if (LocalDecks.WildEnabled)
         {
             var wildLadder = Profile.WildLadder;
             ResolveMedalLeague(wildLadder, out var wildNumbers, LocalProfile.WildFormat);
             var wildHistory = Profile.WildRankedHistory;
-            var wildSeason = Profile.SeasonRankedHistory(LocalProfile.WildFormat);
-            var wildPacket = ProjectMedal(wildNumbers, wildLadder.Rating, wildSeason.Count,
-                wildSeason.Count(m => m.Result == "Won"), format: FormatType.FT_WILD, lifetimeGames: wildHistory.Count, playerRank: Profile.WildLegendNumber);
+            var wildPacket = ProjectMedal(wildNumbers, wildLadder.Rating, wildHistory.Count,
+                wildHistory.Count(m => m.Result == "Won"), format: FormatType.FT_WILD, playerRank: Profile.WildLegendNumber);
             medal.MedalData[FormatType.FT_WILD] = wildPacket.MedalData[FormatType.FT_WILD];
         }
         else
         {
-            var wildFallback = ProjectMedal(projected, ladder.Rating, seasonRanked.Count, seasonRanked.Count(m => m.Result == "Won"),
-                format: FormatType.FT_WILD, lifetimeGames: ranked.Count, playerRank: Profile.CurrentLegendNumber(LocalProfile.StandardFormat));
+            var wildFallback = ProjectMedal(projected, ladder.Rating, ranked.Count, ranked.Count(m => m.Result == "Won"), format: FormatType.FT_WILD,
+                playerRank: Profile.CurrentLegendNumber(LocalProfile.StandardFormat));
             medal.MedalData[FormatType.FT_WILD] = wildFallback.MedalData[FormatType.FT_WILD];
         }
         if (LocalDecks.ClassicStarters.Count != 0)
@@ -1185,9 +1181,8 @@ internal static partial class NativeUIProbe
             var classicLadder = Profile.ClassicLadder;
             ResolveMedalLeague(classicLadder, out var classicNumbers, LocalProfile.ClassicFormat);
             var classicHistory = Profile.ClassicRankedHistory;
-            var classicSeason = Profile.SeasonRankedHistory(LocalProfile.ClassicFormat);
-            var classicPacket = ProjectMedal(classicNumbers, classicLadder.Rating, classicSeason.Count,
-                classicSeason.Count(m => m.Result == "Won"), format: FormatType.FT_CLASSIC, lifetimeGames: classicHistory.Count, playerRank: Profile.ClassicLegendNumber);
+            var classicPacket = ProjectMedal(classicNumbers, classicLadder.Rating, classicHistory.Count,
+                classicHistory.Count(m => m.Result == "Won"), format: FormatType.FT_CLASSIC, playerRank: Profile.ClassicLegendNumber);
             medal.MedalData.Add(FormatType.FT_CLASSIC, classicPacket.MedalData[FormatType.FT_CLASSIC]);
         }
         var translated = new MedalInfoTranslator(medal);
@@ -1202,16 +1197,13 @@ internal static partial class NativeUIProbe
 
     // playerLegendRating: set only for an NPC opponent's medal while the player is in Legend; the NPC is then numbered with the
     // player counted beside it (NpcLegendField.OpponentLegendNumber), so the two never share a number.
-    // lifetimeGames: the lifetime ranked count for the NPC field's Legend numbering (defaults to seasonGames); the
-    // packet's SeasonGames/SeasonWins are the caller's season-scoped counts.
     // playerRank is the settled friendly rank. For an opponent packet it keeps the displayed numbers distinct.
     internal static NetCache.NetCacheMedalInfo ProjectMedal(LadderMedal numbers, double? rating, int seasonGames, int seasonWins,
-        double? playerLegendRating = null, bool classic = false, FormatType? format = null, int? lifetimeGames = null, int? playerRank = null)
+        double? playerLegendRating = null, bool classic = false, FormatType? format = null, int? playerRank = null)
     {
-        int lifetime = lifetimeGames ?? seasonGames;
         int? legendRank = !numbers.IsLegend || !rating.HasValue ? null
-            : playerLegendRating.HasValue ? NpcWorldRuntime.OpponentLegendNumber(rating.Value, lifetime, playerLegendRating)
-            : playerRank ?? NpcWorldRuntime.LegendNumber(rating.Value, lifetime);
+            : playerLegendRating.HasValue ? NpcWorldRuntime.OpponentLegendNumber(rating.Value, seasonGames, playerLegendRating)
+            : playerRank ?? NpcWorldRuntime.LegendNumber(rating.Value, seasonGames);
         if (playerLegendRating.HasValue && playerRank.HasValue && legendRank == playerRank)
             legendRank = playerRank + 1;
         var medal = new NetCache.NetCacheMedalInfo();
