@@ -90,9 +90,9 @@ internal static partial class Program
         Check(LocalDecks.IsLegalClassicTgtCard("LOE_011") && !LocalDecks.IsLegalClassicTgtCard("OG_280")
             && !LocalDecks.IsLegalClassicTgtCard("CS2_120"),
             "era legality: The League of Explorers, nothing after it, no Core printings");
-        var unadmitted = LocalDecks.ClassicTgtExpansionCards.Value.Where(c => !LocalDecks.IsAdmittedWildCard(c.Id)).ToArray();
-        Check(unadmitted.Length > 0 && unadmitted.All(c => LocalCrafting.GetIneligibility(c.Id) == CraftIneligibility.None
-            || c.Rarity == Rarity.FREE), "era cards outside the Wild catalog are craftable");
+        // In the Wild catalog or not: the original project admits more of them with every wave.
+        Check(LocalDecks.ClassicTgtExpansionCards.Value.All(c => LocalCrafting.GetIneligibility(c.Id) == CraftIneligibility.None
+            || c.Rarity == Rarity.FREE), "every era card is craftable");
 
         // A Core reprint the player owns also owns its era printing (CORE_GVG_061 -> GVG_061), up to the playset, derived
         // and never stored, so it cannot be disenchanted; a Launch Classic reprint gains nothing.
@@ -124,9 +124,8 @@ internal static partial class Program
         using (var created = new LocalProfile(path, options)) created.PersistNewProfile(options);
         var starter = LocalDecks.ClassicStarters.Single(d => d.Hero == "HERO_08");
         var opponent = LocalDecks.ClassicStarters.Single(d => d.Hero == "HERO_01");
-        // The Mage starter with two pairs swapped for era cards: Zombie Chow and a neutral common outside the Wild catalog.
-        string extra = unadmitted.Where(c => c.Class == CardClass.NEUTRAL && c.Rarity == Rarity.COMMON && c.Type == CardType.MINION)
-            .Select(c => c.Id).OrderBy(id => id, StringComparer.Ordinal).FirstOrDefault() ?? "GVG_082";
+        // The Mage starter with two pairs swapped for era cards: Zombie Chow and Clockwork Gnome.
+        const string extra = "GVG_082";
         var pairs = starter.CardIds.Distinct().ToArray();
         var eraCards = pairs.Skip(2).SelectMany(id => new[] { id, id })
             .Concat(new[] { "FP1_001", "FP1_001", extra, extra }).ToArray();

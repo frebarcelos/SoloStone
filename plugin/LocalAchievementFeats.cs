@@ -367,7 +367,7 @@ internal sealed class LocalAchievementFeats
                         kind == "golden" ? LocalClassRewards.GoldenPortraitWins : LocalClassRewards.HonoredPortraitWins,
                         grant != null, reward: new LocalAchievementReward(heroSkinId: card), date: Math.Max(UnixSeconds(grant?.GrantedUtc), GrantDate(profile,
                             match => match.PortraitGrants?.Any(row => row.Hero == hero && row.Kind == kind) == true)));
-                    feat.RewardPremium = kind == "golden" ? 1 : 0;
+                    feat.RewardPremium = 1;
                     feat.RewardText = (kind == "golden" ? "Golden " : "Honored ") + english + " portrait";
                     feat.Summary = feat.Condition + "\n" + feat.RewardText;
                     levels.Add(feat);

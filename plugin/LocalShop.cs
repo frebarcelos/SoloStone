@@ -878,8 +878,12 @@ public sealed partial class LocalProfile
         }
         return changed;
     }
-    // Native GetHeroPremium: the vanilla hero shows Golden whenever a Golden copy is owned; skins have no premium.
-    public int HeroPremium(string baseHero, string heroCardId) => heroCardId == baseHero && OwnedCount(baseHero, 1) > 0 ? 1 : 0;
+    // Native GetHeroPremium: the vanilla hero shows Golden whenever a Golden copy is owned; the portraits earned by Ranked
+    // wins ("Honored") also show Golden when owned; other alternate skins have no premium.
+    public int HeroPremium(string baseHero, string heroCardId) =>
+        heroCardId == baseHero && OwnedCount(baseHero, 1) > 0
+        || LocalClassRewards.IsEarnOnlySkin(heroCardId) && LocalClassRewards.EarnOnlySkinClass(heroCardId) == baseHero && OwnsHeroSkin(heroCardId)
+            ? 1 : 0;
     // The native shop quotes every offer several times per open and per tile refresh. A quote is a pure function of the
     // committed ledger, the shop instance and process-constant tables (Core schedule, class-reward availability, offline
     // deckbuilding cards, rarities). `data` is only ever replaced (load and Commit), never mutated in place, so quotes are

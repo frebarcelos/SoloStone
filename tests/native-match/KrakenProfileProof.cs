@@ -135,6 +135,22 @@ internal static partial class Program
             Check(p.GetDraft(deckId)?.Format == LocalProfile.StandardFormat, "a V23 deck of today's Standard keeps its cards and format");
         Check(ReadProfile(v23).Version == LocalProfile.SaveVersion
             && original.SequenceEqual(File.ReadAllBytes(v23 + ".v23.bak")), "V23 upgrades with a byte-exact backup");
+        // This version numbers its saves from 101; 29 to 100 belong to the original project and hold other fields.
+        Check(LocalProfile.SaveVersion > 100, "saves use this version's own numbers");
+        foreach (int version in new[] { 28, 29, 35, 100 }) {
+            data.Version = version;
+            string numbered = Path.Combine(directory, "kraken-v" + version + ".xml");
+            WriteProfile(numbered, data);
+            byte[] kept = File.ReadAllBytes(numbered);
+            if (version == 28) {
+                using (var p = new LocalProfile(numbered, options)) Check(p.GetDraft(deckId) != null, "a V28 save keeps its decks");
+                Check(ReadProfile(numbered).Version == LocalProfile.SaveVersion
+                    && kept.SequenceEqual(File.ReadAllBytes(numbered + ".v28.bak")), "V28 upgrades with a byte-exact backup");
+                continue;
+            }
+            Refused("a save numbered " + version, () => { using var p = new LocalProfile(numbered, options); });
+            Check(kept.SequenceEqual(File.ReadAllBytes(numbered)), "a refused save is left as it was");
+        }
         KrakenBonusCards(directory, starter, opponent);
         KrakenDeckCodes(directory, options);
         KrakenShopDecks(directory);
@@ -145,6 +161,12 @@ internal static partial class Program
     }
 
     // A pasted code of Year of the Kraken cards makes a Standard deck, whatever printing it names.
+    private static void Refused(string what, Action action)
+    {
+        try { action(); } catch (InvalidOperationException) { return; }
+        throw new Exception("accepted: " + what);
+    }
+
     // The random card a win sometimes adds is one the Standard pack holds, and the save reads it back.
     private static void KrakenBonusCards(string directory, LocalDeck starter, LocalDeck opponent)
     {
@@ -207,8 +229,8 @@ internal static partial class Program
     private static void KrakenShopDecks(string directory)
     {
         var recipes = LocalShop.Default.Recipes.Where(r => LocalShop.ShownInStandard(r.Format)).ToArray();
-        Check(recipes.Length == 18 && recipes.All(r => r.IsKraken) && LocalShop.Default.Recipes.Count(r => LocalShop.ShownInWild(r.Format)) == 109
-            && LocalShop.Default.Library.Validate().Count == 0, "18 Standard shop decks; 72 of today's Standard and 37 Wild ones on the Wild tab");
+        Check(recipes.Length == 18 && recipes.All(r => r.IsKraken) && LocalShop.Default.Recipes.Count(r => LocalShop.ShownInWild(r.Format)) == 129
+            && LocalShop.Default.Library.Validate().Count == 0, "18 Standard shop decks; 72 of today's Standard and 57 Wild ones on the Wild tab");
         string path = Path.Combine(directory, "kraken-shop.xml");
         using (var p = new LocalProfile(path)) {
             p.CommitChange(next => { next.GoldBalance = 1000000; return true; });
@@ -360,11 +382,14 @@ internal static partial class Program
         using (var p = new LocalProfile(path)) {
             var service = Regular(p);
             Check(service.View().Wins == 1 && service.View().Losses == 1, "the record survives a restart");
-            int packs = p.PackInventory.Sum(row => row.Count);
+            // The draft is random, so an achievement can unlock during these wins and pay a pack of its own.
+            int RunPacks() => p.PackInventory.Sum(row => row.Count) - ReadProfile(path).Achievements.Grants.Sum(row => row.StandardPacks);
+            int packs = RunPacks();
             for (int i = 0; i < 4; i++) Play(p, "Won");
             var view = service.View();
-            Check(view.Phase == ArenaPhase.RewardPending && view.Wins == 5 && view.Reward.PackTypes.Count == 3 && p.PackInventory.Sum(row => row.Count) == packs + 3
-                && view.Reward.PackTypes.All(type => type == FairPackRules.Standard || FairPackRules.IsKrakenSet(type)), "five wins pay the Regular reward in the year's packs");
+            Check(view.Phase == ArenaPhase.RewardPending && view.Wins == 5 && view.Reward.PackTypes.Count == 3 && RunPacks() == packs + 3
+                && view.Reward.PackTypes.All(type => type == FairPackRules.Standard || FairPackRules.IsKrakenSet(type)), "five wins pay the Regular reward in the year's packs: " + view.Phase + " " + view.Wins + " wins, "
+                + string.Join(",", view.Reward?.PackTypes ?? new List<string>()) + ", inventory +" + (RunPacks() - packs));
             Check(p.RegularArenaLifetimeWins == 5, "Kraken wins count for the Regular Arena");
         }
         using (var p = new LocalProfile(path)) {

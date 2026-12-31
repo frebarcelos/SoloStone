@@ -21,7 +21,7 @@ internal static class NativeUIProjection
     internal static string FavoriteHero(LocalProfile profile, string baseHero) => profile?.FavoriteHero(baseHero) ?? baseHero;
 
     // Native shows the golden hero when the vanilla hero is chosen and a golden copy is owned
-    // (CollectionManager.GetHeroPremium); alternate skins have no premium version. Matches use the same helper.
+    // (CollectionManager.GetHeroPremium), or for owned "Honored" win portraits; other skins have no premium.
     internal static int FavoritePremium(LocalProfile profile, string baseHero, string heroCardId) =>
         profile?.HeroPremium(baseHero, heroCardId) ?? 0;
 
@@ -64,8 +64,8 @@ internal static class NativeUIProjection
         profile.SetCardBackFavorite(id, favorite);
     }
 
-    // Only the vanilla hero has a premium version, and only an owned one can be chosen. The profile stores the
-    // hero card; FavoritePremium derives the version back from ownership, as native GetHeroPremium does.
+    // Only the vanilla hero and owned "Honored" win portraits have a golden version.
+    // FavoritePremium derives the version back from ownership, as native GetHeroPremium does.
     internal static void SelectHeroVersion(LocalProfile profile, string heroClass, string id, bool favorite, int premium)
     {
         ValidateHeroVersion(profile, heroClass, id, premium);
@@ -82,7 +82,7 @@ internal static class NativeUIProjection
 
     private static void ValidateHeroVersion(LocalProfile profile, string heroClass, string id, int premium)
     {
-        if (premium != 0 && (premium != 1 || id != heroClass || profile.OwnedCount(id, 1) == 0))
+        if (premium != 0 && (premium != 1 || profile.HeroPremium(heroClass, id) == 0))
             throw new InvalidOperationException("Hero version is not owned for this class.");
     }
 

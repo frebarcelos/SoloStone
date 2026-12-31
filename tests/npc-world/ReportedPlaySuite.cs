@@ -65,7 +65,11 @@ internal static class ReportedPlaySuite
         var prep = PassivitySuite.Fixture(2, "CORE_EX1_145", "CS2_029");
         RoundTwoSuite.Body(prep, false, 6, 6, true);
         PlaysInOrder(prep);
-        PlaysInOrder(PassivitySuite.Fixture(3, "GAME_005", "EX1_613"));
+        // The Coin is held at more than a card's worth (DeckPlanEvaluator.CoinHeld), so +2/+2 on Edwin does not buy it; a
+        // Combo that kills a minion does.
+        var combo = PassivitySuite.Fixture(3, "GAME_005", "EX1_134");
+        RoundTwoSuite.Body(combo, false, 5, 2);
+        PlaysInOrder(combo);
 
         var spellburst = Cards.FromId("CS2_182").Clone();
         spellburst.Power = new Power { Trigger = new Trigger(TriggerType.AFTER_CAST) {

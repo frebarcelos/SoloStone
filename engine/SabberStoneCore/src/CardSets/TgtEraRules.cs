@@ -26,8 +26,8 @@ namespace SabberStoneCore.CardSets
     {
         // Cards of those sets the era leaves out, each with the reason.
         internal static readonly HashSet<string> Excluded = new HashSet<string>(StringComparer.Ordinal) {
-            // Cursed Blade: "Double all damage dealt to your hero" needs a hero damage multiplier applied after damage
-            // redirection, which the engine does not have (LoeCardsGen leaves it unimplemented). Rarely played in 2015.
+            // Cursed Blade: "Double all damage dealt to your hero". The engine plays it now (CombatRules.DoubleHeroDamage),
+            // but no pack pool holds it yet. Rarely played in 2015.
             "LOE_118",
         };
 

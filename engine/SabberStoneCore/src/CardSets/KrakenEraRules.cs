@@ -28,7 +28,7 @@ namespace SabberStoneCore.CardSets
     {
         // Cards of the era's sets it leaves out, each with the reason.
         internal static readonly HashSet<string> Excluded = new HashSet<string>(StringComparer.Ordinal) {
-            // Cursed Blade: the engine has no hero damage multiplier (as in TgtEraRules).
+            // Cursed Blade: the engine plays it now, but no pack pool holds it yet (as in TgtEraRules).
             "LOE_118",
         };
 

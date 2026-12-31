@@ -21,7 +21,12 @@ through The League of Explorers, and the year's own cards take:
 - the 7.1 nerfs of 28 February 2017: Small-Time Buccaneer and Spirit Claws;
 - nothing later: a Whispers, Karazhan or Gadgetzan card that changed after 5 April 2017 plays its version of that day.
 
-Cursed Blade (`LOE_118`) is left out, as in the Classic era: the engine has no hero damage multiplier.
+Cursed Blade (`LOE_118`) is left out, as in the Classic era. The engine plays it since the merge of the original project's
+December 2026 work; adding it here needs a new wave in the pack pools.
+
+The original project keeps moving older cards to today's numbers. After taking its work, compare what every historic card
+prints: `dotnet run -c Release --project tests/classic-cards -- --era-snapshot <file>` before and after. A value that moved
+gets its old number in `KrakenEraRules` or `TgtEraRules`.
 
 ## One list decides
 
@@ -90,6 +95,8 @@ Demon Hunter keep today's rewards.
 - Without the installed Classic printings there is no Kraken Standard, so Standard packs hold today's Standard and the three
   set packs are not sold.
 - Save V26 brings these packs. A V25 save upgrades with a `.v25.bak` backup.
+- A win sometimes adds a random card, card back or hero skin the player does not own (15% of wins of four turns or more). After
+  a Standard or Classic win the card comes from the Year of the Kraken pack; after a Wild win, from today's cards.
 
 ## Arena
 
@@ -108,6 +115,12 @@ keeps today's cards, and Classic Arena keeps the 2014 ones.
 - A run stores `RulesVersion` 2017. A run begun before this Arena keeps today's cards, draft and opponents to its end; the
   next one is a Kraken run. Save V28 brings this. A V27 save upgrades with a `.v27.bak` backup.
 - Without the installed Classic printings a new Regular run drafts today's Standard, as before.
+
+## Save numbers
+
+Up to V28 this version and the original project numbered their saves apart, with the same numbers for different contents.
+From V101 on this version has numbers of its own. It opens V13 to V28 as its own saves and refuses 29 to 100, which belong to
+the original project. A V28 save upgrades with a `.v28.bak` backup; versions 0.8.12 and older cannot open a V101 save.
 
 ## The client's gates
 

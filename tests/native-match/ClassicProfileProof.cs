@@ -12,8 +12,9 @@ internal static partial class Program
     {
         var temp = Directory.CreateTempSubdirectory("classic-profile-");
         try {
-            VerifyClassicProfile(Path.Combine(temp.FullName, "save.xml"));
             ClassicMirroredOwnership(Path.Combine(temp.FullName, "mirrored.xml"));
+            // Last: it ends by switching Classic off for the whole process.
+            VerifyClassicProfile(Path.Combine(temp.FullName, "save.xml"));
         }
         finally { temp.Delete(true); }
     }
@@ -309,8 +310,15 @@ internal static partial class Program
         using (var sandbox = new LocalProfile(sandboxPath, sandboxOptions))
             sandbox.PersistNewProfile(sandboxOptions);
         using (var sandbox = new LocalProfile(sandboxPath, sandboxOptions))
-            Check(classicIds.Count == 382 && LocalDecks.ClassicCards.Value.All(c => sandbox.OwnedCount(c.Id) == c.MaxAllowedInDeck),
+        {
+            Check(classicIds.Count == 382 && LocalDecks.ClassicCards.Value.Where(c => c.Rarity != Rarity.FREE).All(c =>
+                    sandbox.StoredOwnedCount(c.Id, 0) == c.MaxAllowedInDeck)
+                && LocalDecks.ClassicCards.Value.All(c => sandbox.OwnedCount(c.Id) >= c.MaxAllowedInDeck),
                 "sandbox collection grants a full Classic playset, including non-pack cards");
+            // Both printings of a card are granted and count together, so four copies show; none of them is an extra to sell.
+            Check(sandbox.OwnedCount("VAN_CS1_129") == 4 && !new LocalCraftingLedger(sandbox).PlanMassDisenchant().Ok,
+                "copies of the two printings add up without giving mass disenchant dust");
+        }
         var collectionPool = NativeUIProjection.NativeCollectiblePool(Array.Empty<string>());
         Check(classicIds.Count == 382 && collectionPool.Count(classicIds.Contains) == 382
             && classicIds.All(id => NativeUIProjection.IsNativeCollectible(id, null)),
@@ -446,10 +454,10 @@ internal static partial class Program
             var tiers = p.ClassicRankedHistory.SelectMany(m => m.TierRewards).ToList();
             Check(tiers.Count > 1 && tiers.Count == tiers.Select(t => t.MilestoneId).Distinct().Count() &&
                 tiers.All(t => t.Grants.Any(g => g.Ref == FairPackRules.Classic)), "Classic tier grants");
-            int legendBack = LocalShop.LadderExclusiveCardBacks["Legend"];
+            int legendBack = SeasonRules.FirstLegendBack(LocalProfile.ClassicFormat).Value;
             Check(p.OwnsCardBack(legendBack) && tiers.Single(t => t.MilestoneId == "classic-legend").Grants
                 .Any(g => g.Kind == LocalTierGrantKind.CardBack && g.Ref == legendBack.ToString()),
-                "Classic Legend grants and presents the Legend card back");
+                "Classic Legend grants and presents its own card back");
             classicStars = p.ClassicLadder.StarIndex;
             var standardAgain = p.Begin("mage", "priest", i);
             p.Settle(standardAgain.Id, "Lost", 12, false);
@@ -650,7 +658,8 @@ internal static partial class Program
         Check(!match.IsClassic && match.Game.PoolFormat == SabberStoneCore.Config.GenerationFormat.Standard && match.Game.Player1.DeckZone.Count > 0, "Standard game starts with its deck");
         Check(match.Game.Process(SabberStoneCore.Tasks.PlayerTasks.ConcedeTask.Any(match.Game.Player2)), "Standard match accepts the opponent concession");
         var standard = p.Begin("mage", "priest", 17);
-        p.Settle(standard.Id, "Won", 12, false);
+        // Under four turns: no random bonus drop, which could add a card to the collection compared afterwards.
+        p.Settle(standard.Id, "Won", 3, false);
         p.AcknowledgeRewardPresentation(standard.Id);
     }
 }
