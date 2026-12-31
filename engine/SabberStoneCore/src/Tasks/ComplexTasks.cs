@@ -488,6 +488,9 @@ namespace SabberStoneCore.Tasks
         internal static ISimpleTask SecretResolution(ISimpleTask effect) =>
             new CustomTask((game, controller, source, target, stack) =>
             {
+                // One event can queue a Secret twice (Brawl kills two minions, and Avenge triggered once per death);
+                // only the first may resolve. Checked here, not in Secret(), which Rhyssa's repeat runs a second time.
+                if (source is Spell queued && queued.Zone?.Type != Zone.SECRET) return;
                 bool repeat = source is Spell spell && spell.Zone == controller.SecretZone &&
                     // Getaway Kodo only triggers once under Rhyssa even though CopyTask creates a new entity.
                     // https://hearthstone.wiki.gg/wiki/Commander_Rhyssa#Notes
@@ -512,11 +515,7 @@ namespace SabberStoneCore.Tasks
 			var secretList = list.ToList();
 			secretList.Add(new SetGameTagTask(GameTag.REVEALED, 1, EntityType.SOURCE));
 			secretList.Add(new MoveToGraveYard(EntityType.SOURCE));
-			// Every secret runs through here, so it checks here that it is still set: one event can queue a secret
-			// twice (Brawl kills two minions, and Avenge triggered once per death) and only the first may resolve.
-			// Built from existing tasks: a new task type would shift the snapshot schema's type ids.
-			return StateTaskList.Chain(new ConditionTask(EntityType.SOURCE, SelfCondition.IsSecretOrQuestActive),
-				new FlagTask(true, StateTaskList.Chain(secretList.ToArray())));
+			return StateTaskList.Chain(secretList.ToArray());
 		}
 
 		public static ISimpleTask SummonRandomMinionNumberTag(GameTag tag)
