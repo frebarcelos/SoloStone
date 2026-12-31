@@ -21,6 +21,8 @@ internal sealed class DeckCodePlan
     internal bool IsClassic, IsWild;
     // A Classic code holding Naxxramas, GvG, Blackrock or TGT cards imports as a deck of the era through The Grand Tournament.
     internal bool IsClassicTgt;
+    // A deck of the client's Standard, the Year of the Kraken (NativeDeckCodeImport.IsKrakenCode).
+    internal bool IsKraken;
     internal List<string> Cards = new List<string>();
     internal List<LocalSideboard> Sideboards = new List<LocalSideboard>();
     // Copies the code held (main deck plus sideboards) and what became of the ones that were not kept.
@@ -47,6 +49,17 @@ internal static class NativeDeckCodeImport
     // deck holding it is hidden while it keeps a deck slot (LocalProfile.VisibleDrafts). Fabled companions still ride with their primary.
     // An active custom format (#221) also refuses cards outside its card sets.
     internal static bool WildUsable(string id) => LocalDecks.IsLegalInWildFormat(id) && (LocalDecks.IsAdmittedWildCard(id) || Usable(id));
+
+    // Whether a code that is not Classic is a deck of the Year of the Kraken. A Classic printing settles it: no other
+    // format takes one here. Otherwise every card the engine knows must have a Kraken printing, and a player who is on the
+    // Wild tab with a Wild code gets the Wild deck they asked for.
+    internal static bool IsKrakenCode(string hero, IEnumerable<(string id, int qty)> main, bool wildWanted)
+    {
+        if (!LocalDecks.KrakenEnabled || hero == null || !LocalDecks.ClassicHeroes.Contains(hero)) return false;
+        var ids = (main ?? Enumerable.Empty<(string id, int qty)>()).Where(row => row.id != null && row.qty > 0 && Known(row.id)).Select(row => row.id).ToList();
+        if (ids.Any(LocalDecks.StoredClassicCard)) return true;
+        return !wildWanted && ids.Count > 0 && ids.All(id => LocalDecks.KrakenPrinting(id) != null);
+    }
 
     private static bool Known(string id)
     {
@@ -79,23 +92,28 @@ internal static class NativeDeckCodeImport
         && heroUnlocked && !duplicateEditedDeck;
 
     internal static DeckCodePlan Plan(string hero, string codeName, string fallbackName,
-        IEnumerable<(string id, int qty)> main, IEnumerable<(string owner, string id, int qty)> side, bool classic = false, bool wild = false)
+        IEnumerable<(string id, int qty)> main, IEnumerable<(string owner, string id, int qty)> side, bool classic = false, bool wild = false, bool kraken = false)
     {
+        if (kraken) { classic = false; wild = false; }
+        if (kraken && !LocalDecks.KrakenEnabled)
+            throw new DeckCodeRefusal(DeckCodeRefusalReason.NoUsableCards, "Standard is unavailable on this client.");
         if (classic && LocalDecks.ClassicStarters.Count == 0)
             throw new DeckCodeRefusal(DeckCodeRefusalReason.NoUsableCards, "Classic is unavailable on this client.");
         if (wild && !LocalDecks.WildEnabled)
             throw new DeckCodeRefusal(DeckCodeRefusalReason.NoUsableCards, "Wild is unavailable on this client.");
-        if (hero == null || !(classic ? LocalDecks.ClassicHeroes : LocalDecks.PlayerHeroes).Contains(hero))
+        if (hero == null || !(classic || kraken ? LocalDecks.ClassicHeroes : LocalDecks.PlayerHeroes).Contains(hero))
             throw new DeckCodeRefusal(DeckCodeRefusalReason.UnsupportedClass, "This deck code is for a class SoloStone does not have.");
         var mainRows = (main ?? Enumerable.Empty<(string, int)>()).ToList();
         var sideRows = (side ?? Enumerable.Empty<(string, string, int)>()).ToList();
+        // A Standard deck holds the Classic printings; a card without a Kraken printing keeps its id and is dropped below.
+        if (kraken) mainRows = mainRows.Select(row => (LocalDecks.KrakenPrinting(row.Item1) ?? row.Item1, row.Item2)).ToList();
         long total = mainRows.Sum(row => (long)row.qty) + sideRows.Sum(row => (long)row.qty);
         if (mainRows.Any(row => row.qty < 0) || sideRows.Any(row => row.qty < 0) || total > MaximumCodeCopies)
             throw new DeckCodeRefusal(DeckCodeRefusalReason.Malformed, "This deck code is damaged.");
         if (mainRows.Sum(row => row.qty) == 0)
             throw new DeckCodeRefusal(DeckCodeRefusalReason.Empty, "This deck code holds no cards.");
         bool classicTgt = classic && LocalDecks.ClassicTgtEnabled && mainRows.Any(row => row.qty > 0 && LocalDecks.IsClassicTgtExpansionCard(row.id));
-        var plan = new DeckCodePlan { Hero = hero, IsClassic = classic, IsClassicTgt = classicTgt, IsWild = wild, CodeCards = (int)total, Name = Name(hero, codeName, fallbackName) };
+        var plan = new DeckCodePlan { Hero = hero, IsClassic = classic, IsClassicTgt = classicTgt, IsKraken = kraken, IsWild = wild, CodeCards = (int)total, Name = Name(hero, codeName, fallbackName) };
         var heroClass = LocalDecks.HeroClass(hero);
 
         // 1. Usable, class-legal cards in code order. Fabled companions are never listed: each primary brings its own.
@@ -109,7 +127,7 @@ internal static class NativeDeckCodeImport
                     if (!mainRows.Any(other => other.id != null && other.qty > 0 && LocalDecks.FabledBundle(other.id).Contains(row.id))) plan.Unusable++;
                     continue;
                 }
-                bool usable = classicTgt ? LocalDecks.IsLegalClassicTgtCard(row.id) : classic ? LocalDecks.IsLegalClassicCard(row.id)
+                bool usable = kraken ? LocalDecks.IsLegalKrakenCard(row.id) : classicTgt ? LocalDecks.IsLegalClassicTgtCard(row.id) : classic ? LocalDecks.IsLegalClassicCard(row.id)
                     : wild ? WildUsable(row.id) && !LocalDecks.IsUnsupportedSideboardOwner(row.id)
                     : Usable(row.id) && !LocalDecks.IsUnsupportedSideboardOwner(row.id);
                 if (!usable) { plan.Unusable++; continue; }
@@ -154,7 +172,7 @@ internal static class NativeDeckCodeImport
         {
             var wanted = owner.SelectMany(row => Enumerable.Repeat(row.id, row.qty)).ToList();
             var board = new List<string>();
-            if (!classic && owner.Key.Length > 0 && ids.Contains(owner.Key) && LocalDecks.HasModelledSideboard(owner.Key))
+            if (!classic && !kraken && owner.Key.Length > 0 && ids.Contains(owner.Key) && LocalDecks.HasModelledSideboard(owner.Key))
                 foreach (string id in wanted)
                     // Engine eligibility and the active meta say nothing about Wild admission: a pick WildDraft refuses (EX1_066 for
                     // JAIL_397) is left out and counted here, instead of refusing the whole deck when it is saved.

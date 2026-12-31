@@ -12,9 +12,12 @@ using EngineCard = SabberStoneCore.Model.Card;
 public sealed class DeckRecipe
 {
     public string Id, Name, Class, Hero, Archetype, Role, Difficulty, Preview;
-    public string Format; // Null = Standard, LocalProfile.ClassicFormat ("Classic") = Classic, LocalProfile.WildFormat ("Wild") = Wild.
+    // As in the save: null = today's Standard, LocalProfile.ClassicFormat, LocalProfile.WildFormat, or LocalProfile.KrakenFormat
+    // (the client's Standard). LocalShop.ShownInStandard and ShownInWild say where the player finds it.
+    public string Format;
     public bool IsClassic => string.Equals(Format, LocalProfile.ClassicFormat, StringComparison.Ordinal);
     public bool IsWild => string.Equals(Format, LocalProfile.WildFormat, StringComparison.Ordinal);
+    public bool IsKraken => string.Equals(Format, LocalProfile.KrakenFormat, StringComparison.Ordinal);
     // Shop label (owner 2026-10-29): Tag "meta" (researched core list) or "fan" (fan favourite) and the play style.
     // Research names the data/research/meta-decks archetype this list comes from (null for lists kept from earlier research).
     public string Tag, Style, Research;
@@ -207,8 +210,9 @@ public sealed class RecipeLibrary
         // Empty draft reaches LocalDecks.ValidDeckName without applying collection availability to recipe cards.
         try { LocalDecks.Draft(recipe.Name, "HERO_08", Array.Empty<string>()); }
         catch (ArgumentException ex) { error(ex.Message); }
-        if (recipe.Format != null && recipe.Format != LocalProfile.ClassicFormat && recipe.Format != LocalProfile.WildFormat) error("Invalid format.");
-        bool classic = recipe.IsClassic, wild = recipe.IsWild;
+        if (recipe.Format != null && recipe.Format != LocalProfile.ClassicFormat && recipe.Format != LocalProfile.WildFormat && !recipe.IsKraken) error("Invalid format.");
+        // The Year of the Kraken plays by the Classic rules: nine classes, Classic printings, 30 cards, no sideboards.
+        bool kraken = recipe.IsKraken, classic = recipe.IsClassic || kraken, wild = recipe.IsWild;
         if (recipe.Role != "strong" && recipe.Role != "fun") error("Invalid role.");
         if (!new[] { "easy", "medium", "hard" }.Contains(recipe.Difficulty)) error("Invalid difficulty.");
         if (recipe.Tag != "meta" && recipe.Tag != "fan") error("Invalid tag.");
@@ -253,10 +257,11 @@ public sealed class RecipeLibrary
         foreach (var row in rows.Concat(boards.SelectMany(board => board.Cards)))
         {
             var card = FindCard(row.Id);
-            bool inPool = classic ? LocalDecks.StoredClassicCard(row.Id) : wild ? (poolIds.Contains(row.Id) || LocalDecks.IsAdmittedWildCard(row.Id)) : poolIds.Contains(row.Id);
-            bool implemented = classic && LocalDecks.ClassicCards.Value.Length == 0 ? true : card != null && card.Implemented;
+            bool inPool = kraken ? LocalDecks.StoredKrakenCard(row.Id) : classic ? LocalDecks.StoredClassicCard(row.Id) : wild ? (poolIds.Contains(row.Id) || LocalDecks.IsAdmittedWildCard(row.Id)) : poolIds.Contains(row.Id);
+            // The Kraken pool holds only cards its era plays; some, such as Dark Peddler, are implemented only as that version.
+            bool implemented = kraken && inPool || classic && LocalDecks.ClassicCards.Value.Length == 0 ? true : card != null && card.Implemented;
             if (card == null || !implemented || !inPool)
-            { error((classic ? "Unregistered card or outside Classic pool: " : wild ? "Unregistered card or outside offline Wild pool: " : "Unregistered card or outside offline Standard pool: ") + row.Id); known = false; }
+            { error((kraken ? "Unregistered card or outside Year of the Kraken pool: " : classic ? "Unregistered card or outside Classic pool: " : wild ? "Unregistered card or outside offline Wild pool: " : "Unregistered card or outside offline Standard pool: ") + row.Id); known = false; }
         }
         // Retail decklists (and their deck codes) hold collectible cards plus Fabled companions, which are non-collectible
         // IS_FABLED_BUNDLE_CARD slots; any other token is never a main-deck card. Sideboards may hold non-collectible modules.
@@ -349,7 +354,7 @@ public sealed class RecipeLibrary
         };
     }
 
-    private static LocalDeck MakeDeck(DeckRecipe recipe) => new LocalDeck(recipe.Name, recipe.Hero, Expand(recipe.Cards).ToArray(), recipe.IsClassic, recipe.IsWild)
+    private static LocalDeck MakeDeck(DeckRecipe recipe) => new LocalDeck(recipe.Name, recipe.Hero, Expand(recipe.Cards).ToArray(), recipe.IsClassic, recipe.IsWild, kraken: recipe.IsKraken)
         .WithSideboards(recipe.Sideboards.Select(board => new LocalSideboard { Source = board.Owner, Cards = Expand(board.Cards).ToList() }), true);
     private static IEnumerable<string> Expand(IEnumerable<RecipeCard> rows) => rows.SelectMany(row => Enumerable.Repeat(row.Id, row.Count));
     internal static EngineCard FindCard(string id)

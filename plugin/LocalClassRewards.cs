@@ -70,7 +70,32 @@ internal static class LocalClassRewards
         return cardId == definition.Honored
             || (RetiredHonoredIds.TryGetValue(hero, out var retired) && retired.Contains(cardId));
     }
-    internal static IEnumerable<ClassReward> ActiveRewards => Rewards.Where(row => row.Meta == ActiveMeta);
+    // The nine original classes earn the cards their Standard plays, the Year of the Kraken's; Death Knight and Demon Hunter,
+    // which that year does not have, keep the active meta's. A level is claimed once, whatever the schedule was then.
+    internal static IEnumerable<ClassReward> ActiveRewards => ActiveMetaOverride != null || !LocalDecks.KrakenEnabled
+        ? Rewards.Where(row => row.Meta == ActiveMeta)
+        : KrakenRewards.Value.Concat(Rewards.Where(row => row.Meta == ActiveMeta && !LocalDecks.ClassicHeroes.Contains(row.Hero)));
+    internal const string KrakenMeta = "kraken";
+    private const int FirstRewardLevel = 11, LastRewardLevel = 60;
+    // Where a class's Legendary cards go, the best level first.
+    private static readonly int[] LegendaryLevels = { 60, 50, 40, 30, 20, 55, 45, 35, 25, 15 };
+    // Every reward is Golden; card mastery earns the Diamond and Signature versions. Commons come first, then Rares and Epics; Basic cards only fill a class that has fewer than fifty others.
+    private static readonly Lazy<ClassReward[]> KrakenRewards = new Lazy<ClassReward[]>(() => LocalDecks.ClassicHeroes.SelectMany(hero => {
+        var heroClass = LocalDecks.HeroClass(hero);
+        var cards = LocalDecks.ClassicCards.Value.Concat(LocalDecks.KrakenExpansionCards.Value)
+            .Where(card => card.Class == heroClass && LocalDecks.IsLegalKrakenCard(card.Id)).ToArray();
+        var legendary = cards.Where(card => card.Rarity == SabberStoneCore.Enums.Rarity.LEGENDARY)
+            .OrderByDescending(card => card.Cost).ThenBy(card => card.Id, StringComparer.Ordinal).Take(LegendaryLevels.Length).ToArray();
+        int slots = LastRewardLevel - FirstRewardLevel + 1 - legendary.Length;
+        // The rarest cards are kept when a class has more than its levels.
+        var others = cards.Where(card => card.Rarity != SabberStoneCore.Enums.Rarity.LEGENDARY)
+            .OrderByDescending(card => card.Rarity == SabberStoneCore.Enums.Rarity.FREE ? 0 : (int)card.Rarity)
+            .ThenBy(card => card.Id, StringComparer.Ordinal).Take(slots).Reverse().ToArray();
+        var levels = Enumerable.Range(FirstRewardLevel, LastRewardLevel - FirstRewardLevel + 1).Except(LegendaryLevels.Take(legendary.Length)).ToArray();
+        return legendary.Select((card, index) => new ClassReward(KrakenMeta, hero, LegendaryLevels[index], card.Id, card.Name, 1, 1))
+            .Concat(others.Select((card, index) => new ClassReward(KrakenMeta, hero, levels[index], card.Id, card.Name, 1, 2)))
+            .OrderBy(row => row.Level);
+    }).ToArray());
     private static readonly Lazy<HashSet<string>> Available = new Lazy<HashSet<string>>(() =>
         new HashSet<string>(Cards.All.Where(card => card.Implemented && card.Collectible && LocalCardCatalog.InActiveMeta(card))
             .Select(card => card.Id).Concat(LocalDecks.ClassicCards.Value.Select(c => c.Id))

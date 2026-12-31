@@ -1542,9 +1542,9 @@ public sealed partial class LocalProfile : IDisposable
         if (deck == null) throw new ArgumentNullException(nameof(deck));
         // A recipe of today's Standard cards keeps that format; the client shows such decks as Wild
         // (NativeUIProbe.ClientFormat), since its Standard is the Year of the Kraken.
-        string format = recipe.IsClassic ? ClassicFormat : recipe.IsWild ? WildFormat : StandardFormat;
+        string format = recipe.Format ?? StandardFormat;
         LocalDeck draft = LedgerDeck(deck.Name, deck.Hero, deck.Cards, deck.Sideboards, false, format);
-        if (!recipe.IsClassic && !LocalCardCatalog.WithinCopyLimits(draft.CardIds))
+        if (!recipe.IsClassic && !recipe.IsKraken && !LocalCardCatalog.WithinCopyLimits(draft.CardIds))
             throw new InvalidOperationException("Deck exceeds the playable copy limit across printings.");
         var matching = MatchingRecipeDeck(data, recipeId, draft.Hero, draft.CardIds, deck.Sideboards, format);
         if (matching != null) return Copy(matching);

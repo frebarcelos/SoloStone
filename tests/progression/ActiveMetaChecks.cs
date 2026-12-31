@@ -129,6 +129,12 @@ internal static class ClassicWildChecks
                     Check(nonClassic.Length == 0, file + " " + deck.GetProperty("id").GetString() + " holds non-Classic cards: " + string.Join(",", nonClassic));
                     continue;
                 }
+                if (deck.TryGetProperty("format", out var krakenFormat) && krakenFormat.GetString() == LocalProfile.KrakenFormat)
+                {
+                    var outside = Ids(deck).Where(id => !LocalDecks.StoredKrakenCard(id)).Distinct(StringComparer.Ordinal).ToArray();
+                    Check(outside.Length == 0, file + " " + deck.GetProperty("id").GetString() + " holds cards outside the Year of the Kraken: " + string.Join(",", outside));
+                    continue;
+                }
                 bool isWild = deck.TryGetProperty("format", out var wildFormat) && wildFormat.GetString() == LocalProfile.WildFormat;
                 if (isWild)
                 {

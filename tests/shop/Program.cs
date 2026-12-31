@@ -77,7 +77,7 @@ try {
     CraftingLedgerTests.Run(root);
     HubCosmeticsTests.Run(root, Check, Reject);
     Check(shop.Products.Count(p => p.Kind == "Pack") == FairPackRules.PackTypes.Count
-        && shop.Recipes.Count == library.Recipes.Count(r => !r.IsClassic || FairPackRules.IsKnown(FairPackRules.Classic)), "catalogue dimensions");
+        && shop.Recipes.Count == library.Recipes.Count(r => !r.IsClassic && !r.IsKraken || FairPackRules.IsKnown(FairPackRules.Classic)), "catalogue dimensions");
     Check(!FairPackRules.IsKnown("BE") && FairPackRules.NewestSet == "ESCAPEFROM_VIOLET_HOLD", "pre-BE release meta");
     var expectedTypes = new[] { "STANDARD" }.Concat(LocalCardCatalog.PackEligibleSets);
     if (FairPackRules.IsKnown(FairPackRules.Classic)) expectedTypes = expectedTypes.Append(FairPackRules.Classic);

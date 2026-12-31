@@ -31,7 +31,7 @@ internal static class ShopJsonTests
         var shop = Catalog(catalog);
         if (!FairPackRules.IsKnown(FairPackRules.Classic)) {
             var products = expectedCatalog["Products"]!.AsArray();
-            foreach (var row in products.Where(row => (string?)row!["Id"] is "pack-classic" or "pack-grand-tournament" or "pack-old-gods" or "pack-gadgetzan" || (string?)row!["Format"] == LocalProfile.ClassicFormat).ToArray())
+            foreach (var row in products.Where(row => (string?)row!["Id"] is "pack-classic" or "pack-grand-tournament" or "pack-old-gods" or "pack-gadgetzan" || (string?)row!["Format"] is LocalProfile.ClassicFormat or LocalProfile.KrakenFormat).ToArray())
                 products.Remove(row);
         }
         if (!FairPackRules.IsKnown(FairPackRules.Wild)) {

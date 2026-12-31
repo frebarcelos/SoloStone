@@ -62,7 +62,7 @@ internal sealed class NativeShopPurchase
     internal const long ProductId = 1900000001;
     // Standard already occupies Classic booster 1's slot. Its unused booster 713 slot is reserved for the Classic offer.
     internal const long ClassicPackProductId = 1900000713;
-    internal const int MaxDeckNativeId = 128; // Equals LocalShop.MaxDeckNativeId (ShopTests pin it); test control links this file alone.
+    internal const int MaxDeckNativeId = 256; // Equals LocalShop.MaxDeckNativeId (ShopTests pin it); test control links this file alone.
     // Reserved local PMT ranges; PmtId refuses anything else, and test control allows exactly these product ids.
     internal static bool IsLocalPmtId(long id) =>
         id > 1900000000L && id < 1901000000L // packs: Standard 1900000001, expansions 1900000000 + booster id
@@ -1951,8 +1951,8 @@ internal static class NativeShop
     };
     internal static string Description(LocalShopProduct product, int price) => product.Kind == NativeShopPages.Kind ? product.Description : (product.Kind == "Pack"
         ? "One local " + product.PackType + " pack."
-        : product.Kind == "Recipe" ? (product.Format == LocalProfile.ClassicFormat ? "Recipe only — cards not included; build this Classic deck in Collection." : product.Format == LocalProfile.WildFormat ? "Recipe only — cards not included; build this Wild deck in Collection." : "Recipe only — cards not included; build it in the deck builder.")
-        : product.Kind == "Deck" ? (product.Format == LocalProfile.ClassicFormat ? "Recipe plus missing Classic cards and a saved, ready-to-play Classic deck." : product.Format == LocalProfile.WildFormat ? "Recipe plus missing Wild cards and a saved, ready-to-play Wild deck." : "Recipe plus missing cards (Core cards not yet unlocked included) and a saved, ready-to-play deck.")
+        : product.Kind == "Recipe" ? (product.Format == LocalProfile.ClassicFormat ? "Recipe only — cards not included; build this Classic deck in Collection." : product.Format == LocalProfile.WildFormat ? "Recipe only — cards not included; build this Wild deck in Collection." : product.IsKrakenOffer ? "Recipe only — cards not included; build this Standard deck in Collection." : "Recipe only — cards not included; build it in the deck builder.")
+        : product.Kind == "Deck" ? (product.Format == LocalProfile.ClassicFormat ? "Recipe plus missing Classic cards and a saved, ready-to-play Classic deck." : product.Format == LocalProfile.WildFormat ? "Recipe plus missing Wild cards and a saved, ready-to-play Wild deck." : product.IsKrakenOffer ? "Recipe plus missing Standard cards and a saved, ready-to-play Standard deck." : "Recipe plus missing cards (Core cards not yet unlocked included) and a saved, ready-to-play deck.")
         : product.Kind == "HubTheme" ? (product.HubTheme == LocalHubCosmetics.RandomTheme ? "Random owned main menu theme, rolled at each start of SoloStone."
             : "Main menu theme: " + Sentence(product.Description) + " Click to equip; shown from the next start of SoloStone.")
         : product.Kind == "Board" ? (product.Board == LocalHubCosmetics.RandomBoard ? "Random owned game board, picked for each match."
@@ -2043,7 +2043,7 @@ internal static class NativeShop
             begin("standard_" + style.Style, style.Label);
             foreach (var group in groups)
                 section("local-decks-standard-" + style.Style + "-" + group.Item1, group.Item2, NativeShopLayout.DeckRowStyle,
-                    RecipeLibrary.ShopOrder(shopRecipes.Where(r => !r.IsClassic && !r.IsWild && r.Style == style.Style && r.Tag == group.Item1))
+                    RecipeLibrary.ShopOrder(shopRecipes.Where(r => LocalShop.ShownInStandard(r.Format) && r.Style == style.Style && r.Tag == group.Item1))
                         .SelectMany(r => offered.Where(p => p.RecipeId == r.Id && (p.Kind == "Deck" || p.Kind == "Recipe")
                             && !NativeShopDecks.PageVariant(p))));
         }
@@ -2055,7 +2055,7 @@ internal static class NativeShop
             begin("wild_" + style.Style, style.Label);
             foreach (var group in groups)
                 section("local-decks-wild-" + style.Style + "-" + group.Item1, group.Item2, NativeShopLayout.DeckRowStyle,
-                    RecipeLibrary.ShopOrder(shopRecipes.Where(r => r.IsWild && r.Style == style.Style && r.Tag == group.Item1))
+                    RecipeLibrary.ShopOrder(shopRecipes.Where(r => LocalShop.ShownInWild(r.Format) && r.Style == style.Style && r.Tag == group.Item1))
                         .SelectMany(r => offered.Where(p => p.RecipeId == r.Id && (p.Kind == "Deck" || p.Kind == "Recipe")
                             && !NativeShopDecks.PageVariant(p))));
         }

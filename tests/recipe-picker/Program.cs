@@ -139,7 +139,7 @@ Check(mergedClassic.Count == 3 && ReferenceEquals(mergedClassic[0], classicTempl
 // #488: the shipped catalogue sells more Standard recipes per class than the picker's 3 button slots. Owning them
 // all used to overflow ButtonVisibility, whose failure recovered the whole picker to the Custom Deck button; the
 // owned list is now capped at the slot budget in the shop's display order (meta first, then name).
-var standard = library.Recipes.Where(row => !row.IsClassic && !row.IsWild).ToArray();
+var standard = library.Recipes.Where(row => row.Format == null).ToArray();
 foreach (var group in standard.GroupBy(row => row.Class))
 {
     var heroClass = (TAG_CLASS)Enum.Parse(typeof(TAG_CLASS), group.Key);

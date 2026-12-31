@@ -64,8 +64,8 @@ internal static partial class NativeUIProbe
         var collectionFormat = Options.GetFormatType();
         bool classic = import?.IsClassic ?? collectionFormat == FormatType.FT_CLASSIC;
         bool wild = import?.IsWild ?? (collectionFormat == FormatType.FT_WILD && LocalDecks.WildEnabled);
-        // The client's Standard is the Year of the Kraken. A pasted code of today's Standard cards makes a Wild deck.
-        if (import != null && !classic && LocalDecks.WildEnabled) wild = true;
+        // The client's Standard is the Year of the Kraken. A pasted code of any other Standard makes a Wild deck.
+        if (import != null && !classic && !import.IsKraken && LocalDecks.WildEnabled) wild = true;
         bool kraken = !classic && !wild;
         string deckFormat = classic ? LocalProfile.ClassicFormat : wild ? LocalProfile.WildFormat : LocalProfile.KrakenFormat;
         bool allowed = NativeUIProjection.CanCreateDraft(deckType == DeckType.NORMAL_DECK,

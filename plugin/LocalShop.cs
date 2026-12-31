@@ -102,6 +102,7 @@ public sealed class LocalShopProduct {
     public string Description; public string NativeStatus; public string Curation; public bool verify;
     public string HubTheme; public int? Board; public string Pet;
     internal bool IsClassicOffer => PackType == FairPackRules.Classic || Format == LocalProfile.ClassicFormat;
+    internal bool IsKrakenOffer => Format == LocalProfile.KrakenFormat;
     internal bool IsWildOffer => PackType == FairPackRules.Wild || Format == LocalProfile.WildFormat;
 }
 public sealed class LocalShopCatalog {
@@ -233,11 +234,11 @@ internal static class AchievementExclusiveCosmetics
 
 public sealed class LocalShop
 {
-    // Recipe/Deck NativeId bound: 72 recipes in the catalogue (2026-10-29), room for 128. Ranges it must fit:
+    // Recipe/Deck NativeId bound: 139 recipes in the catalogue (2026-12-30), room for 256. Ranges it must fit:
     // PMT 1930000000/1940000000 + NativeId (each block reserves 10,000,000 ids; NativeShop.IsLocalPmtId);
     // synthetic DBF NativeShopDecks: Deck/DeckTemplate/SellableDeck FirstId + NativeId (+10000 for decks), so NativeId < 10000;
     // DeckCard/SideboardCard FirstId + (NativeId (+10000)) * 1000 + 0..999, below LastId (FirstId + 20,000,000).
-    internal const int MaxDeckNativeId = 128;
+    internal const int MaxDeckNativeId = 256;
     // Owner-chosen ranked-themed backs (2026-10-25); generated catalogue excludes them (tools/gen_shop_cosmetics.py).
     public static IReadOnlyDictionary<string, int> LadderExclusiveCardBacks { get; } =
         new System.Collections.ObjectModel.ReadOnlyDictionary<string, int>(new Dictionary<string, int> {
@@ -336,7 +337,12 @@ public sealed class LocalShop
         { "pack-old-gods", FairPackRules.OldGods }, { "pack-gadgetzan", FairPackRules.Gadgetzan } };
     // Whether what the product needs is installed: its pack type, or the Classic or Wild cards of its deck.
     internal static bool Installed(LocalShopProduct p) => (p.PackType == null || FairPackRules.IsKnown(p.PackType))
-        && (!p.IsClassicOffer || FairPackRules.IsKnown(FairPackRules.Classic)) && (!p.IsWildOffer || FairPackRules.IsKnown(FairPackRules.Wild));
+        && (!p.IsClassicOffer || FairPackRules.IsKnown(FairPackRules.Classic)) && (!p.IsWildOffer || FairPackRules.IsKnown(FairPackRules.Wild))
+        && (!p.IsKrakenOffer || LocalDecks.KrakenEnabled);
+    // Where the player finds a ready-made deck of this format. Decks of today's Standard play Wild while Standard is the
+    // Year of the Kraken (NativeUIProbe.ClientFormat).
+    internal static bool ShownInStandard(string format) => LocalDecks.KrakenEnabled ? format == LocalProfile.KrakenFormat : format == null;
+    internal static bool ShownInWild(string format) => format == LocalProfile.WildFormat || format == null && LocalDecks.KrakenEnabled;
     // The packs of the client's Standard. Today's expansions play only in Wild while Standard is the Year of the Kraken.
     internal static bool IsStandardPack(LocalShopProduct p) => p.Kind == "Pack" && (p.PackType == FairPackRules.Standard
         || (FairPackRules.KrakenEnabled ? FairPackRules.IsKrakenSet(p.PackType) : !p.IsWildOffer && !p.IsClassicOffer));
@@ -351,7 +357,8 @@ public sealed class LocalShop
             || catalog.ClientHeroSkins.TryGetValue(cardId, out found)) && found == heroClass;
     internal int RecipePrice(string id) => recipeProducts[id].Price;
     public IReadOnlyList<DeckRecipe> Recipes => Library.Recipes
-        .Where(r => (!r.IsClassic || FairPackRules.IsKnown(FairPackRules.Classic)) && (!r.IsWild || FairPackRules.IsKnown(FairPackRules.Wild)))
+        .Where(r => (!r.IsClassic || FairPackRules.IsKnown(FairPackRules.Classic)) && (!r.IsWild || FairPackRules.IsKnown(FairPackRules.Wild))
+            && (!r.IsKraken || LocalDecks.KrakenEnabled))
         .Select(LocalProfile.Clone).ToArray();
     private LocalShop(LocalShopCatalog catalog, Func<RecipeLibrary> loadRecipes) {
         this.catalog = catalog;
@@ -731,7 +738,7 @@ public sealed class LocalShop
                 || string.IsNullOrWhiteSpace(p.Description)
                 || (p.Kind == "Pack" ? !FairPackRules.PackTypes.Contains(p.PackType) : p.PackType != null)
                 || ((p.Kind == "Recipe" || p.Kind == "Deck") ? !ValidId(p.RecipeId) : p.RecipeId != null)
-                || (p.Format != null && !((p.Kind == "Recipe" || p.Kind == "Deck") && (p.Format == LocalProfile.ClassicFormat || p.Format == LocalProfile.WildFormat)))
+                || (p.Format != null && !((p.Kind == "Recipe" || p.Kind == "Deck") && (p.Format == LocalProfile.ClassicFormat || p.Format == LocalProfile.WildFormat || p.IsKrakenOffer)))
                 || (p.Kind == "CardBack" ? !p.CardBack.HasValue || p.CardBack.Value <= 0 || LadderExclusiveCardBacks.Values.Contains(p.CardBack.Value) : p.CardBack.HasValue)
                 || (p.Kind == "Coin" ? !p.Coin.HasValue || p.Coin.Value <= 1 || p.Coin.Value >= 10000000
                     || p.Id != "coin-" + p.Coin.Value || !catalog.ClientCoins.Contains(p.Coin.Value) : p.Coin.HasValue)
@@ -1034,7 +1041,7 @@ public sealed partial class LocalProfile
             EnsureAllocatorAvailable(next.NextCustomDeckId);
             long deckId = next.NextCustomDeckId++;
             saved = new LocalCustomDeck { Id = deckId, SortOrder = deckId, Name = recipe.Name,
-                Hero = build.Deck.Hero, Format = recipe.IsClassic ? LocalProfile.ClassicFormat : recipe.IsWild ? LocalProfile.WildFormat : null,
+                Hero = build.Deck.Hero, Format = recipe.Format,
                 SourceRecipeId = recipe.Id, Cards = build.CardIds.ToList(), Sideboards = boards };
             next.CustomDecks.Add(saved);
         }
@@ -1048,7 +1055,7 @@ public sealed partial class LocalProfile
             recipe.Cards.SelectMany(card => Enumerable.Repeat(card.Id, card.Count)),
             recipe.Sideboards.Select(board => new LocalSideboard { Source = board.Owner,
                 Cards = board.Cards.SelectMany(card => Enumerable.Repeat(card.Id, card.Count)).ToList() }),
-            recipe.IsClassic ? LocalProfile.ClassicFormat : recipe.IsWild ? LocalProfile.WildFormat : null);
+            recipe.Format);
     internal static LocalCustomDeck MatchingRecipeDeck(LocalProfileData profile, string recipeId, string hero,
         IEnumerable<string> cards, IEnumerable<LocalSideboard> boards, string format = null)
     {

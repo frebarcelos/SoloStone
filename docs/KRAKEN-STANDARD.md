@@ -40,7 +40,7 @@ Cursed Blade (`LOE_118`) is left out, as in the Classic era: the engine has no h
 - A Standard deck is saved with the format `Kraken` (`LocalProfile.KrakenFormat`, `LocalDeck.IsKraken`). The client
   shows it as Standard. Its match runs in the engine as `FT_CLASSIC` with `ClassicEra.Kraken`, so its Basic and
   Classic cards are the `VAN_` printings and its heroes are the nine original classes.
-- A deck of today's Standard (`StandardFormat`, from a save before V24 or a shop recipe) stays in the save. The client
+- A deck of today's Standard (`StandardFormat`, from a save before V24 or a shop recipe of today's cards) stays in the save. The client
   shows it as Wild (`NativeUIProbe.ClientFormat`), and it plays Wild.
 - Standard ranked and Casual are the old Standard ladder, Casual rating and milestones. Only a Kraken deck plays them.
 - The nine Standard starters (`LocalDecks.KrakenStarters`, ids `kraken-*`) are the Classic starters' Basic cards.
@@ -48,6 +48,28 @@ Cursed Blade (`LOE_118`) is left out, as in the Classic era: the engine has no h
   Bronze to Gold, a ladder list for Silver to Diamond, a Gadgetzan meta list for Platinum to Legend, and a Casual list.
 - Save V24 brings the `Kraken` format. A V23 save upgrades with a `.v23.bak` backup and keeps every deck.
 - A Core reprint the player owns also owns its Kraken printing, as in the Classic era ([CLASSIC-ERA.md](CLASSIC-ERA.md#cards-reprinted-in-core)).
+
+## Deck codes
+
+A pasted code makes a Standard deck when every card in it has a printing Standard plays (`NativeDeckCodeImport.IsKrakenCode`):
+
+- The code may name any printing. Fireball is `CS2_029` in a 2017 code and `CORE_CS2_029` today; both import as
+  `VAN_CS2_029` (`LocalDecks.KrakenPrinting`).
+- One card from outside the year makes it a Wild deck, as before.
+- The client marks 2017 codes as Wild. On the collection's Wild tab such a code stays Wild; on the Standard tab it becomes Standard.
+- A code holding Classic printings (a deck shared from this version) is always Standard, and the cards that do not fit are left out.
+
+## Shop decks
+
+Eighteen Standard decks are sold, two per class: the lists the Standard opponents play in `kraken-decks-v1.json`, with a
+short guide each. `LocalShop.ShownInStandard` and `ShownInWild` decide the tab. The 72 decks of today's Standard moved to
+the Wild tab, where they play.
+
+## Class rewards
+
+Class levels 11 to 60 of the nine classes pay Golden cards of their Standard: Legendary cards at the round levels, the
+others from Common to Epic (`LocalClassRewards.ActiveRewards`). A level already claimed keeps its card. Death Knight and
+Demon Hunter keep today's rewards.
 
 ## Packs
 
@@ -92,6 +114,7 @@ in `KrakenPortuguese`.
 
 - The client gates have not been tested live. Test the collection filter, a Standard deck with Classic printings and
   Old Gods cards, the league lock, the deck tray and a mouse-dragged play before a release.
-- The shop's Standard decks, the Arena draft and class rewards still use today's sets.
-- A pasted deck code of Standard makes a Wild deck: deck codes of the Year of the Kraken are not read as Standard yet.
+- The Arena draft still uses today's sets.
+- Deck codes, the shop decks and the class rewards have not been seen in the running game.
+- The cards that class levels 1 to 10 unlock are still today's Core set; a Core reprint also owns its Kraken printing.
 - The client gates are not yet checked by `native-bindings` beyond the methods they patch.

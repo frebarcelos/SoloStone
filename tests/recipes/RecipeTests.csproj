@@ -6,6 +6,7 @@
     <DefineConstants>$(DefineConstants);ENGINE_SOURCE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../shared/RepoRoot.cs" Link="RepoRoot.cs" />
     <Compile Include="../../plugin/Recipe*.cs" />
     <Compile Include="../../plugin/LocalDecks.cs" />
     <Compile Include="../../plugin/LocalDeckCards.cs" />

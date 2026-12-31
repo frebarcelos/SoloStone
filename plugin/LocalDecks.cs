@@ -270,9 +270,19 @@ public static class LocalDecks
         new HashSet<string>(ClassicLedger.Value.Keys.Concat(krakenExpansionCards.Value.Select(c => c.Id)), StringComparer.Ordinal));
     private static readonly Lazy<HashSet<string>> krakenExpansionIds = new Lazy<HashSet<string>>(() =>
         new HashSet<string>(krakenExpansionCards.Value.Select(c => c.Id), StringComparer.Ordinal));
+    internal static bool StoredKrakenCard(string id) => id != null && storedKrakenIds.Value.Contains(id);
     internal static bool KrakenEnabled => KrakenExpansionCards.Value.Length != 0 && ClassicCards.Value.Length != 0;
     public static bool IsKrakenExpansionCard(string id) => id != null && krakenExpansionIds.Value.Contains(id);
     public static bool IsLegalKrakenCard(string id) => ClassicCompatibility.Enabled && id != null && krakenIds.Value.Contains(id);
+    // The printing Standard plays of a card a deck code names: the card itself, or the Classic printing of a Legacy or Core one
+    // (Fireball is CS2_029 in a 2017 code, CORE_CS2_029 today and VAN_CS2_029 in a Standard deck). Null when Standard has none.
+    internal static string KrakenPrinting(string id)
+    {
+        if (IsLegalKrakenCard(id)) return id;
+        if (string.IsNullOrEmpty(id)) return null;
+        string printed = id.StartsWith("CORE_", StringComparison.Ordinal) ? id.Substring("CORE_".Length) : id;
+        return IsLegalKrakenCard(printed) ? printed : IsLegalKrakenCard("VAN_" + printed) ? "VAN_" + printed : null;
+    }
     // Every historic era's expansion cards (Classic through The League of Explorers, and Standard's Year of the Kraken):
     // the collection holds, shows and crafts them. Ask this, not a list of eras.
     private static readonly Lazy<EngineCard[]> eraExpansionCards = new Lazy<EngineCard[]>(() =>

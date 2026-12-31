@@ -70,13 +70,19 @@ internal static partial class NativeUIProbe
             var main = (contents.Cards ?? new List<DeckCardData>()).Select(card => (CardIdOrNull(card.Def.Asset), card.Qty)).ToList();
             var side = (contents.SideboardCards ?? new List<SideBoardCardData>())
                 .Select(card => (CardIdOrNull(card.LinkedCardDbId), CardIdOrNull(card.Def.Asset), card.Qty)).ToList();
-            var plan = NativeDeckCodeImport.Plan(hero, __0.DeckName, null, main, side, __0.FormatType == FormatType.FT_CLASSIC, __0.FormatType == FormatType.FT_WILD);
+            // The client marks a 2017 Standard code as Wild, since its Standard does not know the old printings: the cards decide.
+            bool classic = __0.FormatType == FormatType.FT_CLASSIC;
+            bool kraken = !classic && NativeDeckCodeImport.IsKrakenCode(hero, main,
+                __0.FormatType == FormatType.FT_WILD && Options.GetFormatType() == FormatType.FT_WILD);
+            var plan = NativeDeckCodeImport.Plan(hero, __0.DeckName, null, main, side, classic, __0.FormatType == FormatType.FT_WILD, kraken);
+            // The client shows the collection in the code's format next: Standard, where the deck is.
+            if (kraken) __0.FormatType = FormatType.FT_STANDARD;
             pendingImport = new PendingImport { Plan = plan };
             importInFlight = true;
             LastImportStage = "planned";
             LastImportError = "";
             log.LogInfo("NATIVE_DECK import planned hero=" + plan.Hero + " cards=" + plan.Cards.Count + " sideboards=" + plan.Sideboards.Count
-                + " dropped=" + plan.Dropped + " code=" + plan.CodeCards);
+                + " dropped=" + plan.Dropped + " code=" + plan.CodeCards + (kraken ? " era=kraken" : ""));
             return true;
         }
         catch (DeckCodeRefusal refusal)

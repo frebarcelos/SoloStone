@@ -24,7 +24,8 @@ internal sealed class NativeRecipeTemplates
         if (format != FormatType.FT_WILD && format != FormatType.FT_STANDARD && format != FormatType.FT_CLASSIC)
             return new List<CollectionManager.TemplateDeck>();
         string deckFormat = format == FormatType.FT_CLASSIC ? LocalProfile.ClassicFormat
-            : format == FormatType.FT_WILD ? LocalProfile.WildFormat : LocalProfile.StandardFormat;
+            : format == FormatType.FT_WILD ? LocalProfile.WildFormat
+            : LocalDecks.KrakenEnabled ? LocalProfile.KrakenFormat : LocalProfile.StandardFormat;
         var entitlements = new HashSet<string>(owned, StringComparer.Ordinal);
         var ordered = RecipeLibrary.ShopOrder(recipes.Where(recipe => FitsFormat(recipe, deckFormat)
             && entitlements.Contains(recipe.Id) && recipe.Class == heroClass.ToString()));
@@ -36,8 +37,9 @@ internal sealed class NativeRecipeTemplates
 
     private static bool FitsFormat(DeckRecipe recipe, string format) =>
         format == LocalProfile.ClassicFormat ? recipe.IsClassic
-        : format == LocalProfile.WildFormat ? !recipe.IsClassic
-        : format == LocalProfile.StandardFormat && !recipe.IsClassic && !recipe.IsWild;
+        : format == LocalProfile.KrakenFormat ? recipe.IsKraken
+        : format == LocalProfile.WildFormat ? recipe.IsWild || recipe.Format == null
+        : format == LocalProfile.StandardFormat && recipe.Format == null;
 
     internal static List<CollectionManager.TemplateDeck> MergeClassicTemplates(
         IReadOnlyList<CollectionManager.TemplateDeck> ownedShop,
@@ -68,7 +70,7 @@ internal sealed class NativeRecipeTemplates
         var result = new CollectionManager.TemplateDeck {
             m_id = id, m_deckTemplateId = id, m_class = (TAG_CLASS)Enum.Parse(typeof(TAG_CLASS), recipe.Class),
             m_title = recipe.Name, m_description = recipe.Preview,
-            m_formatType = recipe.IsClassic ? FormatType.FT_CLASSIC : recipe.IsWild ? FormatType.FT_WILD : FormatType.FT_STANDARD,
+            m_formatType = recipe.IsClassic ? FormatType.FT_CLASSIC : LocalShop.ShownInWild(recipe.Format) ? FormatType.FT_WILD : FormatType.FT_STANDARD,
             m_isStarterDeck = false, m_rune1 = runes[0], m_rune2 = runes[1], m_rune3 = runes[2]
         };
         foreach (var row in recipe.Cards) result.m_cardIds.Add(row.Id, row.Count);

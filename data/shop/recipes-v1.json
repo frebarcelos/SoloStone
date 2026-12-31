@@ -14598,6 +14598,2085 @@
         "deckCode": "curated:npc-wild-casual-cagehead-deathrattle-dk",
         "changes": ""
       }
+    },
+    {
+      "id": "kraken-dragon-warrior",
+      "name": "Dragon Warrior",
+      "format": "Kraken",
+      "class": "WARRIOR",
+      "hero": "HERO_01",
+      "archetype": "Year of the Kraken Dragon Warrior",
+      "role": "strong",
+      "difficulty": "medium",
+      "tag": "meta",
+      "style": "midrange",
+      "research": null,
+      "preview": "Hold the board with Dragons and weapons, armor up with Alley Armorsmith, and finish with Grommash Hellscream.",
+      "guide": {
+        "strategy": "Clear early with Fiery War Axe and Ravaging Ghoul. Hold a Dragon for Blackwing Corruptor and Twilight Guardian. Spend armor with Shield Slam and finish with Grommash Hellscream.",
+        "strategyCards": [
+          "VAN_CS2_106",
+          "OG_149",
+          "BRM_034",
+          "AT_017",
+          "VAN_EX1_410"
+        ],
+        "mulligan": "Keep Fiery War Axe, Slam and Ravaging Ghoul. Keep Twilight Guardian with another Dragon. Return Grommash Hellscream and Drakonid Crusher.",
+        "keepCards": [
+          "VAN_CS2_106",
+          "VAN_EX1_391",
+          "OG_149",
+          "AT_017"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_106",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_108",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_391",
+          "count": 2
+        },
+        {
+          "id": "AT_064",
+          "count": 2
+        },
+        {
+          "id": "CFM_756",
+          "count": 2
+        },
+        {
+          "id": "BRM_034",
+          "count": 2
+        },
+        {
+          "id": "AT_017",
+          "count": 2
+        },
+        {
+          "id": "OG_149",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_011",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_604",
+          "count": 2
+        },
+        {
+          "id": "BRM_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_407",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_414",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_410",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_007",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-dragon-warrior",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-pirate-warrior",
+      "name": "Pirate Warrior",
+      "format": "Kraken",
+      "class": "WARRIOR",
+      "hero": "HERO_01",
+      "archetype": "Year of the Kraken Pirate Warrior",
+      "role": "strong",
+      "difficulty": "easy",
+      "tag": "meta",
+      "style": "aggro",
+      "research": null,
+      "preview": "Pull out Patches with any Pirate, raise your weapon's Attack and hit the enemy hero every turn.",
+      "guide": {
+        "strategy": "Play Pirates to call Patches the Pirate. Buff your weapon with Upgrade! and Bloodsail Cultist, make Dread Corsair cheap, then finish with Heroic Strike and Mortal Strike.",
+        "strategyCards": [
+          "CFM_637",
+          "VAN_EX1_409",
+          "OG_315",
+          "VAN_NEW1_022",
+          "VAN_CS2_105"
+        ],
+        "mulligan": "Keep N'Zoth's First Mate, Small-Time Buccaneer, Southsea Deckhand and Fiery War Axe. Return Patches the Pirate and Leeroy Jenkins.",
+        "keepCards": [
+          "OG_312",
+          "CFM_325",
+          "VAN_CS2_146",
+          "VAN_CS2_106"
+        ]
+      },
+      "cards": [
+        {
+          "id": "OG_312",
+          "count": 2
+        },
+        {
+          "id": "CFM_637",
+          "count": 1
+        },
+        {
+          "id": "CFM_325",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_146",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_106",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_105",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_018",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_604",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_409",
+          "count": 2
+        },
+        {
+          "id": "OG_315",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_011",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_408",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_112",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_022",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "CFM_651",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-pirate-warrior",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-aggro-shaman",
+      "name": "Aggro Shaman",
+      "format": "Kraken",
+      "class": "SHAMAN",
+      "hero": "HERO_02",
+      "archetype": "Year of the Kraken Aggro Shaman",
+      "role": "strong",
+      "difficulty": "easy",
+      "tag": "fan",
+      "style": "aggro",
+      "research": null,
+      "preview": "Take the early board with cheap weapons and Totems, land a 7/7 on turn four, and finish with burn.",
+      "guide": {
+        "strategy": "Win the board with Tunnel Trogg and Totem Golem. Follow with Flamewreathed Faceless on turn four. Finish with Lava Burst and Rockbiter Weapon on Doomhammer.",
+        "strategyCards": [
+          "LOE_018",
+          "AT_052",
+          "OG_024",
+          "VAN_EX1_241",
+          "VAN_CS2_045"
+        ],
+        "mulligan": "Keep Small-Time Buccaneer, Tunnel Trogg, Totem Golem and Spirit Claws. Return Patches the Pirate, Doomhammer and Leeroy Jenkins.",
+        "keepCards": [
+          "CFM_325",
+          "LOE_018",
+          "AT_052",
+          "KAR_063"
+        ]
+      },
+      "cards": [
+        {
+          "id": "CFM_325",
+          "count": 2
+        },
+        {
+          "id": "CFM_637",
+          "count": 1
+        },
+        {
+          "id": "LOE_018",
+          "count": 2
+        },
+        {
+          "id": "KAR_063",
+          "count": 2
+        },
+        {
+          "id": "AT_052",
+          "count": 2
+        },
+        {
+          "id": "OG_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_248",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_238",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_241",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_045",
+          "count": 2
+        },
+        {
+          "id": "CFM_717",
+          "count": 2
+        },
+        {
+          "id": "OG_028",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_567",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_565",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_010",
+          "count": 1
+        },
+        {
+          "id": "KAR_073",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-aggro-shaman",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-jade-shaman",
+      "name": "Jade Shaman",
+      "format": "Kraken",
+      "class": "SHAMAN",
+      "hero": "HERO_02",
+      "archetype": "Year of the Kraken Jade Shaman",
+      "role": "strong",
+      "difficulty": "medium",
+      "tag": "meta",
+      "style": "midrange",
+      "research": null,
+      "preview": "Control the board with Totems and cheap removal while each Jade Golem grows larger than the last.",
+      "guide": {
+        "strategy": "Open with Tunnel Trogg and Totem Golem. Trade with Jade Claws and Maelstrom Portal. Then outgrow the enemy with Jade Chieftain, Aya Blackpaw and Thing from Below.",
+        "strategyCards": [
+          "LOE_018",
+          "AT_052",
+          "CFM_717",
+          "KAR_073",
+          "CFM_312"
+        ],
+        "mulligan": "Keep Tunnel Trogg, Totem Golem, Jade Claws and Spirit Claws. Return Aya Blackpaw, Jade Chieftain and Fire Elemental.",
+        "keepCards": [
+          "LOE_018",
+          "AT_052",
+          "CFM_717",
+          "KAR_063"
+        ]
+      },
+      "cards": [
+        {
+          "id": "LOE_018",
+          "count": 2
+        },
+        {
+          "id": "CFM_717",
+          "count": 2
+        },
+        {
+          "id": "AT_052",
+          "count": 2
+        },
+        {
+          "id": "KAR_073",
+          "count": 2
+        },
+        {
+          "id": "CFM_707",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_565",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_246",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_259",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_248",
+          "count": 2
+        },
+        {
+          "id": "OG_028",
+          "count": 2
+        },
+        {
+          "id": "CFM_312",
+          "count": 2
+        },
+        {
+          "id": "CFM_902",
+          "count": 1
+        },
+        {
+          "id": "KAR_063",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_575",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_042",
+          "count": 1
+        },
+        {
+          "id": "OG_209",
+          "count": 1
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-jade-shaman",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-jade-rogue",
+      "name": "Jade Rogue",
+      "format": "Kraken",
+      "class": "ROGUE",
+      "hero": "HERO_03",
+      "archetype": "Year of the Kraken Jade Rogue",
+      "role": "strong",
+      "difficulty": "hard",
+      "tag": "fan",
+      "style": "tempo",
+      "research": null,
+      "preview": "Bounce and shuffle Jade minions so every Golem is bigger, and draw through the deck with Auctioneer.",
+      "guide": {
+        "strategy": "Trade with Backstab and SI:7 Agent. Return Aya Blackpaw with Shadowstep, or shuffle copies with Gang Up. Draw with Gadgetzan Auctioneer and cheap spells.",
+        "strategyCards": [
+          "VAN_CS2_072",
+          "VAN_EX1_134",
+          "CFM_902",
+          "VAN_EX1_144",
+          "BRM_007"
+        ],
+        "mulligan": "Keep Backstab, Jade Swarmer, SI:7 Agent and Swashburglar. Return Gang Up, Gadgetzan Auctioneer and Aya Blackpaw.",
+        "keepCards": [
+          "VAN_CS2_072",
+          "CFM_691",
+          "VAN_EX1_134",
+          "KAR_069"
+        ]
+      },
+      "cards": [
+        {
+          "id": "CFM_690",
+          "count": 2
+        },
+        {
+          "id": "CFM_691",
+          "count": 2
+        },
+        {
+          "id": "CFM_902",
+          "count": 1
+        },
+        {
+          "id": "CFM_715",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_095",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_129",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_072",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_145",
+          "count": 2
+        },
+        {
+          "id": "CFM_630",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_134",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_124",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_581",
+          "count": 1
+        },
+        {
+          "id": "KAR_069",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "BRM_007",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_144",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-jade-rogue",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-miracle-rogue",
+      "name": "Miracle Rogue",
+      "format": "Kraken",
+      "class": "ROGUE",
+      "hero": "HERO_03",
+      "archetype": "Year of the Kraken Miracle Rogue",
+      "role": "strong",
+      "difficulty": "hard",
+      "tag": "meta",
+      "style": "combo",
+      "research": null,
+      "preview": "Draw half the deck in one turn behind Conceal, then win with a huge Questing Adventurer or Edwin.",
+      "guide": {
+        "strategy": "Survive with Backstab and Eviscerate. Play Gadgetzan Auctioneer, chain cheap spells and hide it with Conceal. Win with Questing Adventurer, or Leeroy Jenkins and Cold Blood.",
+        "strategyCards": [
+          "VAN_CS2_072",
+          "VAN_EX1_124",
+          "VAN_EX1_095",
+          "VAN_EX1_128",
+          "VAN_EX1_044"
+        ],
+        "mulligan": "Keep Backstab, SI:7 Agent, Swashburglar and Counterfeit Coin. Keep Edwin VanCleef with cheap spells. Return Gadgetzan Auctioneer and Leeroy Jenkins.",
+        "keepCards": [
+          "VAN_CS2_072",
+          "VAN_EX1_134",
+          "KAR_069",
+          "CFM_630",
+          "VAN_EX1_613"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_072",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_145",
+          "count": 2
+        },
+        {
+          "id": "CFM_630",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_073",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_128",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_134",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_124",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_581",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_129",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_095",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_613",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_044",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "KAR_069",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_012",
+          "count": 1
+        },
+        {
+          "id": "LOE_012",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-miracle-rogue",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-grimy-paladin",
+      "name": "Grimy Paladin",
+      "format": "Kraken",
+      "class": "PALADIN",
+      "hero": "HERO_04",
+      "archetype": "Year of the Kraken Grimy Paladin",
+      "role": "strong",
+      "difficulty": "medium",
+      "tag": "meta",
+      "style": "aggro",
+      "research": null,
+      "preview": "Fill your hand with small minions, buff them all while they wait, and refill with Divine Favor.",
+      "guide": {
+        "strategy": "Buff your hand with Grimestreet Outfitter and Grimestreet Enforcer. Play the big minions with Blessing of Kings, and refill with Divine Favor when the enemy holds more cards.",
+        "strategyCards": [
+          "CFM_753",
+          "CFM_639",
+          "VAN_CS2_092",
+          "VAN_EX1_349"
+        ],
+        "mulligan": "Keep Argent Squire, Meanstreet Marshal, Grimestreet Outfitter and Rallying Blade. Return Tirion Fordring and Leeroy Jenkins.",
+        "keepCards": [
+          "VAN_EX1_008",
+          "CFM_759",
+          "CFM_753",
+          "OG_222"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_008",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_188",
+          "count": 2
+        },
+        {
+          "id": "CFM_321",
+          "count": 2
+        },
+        {
+          "id": "CFM_905",
+          "count": 2
+        },
+        {
+          "id": "CFM_753",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_349",
+          "count": 2
+        },
+        {
+          "id": "CFM_759",
+          "count": 2
+        },
+        {
+          "id": "CFM_639",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_092",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_382",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_097",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_093",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_383",
+          "count": 1
+        },
+        {
+          "id": "CFM_815",
+          "count": 1
+        },
+        {
+          "id": "OG_222",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-grimy-paladin",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-nzoth-paladin",
+      "name": "N'Zoth Paladin",
+      "format": "Kraken",
+      "class": "PALADIN",
+      "hero": "HERO_04",
+      "archetype": "Year of the Kraken N'Zoth Paladin",
+      "role": "strong",
+      "difficulty": "hard",
+      "tag": "fan",
+      "style": "control",
+      "research": null,
+      "preview": "Clear every board with Equality, trade your Deathrattle minions, then bring them all back at once.",
+      "guide": {
+        "strategy": "Clear with Equality and Consecration or Wild Pyromancer. Let Tirion Fordring, Sylvanas Windrunner and Cairne Bloodhoof die, then return them all with N'Zoth.",
+        "strategyCards": [
+          "VAN_EX1_619",
+          "VAN_CS2_093",
+          "VAN_NEW1_020",
+          "VAN_EX1_383",
+          "VAN_EX1_016"
+        ],
+        "mulligan": "Keep Doomsayer, Truesilver Champion, Aldor Peacekeeper and Wild Pyromancer. Return N'Zoth, Tirion Fordring and Ragnaros the Firelord.",
+        "keepCards": [
+          "VAN_NEW1_021",
+          "VAN_CS2_097",
+          "VAN_EX1_382",
+          "VAN_NEW1_020"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_619",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_093",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_097",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_382",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_020",
+          "count": 2
+        },
+        {
+          "id": "OG_198",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_021",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_383",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_110",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        },
+        {
+          "id": "OG_310",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_354",
+          "count": 1
+        },
+        {
+          "id": "KAR_057",
+          "count": 2
+        },
+        {
+          "id": "BRM_001",
+          "count": 2
+        },
+        {
+          "id": "OG_133",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "KAR_114",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_298",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_094",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-nzoth-paladin",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-face-hunter",
+      "name": "Face Hunter",
+      "format": "Kraken",
+      "class": "HUNTER",
+      "hero": "HERO_05",
+      "archetype": "Year of the Kraken Face Hunter",
+      "role": "strong",
+      "difficulty": "easy",
+      "tag": "fan",
+      "style": "aggro",
+      "research": null,
+      "preview": "Play cheap Beasts, ignore most minions, and finish with Kill Command and Leeroy Jenkins.",
+      "guide": {
+        "strategy": "Attack the enemy hero every turn with cheap minions and Eaglehorn Bow. Punish wide boards with Unleash the Hounds. Finish with Quick Shot and Kill Command.",
+        "strategyCards": [
+          "VAN_EX1_536",
+          "VAN_EX1_538",
+          "BRM_013",
+          "VAN_EX1_539"
+        ],
+        "mulligan": "Keep Leper Gnome, Fiery Bat, Alleycat and Huge Toad. Keep Animal Companion going second. Return Savannah Highmane and Leeroy Jenkins.",
+        "keepCards": [
+          "VAN_EX1_029",
+          "OG_179",
+          "CFM_315",
+          "LOE_046",
+          "VAN_NEW1_031"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_188",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_029",
+          "count": 2
+        },
+        {
+          "id": "OG_179",
+          "count": 2
+        },
+        {
+          "id": "CFM_315",
+          "count": 2
+        },
+        {
+          "id": "BRM_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_536",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_539",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_538",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_031",
+          "count": 2
+        },
+        {
+          "id": "LOE_046",
+          "count": 2
+        },
+        {
+          "id": "CFM_316",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_019",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_162",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_534",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_084",
+          "count": 1
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-face-hunter",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-midrange-hunter",
+      "name": "Midrange Hunter",
+      "format": "Kraken",
+      "class": "HUNTER",
+      "hero": "HERO_05",
+      "archetype": "Year of the Kraken Midrange Hunter",
+      "role": "strong",
+      "difficulty": "easy",
+      "tag": "meta",
+      "style": "midrange",
+      "research": null,
+      "preview": "A Beast on every turn, sticky Deathrattles in the middle, and Call of the Wild to finish.",
+      "guide": {
+        "strategy": "Play a Beast every turn and buff one with Houndmaster. Savannah Highmane is hard to clear. Win with Call of the Wild and Kill Command.",
+        "strategyCards": [
+          "VAN_DS1_070",
+          "VAN_EX1_534",
+          "OG_211",
+          "VAN_EX1_539"
+        ],
+        "mulligan": "Keep Alleycat, Fiery Bat, Kindly Grandmother and Animal Companion. Keep Huge Toad. Return Call of the Wild and Savannah Highmane.",
+        "keepCards": [
+          "CFM_315",
+          "OG_179",
+          "KAR_005",
+          "VAN_NEW1_031",
+          "LOE_046"
+        ]
+      },
+      "cards": [
+        {
+          "id": "CFM_315",
+          "count": 2
+        },
+        {
+          "id": "OG_179",
+          "count": 2
+        },
+        {
+          "id": "KAR_005",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_031",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_539",
+          "count": 2
+        },
+        {
+          "id": "CFM_316",
+          "count": 2
+        },
+        {
+          "id": "OG_216",
+          "count": 2
+        },
+        {
+          "id": "VAN_DS1_070",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_534",
+          "count": 2
+        },
+        {
+          "id": "OG_211",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_536",
+          "count": 2
+        },
+        {
+          "id": "BRM_013",
+          "count": 2
+        },
+        {
+          "id": "LOE_046",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_084",
+          "count": 1
+        },
+        {
+          "id": "OG_309",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-midrange-hunter",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-ramp-druid",
+      "name": "Ramp Druid",
+      "format": "Kraken",
+      "class": "DRUID",
+      "hero": "HERO_06",
+      "archetype": "Year of the Kraken Ramp Druid",
+      "role": "strong",
+      "difficulty": "medium",
+      "tag": "fan",
+      "style": "control",
+      "research": null,
+      "preview": "Reach high Mana early and play big Taunts and Legendary minions turns ahead of the enemy.",
+      "guide": {
+        "strategy": "Speed up with Innervate, Wild Growth and Mire Keeper. Clear with Swipe, hold with Ancient of War, and win with Cenarius and Ragnaros the Firelord.",
+        "strategyCards": [
+          "VAN_EX1_169",
+          "VAN_CS2_013",
+          "OG_202",
+          "VAN_CS2_012",
+          "VAN_EX1_178"
+        ],
+        "mulligan": "Keep Innervate, Wild Growth, Wrath and Mire Keeper. Keep Living Roots against fast decks. Return Cenarius and Ragnaros the Firelord.",
+        "keepCards": [
+          "VAN_EX1_169",
+          "VAN_CS2_013",
+          "VAN_EX1_154",
+          "OG_202",
+          "AT_037"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_169",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_154",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_012",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_164",
+          "count": 2
+        },
+        {
+          "id": "OG_047",
+          "count": 2
+        },
+        {
+          "id": "OG_202",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_165",
+          "count": 2
+        },
+        {
+          "id": "OG_044",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_008",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_178",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_573",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_298",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_166",
+          "count": 2
+        },
+        {
+          "id": "AT_037",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-ramp-druid",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-jade-druid",
+      "name": "Jade Druid",
+      "format": "Kraken",
+      "class": "DRUID",
+      "hero": "HERO_06",
+      "archetype": "Year of the Kraken Jade Druid",
+      "role": "strong",
+      "difficulty": "medium",
+      "tag": "meta",
+      "style": "control",
+      "research": null,
+      "preview": "Every Jade Golem is larger than the last, and Jade Idol means you never run out of cards.",
+      "guide": {
+        "strategy": "Grow your Mana with Jade Blossom and Wild Growth. Draw with Nourish and summon ever larger Golems with Jade Behemoth and Aya Blackpaw. Shuffle Jade Idol in long games.",
+        "strategyCards": [
+          "CFM_713",
+          "VAN_CS2_013",
+          "VAN_EX1_164",
+          "CFM_343",
+          "CFM_902"
+        ],
+        "mulligan": "Keep Innervate, Wild Growth, Jade Blossom and Wrath. Return Aya Blackpaw, Jade Behemoth and Ancient of War.",
+        "keepCards": [
+          "VAN_EX1_169",
+          "VAN_CS2_013",
+          "CFM_713",
+          "VAN_EX1_154"
+        ]
+      },
+      "cards": [
+        {
+          "id": "CFM_602",
+          "count": 2
+        },
+        {
+          "id": "CFM_713",
+          "count": 2
+        },
+        {
+          "id": "CFM_715",
+          "count": 2
+        },
+        {
+          "id": "CFM_343",
+          "count": 2
+        },
+        {
+          "id": "CFM_902",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_169",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_013",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_154",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_012",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_164",
+          "count": 2
+        },
+        {
+          "id": "OG_044",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_008",
+          "count": 2
+        },
+        {
+          "id": "OG_047",
+          "count": 2
+        },
+        {
+          "id": "OG_202",
+          "count": 2
+        },
+        {
+          "id": "LOE_115",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_178",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-jade-druid",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-zoolock",
+      "name": "Zoolock",
+      "format": "Kraken",
+      "class": "WARLOCK",
+      "hero": "HERO_07",
+      "archetype": "Year of the Kraken Zoolock",
+      "role": "strong",
+      "difficulty": "easy",
+      "tag": "fan",
+      "style": "aggro",
+      "research": null,
+      "preview": "Flood the board with cheap minions, draw with your Hero Power, and finish with Doomguard.",
+      "guide": {
+        "strategy": "Fill the board with Flame Imp and Possessed Villager and use Life Tap for cards. Grow Darkshire Councilman, protect with Defender of Argus, and finish with Doomguard.",
+        "strategyCards": [
+          "VAN_EX1_319",
+          "OG_241",
+          "OG_113",
+          "VAN_EX1_093",
+          "VAN_EX1_310"
+        ],
+        "mulligan": "Keep Flame Imp, Possessed Villager, Voidwalker and Darkshire Councilman. Return Doomguard, Leeroy Jenkins and Soulfire.",
+        "keepCards": [
+          "VAN_EX1_319",
+          "OG_241",
+          "VAN_CS2_065",
+          "OG_113"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_EX1_319",
+          "count": 2
+        },
+        {
+          "id": "OG_241",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_188",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_162",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_019",
+          "count": 2
+        },
+        {
+          "id": "BRM_006",
+          "count": 2
+        },
+        {
+          "id": "OG_113",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_093",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_310",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_316",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_308",
+          "count": 1
+        },
+        {
+          "id": "OG_114",
+          "count": 2
+        },
+        {
+          "id": "KAR_205",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_065",
+          "count": 2
+        },
+        {
+          "id": "CFM_120",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_302",
+          "count": 1
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-zoolock",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-renolock",
+      "name": "Renolock",
+      "format": "Kraken",
+      "class": "WARLOCK",
+      "hero": "HERO_07",
+      "archetype": "Year of the Kraken Renolock",
+      "role": "strong",
+      "difficulty": "hard",
+      "tag": "meta",
+      "style": "control",
+      "research": null,
+      "preview": "Thirty different cards: draw with Life Tap, heal to full with Reno Jackson and outlast everyone.",
+      "guide": {
+        "strategy": "Use Life Tap freely, because Reno Jackson heals you to full while the deck has no duplicates. Clear with Hellfire and Twisting Nether. Win with Kazakus or Lord Jaraxxus.",
+        "strategyCards": [
+          "LOE_011",
+          "VAN_CS2_062",
+          "VAN_EX1_312",
+          "CFM_621",
+          "VAN_EX1_323"
+        ],
+        "mulligan": "Keep Reno Jackson against fast decks. Keep Mistress of Mixtures, Dark Peddler and Kabal Courier. Keep Twilight Drake against slow decks. Return Lord Jaraxxus.",
+        "keepCards": [
+          "LOE_011",
+          "CFM_120",
+          "LOE_023",
+          "CFM_649",
+          "VAN_EX1_043"
+        ]
+      },
+      "cards": [
+        {
+          "id": "LOE_011",
+          "count": 1
+        },
+        {
+          "id": "CFM_621",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_302",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_308",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_057",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_062",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_309",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_303",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_312",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_012",
+          "count": 1
+        },
+        {
+          "id": "CFM_751",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_323",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_005",
+          "count": 1
+        },
+        {
+          "id": "BRM_028",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_043",
+          "count": 1
+        },
+        {
+          "id": "LOE_023",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_117",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_058",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_093",
+          "count": 1
+        },
+        {
+          "id": "CFM_649",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_298",
+          "count": 1
+        },
+        {
+          "id": "CFM_120",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_066",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_021",
+          "count": 1
+        },
+        {
+          "id": "CFM_619",
+          "count": 1
+        },
+        {
+          "id": "BRM_006",
+          "count": 1
+        },
+        {
+          "id": "OG_113",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_564",
+          "count": 1
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-renolock",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-tempo-mage",
+      "name": "Tempo Mage",
+      "format": "Kraken",
+      "class": "MAGE",
+      "hero": "HERO_08",
+      "archetype": "Year of the Kraken Tempo Mage",
+      "role": "strong",
+      "difficulty": "medium",
+      "tag": "meta",
+      "style": "tempo",
+      "research": null,
+      "preview": "Play cheap minions, turn every spell into damage with Flamewaker, and finish with burn.",
+      "guide": {
+        "strategy": "Lead with Mana Wyrm and Sorcerer's Apprentice. Hold cheap spells for Flamewaker. Play Secrets free with Kirin Tor Mage to power Medivh's Valet. Finish with Fireball.",
+        "strategyCards": [
+          "VAN_NEW1_012",
+          "VAN_EX1_608",
+          "BRM_002",
+          "VAN_EX1_612",
+          "KAR_092"
+        ],
+        "mulligan": "Keep Mana Wyrm, Babbling Book, Sorcerer's Apprentice and Frostbolt. Return Archmage Antonidas, Firelands Portal and Leeroy Jenkins.",
+        "keepCards": [
+          "VAN_NEW1_012",
+          "KAR_009",
+          "VAN_EX1_608",
+          "VAN_CS2_024"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_NEW1_012",
+          "count": 2
+        },
+        {
+          "id": "KAR_076",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_029",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_024",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_608",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_612",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_287",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_294",
+          "count": 1
+        },
+        {
+          "id": "BRM_002",
+          "count": 2
+        },
+        {
+          "id": "KAR_009",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_023",
+          "count": 2
+        },
+        {
+          "id": "LOE_002",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_277",
+          "count": 2
+        },
+        {
+          "id": "KAR_092",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_116",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_559",
+          "count": 1
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-tempo-mage",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-reno-mage",
+      "name": "Reno Mage",
+      "format": "Kraken",
+      "class": "MAGE",
+      "hero": "HERO_08",
+      "archetype": "Year of the Kraken Reno Mage",
+      "role": "strong",
+      "difficulty": "hard",
+      "tag": "meta",
+      "style": "control",
+      "research": null,
+      "preview": "Thirty different cards: survive with Ice Block and Reno Jackson, then win with Alexstrasza and burn.",
+      "guide": {
+        "strategy": "Clear with Volcanic Potion and Flamestrike, and heal with Reno Jackson while the deck has no duplicates. Set up Alexstrasza, then burn with Fireball and Archmage Antonidas.",
+        "strategyCards": [
+          "CFM_065",
+          "VAN_CS2_032",
+          "LOE_011",
+          "VAN_EX1_561",
+          "VAN_CS2_029"
+        ],
+        "mulligan": "Keep Reno Jackson and Volcanic Potion against fast decks. Keep Frostbolt, Doomsayer and Kabal Courier. Return Alexstrasza and Yogg-Saron.",
+        "keepCards": [
+          "LOE_011",
+          "CFM_065",
+          "VAN_CS2_024",
+          "VAN_NEW1_021",
+          "CFM_649"
+        ]
+      },
+      "cards": [
+        {
+          "id": "LOE_011",
+          "count": 1
+        },
+        {
+          "id": "CFM_621",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_024",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_029",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_022",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_023",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_032",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_295",
+          "count": 1
+        },
+        {
+          "id": "KAR_009",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_021",
+          "count": 1
+        },
+        {
+          "id": "CFM_649",
+          "count": 1
+        },
+        {
+          "id": "KAR_076",
+          "count": 1
+        },
+        {
+          "id": "OG_090",
+          "count": 1
+        },
+        {
+          "id": "CFM_065",
+          "count": 1
+        },
+        {
+          "id": "LOE_002",
+          "count": 1
+        },
+        {
+          "id": "BRM_028",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_561",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_559",
+          "count": 1
+        },
+        {
+          "id": "OG_134",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_005",
+          "count": 1
+        },
+        {
+          "id": "KAR_092",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_066",
+          "count": 1
+        },
+        {
+          "id": "CFM_066",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_012",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_031",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_608",
+          "count": 1
+        },
+        {
+          "id": "VAN_CS2_033",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_298",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_016",
+          "count": 1
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-reno-mage",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-cthun-priest",
+      "name": "C'Thun Priest",
+      "format": "Kraken",
+      "class": "PRIEST",
+      "hero": "HERO_09",
+      "archetype": "Year of the Kraken C'Thun Priest",
+      "role": "strong",
+      "difficulty": "medium",
+      "tag": "fan",
+      "style": "control",
+      "research": null,
+      "preview": "Clear the board turn after turn while cultists make C'Thun grow, then win with one huge Battlecry.",
+      "guide": {
+        "strategy": "Remove threats with Entomb and Excavated Evil. Grow C'Thun with Beckoner of Evil and Disciple of C'Thun. Stabilize with Twin Emperor Vek'lor, then play C'Thun.",
+        "strategyCards": [
+          "LOE_104",
+          "LOE_111",
+          "OG_280",
+          "OG_281",
+          "OG_162"
+        ],
+        "mulligan": "Keep Northshire Cleric, Beckoner of Evil, Hooded Acolyte and Power Word: Shield. Return Doomcaller, Twilight Elder and Twin Emperor Vek'lor.",
+        "keepCards": [
+          "VAN_CS2_235",
+          "OG_281",
+          "OG_334",
+          "VAN_CS2_004"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_004",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_234",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_622",
+          "count": 2
+        },
+        {
+          "id": "VAN_NEW1_020",
+          "count": 2
+        },
+        {
+          "id": "OG_281",
+          "count": 2
+        },
+        {
+          "id": "OG_162",
+          "count": 2
+        },
+        {
+          "id": "OG_096",
+          "count": 2
+        },
+        {
+          "id": "OG_286",
+          "count": 2
+        },
+        {
+          "id": "LOE_111",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_591",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_621",
+          "count": 1
+        },
+        {
+          "id": "LOE_104",
+          "count": 2
+        },
+        {
+          "id": "OG_255",
+          "count": 1
+        },
+        {
+          "id": "OG_280",
+          "count": 1
+        },
+        {
+          "id": "OG_131",
+          "count": 1
+        },
+        {
+          "id": "OG_334",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_235",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS1_112",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-cthun-priest",
+        "changes": ""
+      }
+    },
+    {
+      "id": "kraken-dragon-priest",
+      "name": "Dragon Priest",
+      "format": "Kraken",
+      "class": "PRIEST",
+      "hero": "HERO_09",
+      "archetype": "Year of the Kraken Dragon Priest",
+      "role": "strong",
+      "difficulty": "medium",
+      "tag": "meta",
+      "style": "midrange",
+      "research": null,
+      "preview": "Strong Dragons on every turn, card advantage from Drakonid Operative and board clears when behind.",
+      "guide": {
+        "strategy": "Hold a Dragon to power Wyrmrest Agent, Netherspite Historian and Book Wyrm. Drakonid Operative wins the middle turns. Clear with Dragonfire Potion, which spares your Dragons.",
+        "strategyCards": [
+          "AT_116",
+          "KAR_062",
+          "KAR_033",
+          "CFM_605",
+          "CFM_662"
+        ],
+        "mulligan": "Keep Northshire Cleric, Twilight Whelp, Wyrmrest Agent and Netherspite Historian. Return Ysera, Dragonfire Potion and Book Wyrm.",
+        "keepCards": [
+          "VAN_CS2_235",
+          "BRM_004",
+          "AT_116",
+          "KAR_062"
+        ]
+      },
+      "cards": [
+        {
+          "id": "VAN_CS2_235",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_004",
+          "count": 2
+        },
+        {
+          "id": "BRM_004",
+          "count": 2
+        },
+        {
+          "id": "KAR_062",
+          "count": 2
+        },
+        {
+          "id": "KAR_033",
+          "count": 2
+        },
+        {
+          "id": "AT_116",
+          "count": 2
+        },
+        {
+          "id": "BRM_034",
+          "count": 2
+        },
+        {
+          "id": "AT_017",
+          "count": 2
+        },
+        {
+          "id": "VAN_CS2_234",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_622",
+          "count": 1
+        },
+        {
+          "id": "CFM_626",
+          "count": 2
+        },
+        {
+          "id": "CFM_605",
+          "count": 2
+        },
+        {
+          "id": "VAN_EX1_284",
+          "count": 2
+        },
+        {
+          "id": "CFM_662",
+          "count": 2
+        },
+        {
+          "id": "CFM_603",
+          "count": 1
+        },
+        {
+          "id": "VAN_EX1_572",
+          "count": 1
+        },
+        {
+          "id": "VAN_NEW1_023",
+          "count": 2
+        }
+      ],
+      "sideboards": [],
+      "source": {
+        "site": "SoloStone Year of the Kraken Curated",
+        "url": "https://github.com/KeyStarr/SoloStone",
+        "accessed": "2026-12-30",
+        "patch": "Mean Streets of Gadgetzan (April 2017 balance)",
+        "deckCode": "curated:npc-kraken-dragon-priest",
+        "changes": ""
+      }
     }
   ]
 }

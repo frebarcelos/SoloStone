@@ -132,8 +132,121 @@ internal static partial class Program
             Check(p.GetDraft(deckId)?.Format == LocalProfile.StandardFormat, "a V23 deck of today's Standard keeps its cards and format");
         Check(ReadProfile(v23).Version == LocalProfile.SaveVersion
             && original.SequenceEqual(File.ReadAllBytes(v23 + ".v23.bak")), "V23 upgrades with a byte-exact backup");
+        KrakenDeckCodes(directory, options);
+        KrakenShopDecks(directory);
+        KrakenClassRewards(directory);
         KrakenPacks(directory);
         Console.WriteLine("PASS Kraken Standard profile: legality, display, starters, Kraken decks, Kraken match, mode checks, Standard ladder, reload, V23 upgrade");
+    }
+
+    // A pasted code of Year of the Kraken cards makes a Standard deck, whatever printing it names.
+    private static void KrakenDeckCodes(string directory, ProfileOptions options)
+    {
+        string path = Path.Combine(directory, "kraken-codes.xml");
+        using (var created = new LocalProfile(path, options)) created.PersistNewProfile(options);
+        // A 2017 Freeze Mage: the Legacy printings of its Classic cards, and cards of the year's sets.
+        var code = new[] { "CS2_029", "CS2_024", "CS2_026", "CS2_028", "EX1_277", "EX1_289", "EX1_295", "EX1_015", "NEW1_021", "CS2_023", "EX1_096", "LOE_002", "CS2_031" }
+            .Select(id => (id, 2)).Concat(new[] { ("EX1_561", 1), ("EX1_012", 1), ("BRM_028", 1), ("CFM_621", 1) }).ToArray();
+        Check(NativeDeckCodeImport.IsKrakenCode("HERO_08", code, false) && !NativeDeckCodeImport.IsKrakenCode("HERO_08", code, true),
+            "a 2017 code is a Standard deck, and a Wild deck for a player on the Wild tab");
+        var plan = NativeDeckCodeImport.Plan("HERO_08", "Freeze Mage", null, code, null, wild: true, kraken: true);
+        Check(plan.IsKraken && !plan.IsWild && plan.Cards.Count == 30 && plan.Dropped == 0
+            && plan.Cards.Contains("VAN_CS2_029") && plan.Cards.Contains("LOE_002") && !plan.Cards.Contains("CS2_029"),
+            "its Classic cards import as their Classic printings: " + plan.Dropped + " dropped");
+        using (var p = new LocalProfile(path, options)) {
+            var saved = p.CreateDraftFromCode(plan.Name, plan.Hero, plan.Cards, plan.Sideboards, LocalProfile.KrakenFormat);
+            Check(saved.Format == LocalProfile.KrakenFormat && p.IsDeckComplete(saved.Id), "the code creates a complete Standard deck");
+        }
+        using (var p = new LocalProfile(path, options)) Check(p.CustomDecks.Single().Format == LocalProfile.KrakenFormat, "the imported deck survives a reload");
+
+        Check(LocalDecks.KrakenPrinting("CORE_CS2_029") == "VAN_CS2_029" && LocalDecks.KrakenPrinting("OG_134") == "OG_134"
+            && LocalDecks.KrakenPrinting("FP1_001") == null && LocalDecks.KrakenPrinting("UNG_015") == null && LocalDecks.KrakenPrinting(null) == null,
+            "Kraken printings of a code's cards");
+        foreach (string outsider in new[] { "FP1_001", "UNG_015", "CATA_485" })
+            Check(!NativeDeckCodeImport.IsKrakenCode("HERO_08", code.Append((outsider, 1)), false), "a card outside the year keeps the code Wild: " + outsider);
+        Check(!NativeDeckCodeImport.IsKrakenCode("HERO_10", code, false) && !NativeDeckCodeImport.IsKrakenCode("HERO_08", new (string, int)[0], false),
+            "a Demon Hunter or empty code is no Standard deck");
+        // A deck shared from this version holds VAN_ cards, which only Standard takes: it stays Standard on the Wild tab, less what does not fit.
+        var shared = LocalDecks.KrakenStarters.Single(d => d.Hero == "HERO_01").CardIds.GroupBy(id => id).Select(g => (g.Key, g.Count())).ToArray();
+        Check(NativeDeckCodeImport.IsKrakenCode("HERO_01", shared.Append(("FP1_001", 1)), true), "a code holding Classic printings is a Standard deck");
+        var mixed = NativeDeckCodeImport.Plan("HERO_01", null, "New deck", shared.Append(("FP1_001", 1)), null, kraken: true);
+        Check(mixed.IsKraken && mixed.Cards.Count == 30 && mixed.Unusable == 1, "a card outside the year is left out and counted");
+        // Two printings of one card share its copy limit.
+        var twice = NativeDeckCodeImport.Plan("HERO_08", null, "New deck", new[] { ("CS2_029", 2), ("CORE_CS2_029", 2) }, null, kraken: true);
+        Check(twice.Cards.SequenceEqual(new[] { "VAN_CS2_029", "VAN_CS2_029" }) && twice.OverLimit == 2, "printings of one card share its copies");
+        Console.WriteLine("PASS Kraken deck codes: printings, format choice, saved deck");
+    }
+
+    // The shop's Standard decks are the Year of the Kraken's; decks of today's Standard are found with the Wild ones.
+    private static void KrakenShopDecks(string directory)
+    {
+        var recipes = LocalShop.Default.Recipes.Where(r => LocalShop.ShownInStandard(r.Format)).ToArray();
+        Check(recipes.Length == 18 && recipes.All(r => r.IsKraken) && LocalShop.Default.Recipes.Count(r => LocalShop.ShownInWild(r.Format)) == 109
+            && LocalShop.Default.Library.Validate().Count == 0, "18 Standard shop decks; 72 of today's Standard and 37 Wild ones on the Wild tab");
+        string path = Path.Combine(directory, "kraken-shop.xml");
+        using (var p = new LocalProfile(path)) {
+            p.CommitChange(next => { next.GoldBalance = 1000000; return true; });
+            foreach (var recipe in recipes) {
+                string product = "deck-" + recipe.Id;
+                int price = p.PurchasePrice(product), gold = p.Gold;
+                var receipt = p.Purchase(product, 1, price, product);
+                var bought = p.GetDraft(receipt.Granted.DeckId.Value);
+                Check(price > 100 && p.Gold == gold - price && bought.Format == LocalProfile.KrakenFormat && bought.SourceRecipeId == recipe.Id
+                    && p.IsDeckComplete(bought.Id) && receipt.Granted.Cards.All(c => LocalDecks.IsLegalKrakenCard(c.CardId)),
+                    "bought " + recipe.Id + " for " + price);
+                p.DeleteDraft(bought.Id);
+                var again = p.SaveDeckFromRecipe(recipe.Id, new LocalCustomDeck { Name = bought.Name, Hero = bought.Hero, Cards = bought.Cards.ToList() });
+                Check(again.Format == LocalProfile.KrakenFormat && p.IsDeckComplete(again.Id), "its recipe builds the Standard deck again");
+                var deck = LocalProfile.PlayableDeck(again.Name, again.Hero, again.Cards, again.Sideboards, again.Format);
+                NativeUIProjection.ValidateStart(p, "custom:" + again.Id, deck, true);
+                p.DeleteDraft(again.Id);
+            }
+        }
+        using (var p = new LocalProfile(path)) Check(recipes.All(r => p.OwnedRecipes.Contains(r.Id)), "the bought Standard decks survive a reload");
+        Console.WriteLine("PASS Kraken shop decks: tabs, prices, purchase, recipe, start checks");
+    }
+
+    // Class levels 11 to 60 of the nine classes pay Golden cards their Standard plays.
+    private static void KrakenClassRewards(string directory)
+    {
+        var rewards = LocalClassRewards.ActiveRewards.ToArray();
+        foreach (string hero in LocalCoreProgression.Heroes) {
+            var rows = rewards.Where(row => row.Hero == hero).OrderBy(row => row.Level).ToArray();
+            bool kraken = LocalDecks.ClassicHeroes.Contains(hero);
+            Check(rows.Select(row => row.Level).SequenceEqual(Enumerable.Range(11, 50)) && rows.Select(row => row.CardId).Distinct().Count() == 50
+                && rows.All(row => kraken ? LocalDecks.IsLegalKrakenCard(row.CardId) && row.Premium == 1 && LocalClassRewards.IsAvailable(row.CardId)
+                    && LocalDecks.StoredCard(row.CardId).Class == LocalDecks.HeroClass(hero) && row.Copies == LocalCrafting.Playset(row.CardId)
+                    : row.Meta != LocalClassRewards.KrakenMeta)
+                && (!kraken || LocalDecks.StoredCard(rows.Last().CardId).Rarity == Rarity.LEGENDARY), "fifty class rewards for " + hero);
+            if (kraken) Console.WriteLine(hero + " Basic fillers: " + rows.Count(row => LocalDecks.StoredCard(row.CardId).Rarity == Rarity.FREE)
+                + ", Legendary: " + rows.Count(row => row.Copies == 1) + ", first " + rows[0].CardId + ", last " + rows.Last().CardId);
+        }
+        // A save that claimed levels 11 to 15 of today's schedule keeps them; level 16 on pays the new one, once.
+        string path = Path.Combine(directory, "kraken-rewards.xml");
+        using (var p = new LocalProfile(path)) p.CommitChange(next => { next.GoldBalance = 1; return true; });
+        var data = ReadProfile(path);
+        foreach (var row in LocalClassRewards.Rewards.Where(row => row.Meta == LocalClassRewards.ActiveMeta && row.Hero == "HERO_08" && row.Level <= 15)) {
+            data.ClassRewardGrants.Add(new LocalClassRewardGrant { Hero = row.Hero, Level = row.Level, CardId = row.CardId, Premium = row.Premium, Copies = row.Copies, ScheduleVersion = 1 });
+            data.PremiumCollection.Add(new LocalCardCount { Id = row.CardId, Premium = row.Premium, Count = row.Copies, Acquired = row.Copies });
+        }
+        data.ClassXp.Single(row => row.Hero == "HERO_08").Xp = LocalCoreProgression.LevelThresholds[20 - 1];
+        WriteProfile(path, data);
+        var expected = rewards.Where(row => row.Hero == "HERO_08" && row.Level > 15 && row.Level <= 20).ToArray();
+        for (int pass = 0; pass < 2; pass++) {
+            using (var p = new LocalProfile(path)) {
+                if (pass == 0) {
+                    var match = p.Begin(LocalDecks.KrakenStarters.Single(d => d.Hero == "HERO_08").Id, LocalDecks.KrakenStarters.First().Id, 5, null, null, null, null);
+                    p.Settle(match.Id, "Won", 10, false);
+                    p.AcknowledgeRewardPresentation(match.Id);
+                }
+                Check(expected.Length == 5 && expected.All(row => p.OwnedCount(row.CardId, 1) == row.Copies), "levels 16 to 20 pay Golden Standard cards");
+                CheckNativeCollection(p, "class rewards");
+            }
+            var grants = ReadProfile(path).ClassRewardGrants.Where(row => row.Hero == "HERO_08").OrderBy(row => row.Level).ToArray();
+            Check(grants.Select(row => row.Level).SequenceEqual(Enumerable.Range(11, 10)) && grants.Take(5).All(row => !LocalDecks.IsLegalKrakenCard(row.CardId))
+                && grants.Skip(5).Select(row => row.CardId).SequenceEqual(expected.Select(row => row.CardId)), "claimed levels keep their cards and pay once");
+        }
+        Console.WriteLine("PASS Kraken class rewards: schedule, claimed levels, grants, reload");
     }
 
     // Standard packs hold the Year of the Kraken, and its three sets that had packs have their own.

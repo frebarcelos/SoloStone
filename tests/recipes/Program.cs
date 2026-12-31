@@ -25,8 +25,20 @@ string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures/
 RecipeLibrary Fresh() => RecipeLibrary.LoadText(json);
 var shipped = RecipeLibrary.Load(path);
 Check(shipped.Validate().Count == 0, "shipped library validates");
-Check(shipped.Recipes.Count + shipped.Withheld.Count == 121, "all 121 shipped recipes accounted for");
-Check(shipped.Recipes.Count(r => !r.IsClassic && !r.IsWild) + shipped.Withheld.Count(r => !r.IsClassic && !r.IsWild) == 72, "72 Standard recipes");
+Check(shipped.Recipes.Count + shipped.Withheld.Count == 139, "all 139 shipped recipes accounted for");
+Check(shipped.Recipes.Count(r => r.Format == null) + shipped.Withheld.Count(r => r.Format == null) == 72, "72 recipes of today's Standard");
+var krakenRecipes = shipped.Recipes.Where(r => r.IsKraken).ToArray();
+Check(krakenRecipes.Length == 18 && shipped.Withheld.All(r => !r.IsKraken)
+    && LocalDecks.ClassicHeroes.All(hero => krakenRecipes.Count(r => r.Hero == hero) == 2 && krakenRecipes.Any(r => r.Hero == hero && r.Tag == "meta")),
+    "18 active Year of the Kraken recipes, two per class with a meta one");
+{
+    // The shop's lists are the ones the Standard opponents play: a card that changes in one changes in both.
+    var opponents = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot.Find("data/npc/kraken-decks-v1.json")!, "data/npc/kraken-decks-v1.json")))!["decks"]!.AsArray();
+    foreach (var recipe in krakenRecipes)
+        Check(opponents.Single(deck => "curated:" + (string)deck!["id"]! == recipe.Source.DeckCode)!["cards"]!.AsArray()
+            .Select(row => (string)row!["id"]! + ":" + (int)row["count"]!).SequenceEqual(recipe.Cards.Select(row => row.Id + ":" + row.Count)),
+            recipe.Id + " is its opponent's list");
+}
 Check(shipped.Recipes.Count(r => r.IsClassic) == 12 && shipped.Withheld.Count(r => r.IsClassic) == 0, "12 active Classic recipes");
 Check(shipped.Recipes.Count(r => r.IsWild) == 37 && shipped.Withheld.Count(r => r.IsWild) == 0, "37 active Wild recipes");
 Check(shipped.Withheld.All(r => r.Pending != null && r.Pending.Waiting && r.Pending.Fallback == null
@@ -75,7 +87,7 @@ Check(shipped.Recipes.Select(recipe => recipe.Id).Distinct().Count() == shipped.
 // either may be the one in play. The data carries nothing else (no dead guide fields).
 {
     var rawRecipes = JsonNode.Parse(File.ReadAllText(path))!["recipes"]!.AsArray();
-    Check(rawRecipes.Count == 121, "guide check reads all 121 recipes");
+    Check(rawRecipes.Count == 139, "guide check reads all 139 recipes");
     string CardDisplayName(string id)
     {
         var card = RecipeLibrary.FindCard(id) ?? throw new Exception("Unknown recipe card: " + id);
@@ -222,6 +234,14 @@ var badClassicCard = RecipeLibrary.Load(path);
 var classicWithStandard = badClassicCard.Recipes.Single(r => r.Id == badClassicBase.Id);
 classicWithStandard.Cards[0].Id = "CORE_CS2_024";
 Check(badClassicCard.Validate(classicWithStandard).Any(e => e.Contains("Classic pool")), "Classic recipe holding non-VAN card rejected");
+Check(shipped.BuildDeck(krakenRecipes[0], _ => 2).Deck.IsKraken, "Year of the Kraken recipe builds an IsKraken deck");
+foreach (string outsider in new[] { "CORE_CS2_024", "FP1_001", "UNG_015" })
+{
+    var badKraken = RecipeLibrary.Load(path);
+    var recipe = badKraken.Recipes.First(r => r.IsKraken);
+    recipe.Cards[0].Id = outsider;
+    Check(badKraken.Validate(recipe).Any(e => e.Contains("Year of the Kraken pool")), "Year of the Kraken recipe holding " + outsider + " rejected");
+}
 Bad(r => r.Hero = "HERO_01", "class hero mismatch");
 Bad(r => r.Hero = "HERO_99", "unknown hero");
 Bad(r => r.Cards[0].Id = "NO_SUCH_CARD", "unregistered card");
