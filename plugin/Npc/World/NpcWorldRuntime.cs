@@ -18,6 +18,9 @@ public static class NpcWorldRuntime
     // Classic Arena opponents: the Classic catalog's VAN_ drafts (npc-arena-classic-*); null without it, so Classic Arena
     // matches refuse to start while the run itself (draft, rewards) keeps working.
     public static ArenaMatchmaker ClassicArena { get; private set; }
+    // The Regular Arena's opponents while Standard is the Year of the Kraken: npc-arena-kraken-* drafts; null without them.
+    public static ArenaMatchmaker KrakenArena { get; private set; }
+    private static Func<IReadOnlyList<PopulationDeck>> arenaPopulation, krakenArenaPopulation;
     public const string ArenaReason = "arena";
 
     private static readonly object planGate = new object();
@@ -91,7 +94,7 @@ public static class NpcWorldRuntime
         var missing = catalog.Decks.FirstOrDefault(d => !ReferenceEquals(World.Catalogs.Decks.Find(d.Id), d));
         if (missing != null) throw new InvalidOperationException("Arena deck not merged into the world library: " + missing.Id);
         Arena = new ArenaMatchmaker(World, catalog);
-        var population = catalog.Library.ArenaPopulation(); NpcWorldHooks.ArenaPopulation = () => population;
+        var population = catalog.Library.ArenaPopulation(); NpcWorldHooks.ArenaPopulation = arenaPopulation = () => population;
     }
 
     public static void InstallClassic(NpcDeckLibrary library, ArenaDeckCatalog arenaClassic = null)
@@ -101,24 +104,32 @@ public static class NpcWorldRuntime
         ClassicRanked = ranked;
         ClassicCasual = casual;
         classicPopulation = () => population;
-        // Drafts allow repeated cards. Keep them out of constructed validation, ladder, Casual and inference.
-        ClassicArena = null;
-        if (arenaClassic != null) {
-            try {
-                var playable = arenaClassic.Keep(deck => {
-                    if (!deck.IsClassic || library.Find(deck.Id) != null || deck.Sideboards.Count != 0
-                        || deck.Cards.Any(card => !LocalDecks.IsLegalClassicCard(card.Id))) return false;
-                    try { NpcDeckLibrary.ToLocalDeck(deck, deck.Name).Build(); return true; }
-                    catch (InvalidOperationException) { return false; }
-                });
-                var combined = playable.MergeInto(library);
-                ClassicArena = new ArenaMatchmaker(ranked.World, playable);
-                library = combined;
-            } catch (Exception failure) when (!(failure is OutOfMemoryException)) {
-                Say(DecorationLog, "Classic Arena unavailable: " + failure.Message);
-            }
-        }
+        ClassicArena = DraftedQueue("Classic", arenaClassic, ranked.World, deck => deck.IsClassic, LocalDecks.IsLegalClassicCard, ref library);
         classicResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
+    }
+
+    // An era's Arena opponents. Drafts allow repeated cards, so they stay out of constructed validation, ladder, Casual and
+    // inference; they join the library only for the deck resolver. Null when the catalog is missing or too few drafts play.
+    private static ArenaMatchmaker DraftedQueue(string name, ArenaDeckCatalog drafts, NpcWorld world, Func<NpcDeckEntry, bool> ofEra,
+        Func<string, bool> legal, ref NpcDeckLibrary library)
+    {
+        if (drafts == null) return null;
+        try {
+            var constructed = library;
+            var playable = drafts.Keep(deck => {
+                if (!ofEra(deck) || constructed.Find(deck.Id) != null || deck.Sideboards.Count != 0
+                    || deck.Cards.Any(card => !legal(card.Id))) return false;
+                try { NpcDeckLibrary.ToLocalDeck(deck, deck.Name).Build(); return true; }
+                catch (InvalidOperationException) { return false; }
+            });
+            var combined = playable.MergeInto(library);
+            var queue = new ArenaMatchmaker(world, playable);
+            library = combined;
+            return queue;
+        } catch (Exception failure) when (!(failure is OutOfMemoryException)) {
+            Say(DecorationLog, name + " Arena unavailable: " + failure.Message);
+            return null;
+        }
     }
 
     // The era through The Grand Tournament: its decks play only the era's cards (Classic and the Naxxramas, Goblins vs Gnomes,
@@ -263,7 +274,7 @@ public static class NpcWorldRuntime
     }
 
     // Standard's Year of the Kraken: nine classes of meta decks, with the same NPC identities as the other worlds.
-    public static void InstallKraken(NpcDeckLibrary library)
+    public static void InstallKraken(NpcDeckLibrary library, ArenaDeckCatalog drafts = null)
     {
         if (World == null || library.ActiveMeta != "kraken") throw new InvalidOperationException("The Kraken world requires a Kraken library.");
         var errors = library.Validate();
@@ -293,10 +304,13 @@ public static class NpcWorldRuntime
             casualDecks.Length != 0 ? casualDecks : library.Admitted);
         KrakenRanked = ranked;
         KrakenCasual = new CasualMatchmaker(world, new CasualDeckCatalog(casualLibrary, null), ranked.Legend);
-        krakenResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
         var population = GoldenData.Copy(library.Decks.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
             .Concat(LocalDecks.KrakenStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds))));
         krakenPopulation = () => population;
+        KrakenArena = DraftedQueue("Kraken", drafts, world, deck => deck.IsKraken, LocalDecks.IsLegalKrakenCard, ref library);
+        var drafted = KrakenArena?.Catalog.Library.ArenaPopulation();
+        krakenArenaPopulation = drafted == null ? (Func<IReadOnlyList<PopulationDeck>>)null : () => drafted;
+        krakenResolver = library.LocalDeckResolver(NameForDeck, true, IsReferencedDeck);
     }
 
     private static void ClearClassic()
@@ -304,7 +318,8 @@ public static class NpcWorldRuntime
         ClassicRanked = null; ClassicCasual = null; classicResolver = null; classicPopulation = null; ClassicArena = null;
         ClassicTgtRanked = null; ClassicTgtCasual = null; classicTgtResolver = null; classicTgtPopulation = null;
         WildRanked = null; WildCasual = null; wildResolver = null;
-        KrakenRanked = null; KrakenCasual = null; krakenResolver = null; krakenPopulation = null;
+        KrakenRanked = null; KrakenCasual = null; krakenResolver = null; krakenPopulation = null; KrakenArena = null;
+        krakenArenaPopulation = null; arenaPopulation = null;
         wildLibrary = null; CustomCasual = null; CustomFormatDecks = 0; CustomFormatOpponentsReason = null;
         NpcWorldHooks.ClassicPopulation = null;
     }
@@ -459,6 +474,9 @@ public static class NpcWorldRuntime
         }
         // Arena: the opponent's deck was drafted, so the NPC predicts its hand from the drafted decks, not constructed lists.
         // Only an Arena encounter (Reason "arena") gets it; every other match keeps its own prior and the same encounter object.
+        // A Kraken Arena match reads the Kraken drafts; every other match gets the modern table back.
+        if (encounter.Reason == ArenaReason && encounter.Deck?.IsKraken == true) NpcWorldHooks.ArenaPopulation = krakenArenaPopulation;
+        else if (krakenArenaPopulation != null && NpcWorldHooks.ArenaPopulation == krakenArenaPopulation) NpcWorldHooks.ArenaPopulation = arenaPopulation;
         // A Classic Arena deck is not in the modern drafted-deck table, so it keeps the class prior (never a Wild-card prior).
         Active = encounter.Reason == ArenaReason && encounter.Deck?.IsClassic != true && ArenaReplyTable.DeckCount() > 0
             ? encounter.WithReplyPrior(ReplyPrior.Arena)
@@ -504,7 +522,7 @@ public static class NpcWorldRuntime
                 deck = world.Catalogs.Decks.Find(id) ?? ClassicRanked?.World.Catalogs.Decks.Find(id)
                     ?? ClassicTgtRanked?.World.Catalogs.Decks.Find(id)
                     ?? WildRanked?.World.Catalogs.Decks.Find(id) ?? KrakenRanked?.World.Catalogs.Decks.Find(id)
-                    ?? ClassicArena?.Catalog.Library.Find(id);
+                    ?? ClassicArena?.Catalog.Library.Find(id) ?? KrakenArena?.Catalog.Library.Find(id);
             }
             else deck = world.Catalogs.Decks.Decks.FirstOrDefault(d => d.PlanId == planId);
             if (deck == null) return null;

@@ -39,6 +39,8 @@ public sealed class ArenaDeckCatalog
     public const string ResourceName = "SoloStone.Npc.arena-decks-v1.json";
     // Classic Arena drafts (ids npc-arena-classic-*): same shape and rules, VAN_ cards only.
     public const string ClassicResourceName = "SoloStone.Npc.arena-classic-decks-v1.json";
+    // Year of the Kraken drafts (ids npc-arena-kraken-*), made by tests/progression/ArenaDeckGenerator.cs.
+    public const string KrakenResourceName = "SoloStone.Npc.arena-kraken-decks-v1.json";
     public const string Admission = "arena";
     public const int BucketCount = 5;
     public NpcDeckLibrary Library { get; }

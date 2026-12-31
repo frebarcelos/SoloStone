@@ -29,9 +29,7 @@ client with installer 0.8.0 (2026-12-23). The design is in [KRAKEN-STANDARD.md](
 
 Left over:
 
-- The Arena draft still uses the modern Standard sets. **Open:** which Arena mode becomes the Year of the Kraken. It also needs
-  its own drafted opponents.
-- See the deck codes, shop decks and class rewards of the Year of the Kraken in the running game.
+- See the Kraken Arena, deck codes, shop decks and class rewards of the Year of the Kraken in the running game.
 
 ### Classic through The League of Explorers: left over
 

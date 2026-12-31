@@ -484,7 +484,8 @@ internal static class LocalLadder
     {
         deck = null;
         // A Classic run meets the Classic queue: VAN_ decks drafted under the Classic rules, never the modern Arena catalog.
-        var matchmaker = (run.Mode == ArenaMode.Classic ? NpcWorldRuntime.ClassicArena : NpcWorldRuntime.Arena)
+        // A Kraken run meets Kraken drafts in the same way.
+        var matchmaker = (run.Mode == ArenaMode.Classic ? NpcWorldRuntime.ClassicArena : run.IsKraken ? NpcWorldRuntime.KrakenArena : NpcWorldRuntime.Arena)
             ?? throw new InvalidOperationException("Arena opponents are unavailable.");
         var played = profile.History.Where(match => match.ArenaRunId == run.RunId && match.Result != null).ToList();
         var request = new ArenaRequest(run.Seed, played.Count, run.Wins, run.Losses,
@@ -513,7 +514,7 @@ internal static class LocalLadder
         if (screen == "Starting" || screen == "Playing" || profile.Pending != null) { failure = "A match is already running."; return false; }
         try
         {
-            var deck = LocalDecks.ArenaDeckFor(ArenaRules.DeckKey(run.RunId), run.Hero, run.Deck, run.Mode == ArenaMode.Classic);
+            var deck = LocalDecks.ArenaDeckFor(ArenaRules.DeckKey(run.RunId), run.Hero, run.Deck, run.Mode == ArenaMode.Classic, run.IsKraken);
             deck.Build();
             LocalDecks.ArenaDeck = deck;
             // #293: queue through the native match finder (the retail MatchingPopup3D), like a picker start; its preload

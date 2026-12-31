@@ -53,6 +53,8 @@ internal static class ClassicBench
         foreach (var era in NpcDeckLibrary.Parse(Program.Data("classic-tgt-decks-v1.json")).Decks) decks.Add(era.Id, era);
         // The Year of the Kraken Standard lists (npc-kraken-*) play their games in the Kraken era.
         foreach (var kraken in NpcDeckLibrary.Parse(Program.Data("kraken-decks-v1.json")).Decks) decks.Add(kraken.Id, kraken);
+        // Its Arena's drafts (npc-arena-kraken-*) play too, but no pilot expects a drafted list in a constructed game.
+        foreach (var draft in ArenaDeckCatalog.Parse(Program.Data("arena-kraken-decks-v1.json")).Decks) decks.Add(draft.Id, draft);
         foreach (var line in File.ReadLines(recipes)) {
             var fields = line.Split('\t');
             var adapted = NpcDeckLibrary.BudgetRecipe(decks[fields[0]], fields[1].Split(' '));
@@ -63,7 +65,7 @@ internal static class ClassicBench
             .Concat(starters).ToArray();
         var eraPopulation = decks.Values.Where(d => d.IsClassicTgt).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
             .Concat(starters).ToArray();
-        var krakenPopulation = decks.Values.Where(d => d.IsKraken).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
+        var krakenPopulation = decks.Values.Where(d => d.IsKraken && d.Admission != ArenaDeckCatalog.Admission).Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.ExpandedCardIds()))
             .Concat(LocalDecks.KrakenStarters.Select(d => new PopulationDeck(d.Id, LocalDecks.HeroClass(d.Hero), d.CardIds))).ToArray();
         var personalities = PersonalityCatalog.Parse(Program.Data("personalities-v1.json"));
         var tiers = SkillCatalog.Parse(Program.Data("skills-v1.json")).Tiers.ToDictionary(s => s.Id);
@@ -89,6 +91,7 @@ internal static class ClassicBench
                         Player1HeroClass = LocalDecks.HeroClass(pair[0].Hero), Player2HeroClass = LocalDecks.HeroClass(pair[1].Hero),
                         Player1Deck = lists[0], Player2Deck = lists[1], StartPlayer = 1, Shuffle = true, RandomSeed = seed,
                         SkipMulligan = false, History = true, Logging = false, EnableCorpses = false,
+                        DraftedDecks = pair.All(d => d.Admission == ArenaDeckCatalog.Admission),
                         ClassicEra = kraken ? ClassicEra.Kraken : tgt ? ClassicEra.GrandTournament : ClassicEra.Launch });
                     var plans = pair.Select(AutoDeckPlan.Derive).ToArray();
                     var seatBrains = new[] { 5, 6 }.Select(n => fields.Length > n && fields[n].Length > 0 ? fields[n] : "base").ToArray();

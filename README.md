@@ -24,7 +24,7 @@
 > belong to the original project, whose releases do not have what is below. Do not install one over a build of this version:
 > the two save formats differ.
 >
-> - **Standard is the Year of the Kraken**, as of April 2017 ([KRAKEN-STANDARD.md](docs/KRAKEN-STANDARD.md)).
+> - **Standard is the Year of the Kraken**, as of April 2017, with its own packs, shop decks and Arena ([KRAKEN-STANDARD.md](docs/KRAKEN-STANDARD.md)).
 > - **Classic through The League of Explorers**, an era inside Classic with its own ladder and meta decks
 >   ([CLASSIC-ERA.md](docs/CLASSIC-ERA.md)).
 > - **Custom formats** for Wild Casual, made from the card sets you choose ([CUSTOM-FORMATS.md](docs/CUSTOM-FORMATS.md)).

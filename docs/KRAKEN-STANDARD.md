@@ -92,6 +92,24 @@ Demon Hunter keep today's rewards.
   set packs are not sold.
 - Save V26 brings these packs. A V25 save upgrades with a `.v25.bak` backup.
 
+## Arena
+
+The Regular Arena drafts the Year of the Kraken. The home menu and the entry screen call it **Kraken Arena**. Underground
+keeps today's cards, and Classic Arena keeps the 2014 ones.
+
+- Entry, limits and rewards stay those of the Regular Arena: 150 gold, five wins or two losses, its rating and its
+  achievements. Packs come from the year's sets.
+- Three of the nine original classes, then 30 single picks of three cards of one rarity: 79% Common, 15% Rare, 5% Epic and
+  1% Legendary. Picks 1, 10, 20 and 30 are Rare or better. Class cards weigh double.
+- The pool is every Standard card except C'Thun with his followers, which the 2016 Arena left out, and cards that ask what
+  the deck holds, such as Reno Jackson. The table is `kraken` in `data/arena/arena-rules-v1.json`.
+- 200 opponents (`data/npc/arena-kraken-decks-v1.json`) drafted under the same rules by a bot of five skill levels. More wins
+  meet better drafts. The bot reads `strongPicks` and `weakPicks` in the table, its opinion of cards whose numbers mislead;
+  the player's offers never read them.
+- A run stores `RulesVersion` 2017. A run begun before this Arena keeps today's cards, draft and opponents to its end; the
+  next one is a Kraken run. Save V28 brings this. A V27 save upgrades with a `.v27.bak` backup.
+- Without the installed Classic printings a new Regular run drafts today's Standard, as before.
+
 ## The client's gates
 
 The client knows only today's Standard. Two kinds of patch make its Standard the Year of the Kraken:
@@ -106,7 +124,7 @@ The client knows only today's Standard. Two kinds of patch make its Standard the
 
 The collection filter for a Standard deck logs `NATIVE_CLASSIC_ERA deck=… era=kraken filter=…`.
 
-While a Standard deck is edited, the collection shows Standard, a Kraken pack is opened, or a Standard match is played, cards show their April
+While a Standard deck is edited, the collection shows Standard, a Kraken pack is opened, or a Standard match or Kraken Arena is played, cards show their April
 2017 cost, stats, tribe and text (`KrakenDisplayContext`). The rewritten cards have their own Brazilian Portuguese text
 in `KrakenPortuguese`.
 
@@ -114,7 +132,7 @@ in `KrakenPortuguese`.
 
 - The client gates have not been tested live. Test the collection filter, a Standard deck with Classic printings and
   Old Gods cards, the league lock, the deck tray and a mouse-dragged play before a release.
-- The Arena draft still uses today's sets.
+- The Kraken Arena has not been seen in the running game.
 - Deck codes, the shop decks and the class rewards have not been seen in the running game.
 - The cards that class levels 1 to 10 unlock are still today's Core set; a Core reprint also owns its Kraken printing.
 - The client gates are not yet checked by `native-bindings` beyond the methods they patch.

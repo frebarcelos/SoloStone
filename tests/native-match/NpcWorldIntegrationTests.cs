@@ -149,6 +149,43 @@ internal static class NpcWorldIntegrationTests
     }
 
     // Standard is the Year of the Kraken: it meets its own meta decks (npc-kraken-*), and a Standard starter plays them.
+    // The Kraken Arena's opponents: Kraken drafts, each with a plan, that predict a drafted Kraken deck.
+    private static void KrakenArenaQueue(ArenaDeckCatalog drafts)
+    {
+        var queue = NpcWorldRuntime.KrakenArena;
+        Check(queue?.Catalog.Decks.Count == 200 && drafts.Decks.All(deck => deck.IsKraken && !deck.IsClassic && !deck.Admitted
+            && deck.Cards.All(card => LocalDecks.IsLegalKrakenCard(card.Id))) && drafts.Decks.GroupBy(deck => deck.Class).Count() == 9, "Kraken Arena catalog");
+        var seen = new List<string>();
+        for (int index = 0; index < drafts.Decks.Count; index++) {
+            var encounter = queue.Next(new ArenaRequest(617, index, 0, 0, seen, null, NpcDifficulties.Easy));
+            Check(!seen.Contains(encounter.Deck.Id), "Kraken Arena chooses an unused draft");
+            seen.Add(encounter.Deck.Id);
+            var plan = NpcWorldRuntime.PlanForId(encounter.Profile.PlanId);
+            Check(plan?.DeckId == encounter.Deck.Id && plan.MulliganRules.Count > 0, "Kraken Arena plan: " + encounter.Deck.Id);
+        }
+        var draft = queue.Next(new ArenaRequest(617, 0, 0, 0, null, null));
+        NpcWorldRuntime.Begin(draft);
+        var rival = LocalDecks.Get(draft.Deck.Id);
+        // A draft has no copy limit: the match must take a third copy.
+        var player = drafts.Decks.First(deck => deck.Id != draft.Deck.Id && deck.Cards.Any(card => card.Count > 2));
+        LocalDecks.ArenaDeck = LocalDecks.ArenaDeckFor(ArenaRules.DeckKey(Guid.NewGuid().ToString("D")), player.Hero, player.ExpandedCardIds(), kraken: true);
+        try {
+            Check(NpcWorldRuntime.Active.Profile.Budget.Brain.ReplyPrior == ReplyPrior.Arena && ArenaReplyTable.DeckCount() == 200
+                && ArenaReplyTable.For(LocalDecks.HeroClass(player.Hero)).All(row => LocalDecks.IsLegalKrakenCard(row.CardId)),
+                "a Kraken Arena opponent expects a drafted Kraken deck");
+            Check(DeckInference.Candidates().All(deck => !deck.Id.StartsWith("npc-arena-", StringComparison.Ordinal)), "Kraken drafts cannot leak into constructed inference");
+            var game = new NativeMatch((id, packet) => { }, LocalDecks.ArenaDeck.Id, rival.Id, 617);
+            game.Start();
+            try {
+                Check(game.IsKraken && !game.IsClassic && rival.IsKraken && game.Game.ClassicEra == SabberStoneCore.Config.ClassicEra.Kraken
+                    && ((NpcProfile)NpcProfileField.GetValue(game))?.DeckId == rival.Id, "a Kraken Arena match plays the year's rules with its own pilot");
+            } finally { game.StopNpc(); }
+        } finally { LocalDecks.ArenaDeck = null; NpcWorldRuntime.End(); }
+        NpcWorldRuntime.Begin(NpcWorldRuntime.KrakenRanked.Next(new MatchRequest(123, 0, 60, 1200, null, null)));
+        Check(ArenaReplyTable.DeckCount() == 0, "other matches drop the Kraken draft table");
+        NpcWorldRuntime.End();
+    }
+
     internal static void KrakenQueues()
     {
         var world = Generate();
@@ -156,7 +193,9 @@ internal static class NpcWorldIntegrationTests
             NpcWorldRuntime.Install(world, new LadderMatchmaker(world));
             NpcWorldRuntime.InstallClientSeams(null);
             var kraken = NpcDeckLibrary.Parse(Data("kraken-decks-v1.json"));
-            NpcWorldRuntime.InstallKraken(kraken);
+            var drafts = ArenaDeckCatalog.Parse(Data("arena-kraken-decks-v1.json"));
+            NpcWorldRuntime.InstallKraken(kraken, drafts);
+            KrakenArenaQueue(drafts);
             Check(NpcWorldRuntime.HasKrakenOpponents && kraken.Decks.Count == 36
                 && kraken.Decks.GroupBy(d => d.Class).Count() == 9 && kraken.Decks.GroupBy(d => d.Class).All(g => g.Count() == 4)
                 && kraken.Decks.Count(d => d.Admission == "casual") == 9, "Kraken library covers nine classes, one Casual list each");

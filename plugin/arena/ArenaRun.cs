@@ -18,6 +18,8 @@ public sealed class ArenaRun
     public bool ShouldSerializeMode() => Mode != ArenaMode.Legacy;
     public long Seed;
     public int RulesVersion;
+    // A Regular run of the Year of the Kraken: its deck and its opponents' play by that year's cards.
+    internal bool IsKraken => RulesVersion == DraftRules.KrakenVersion;
     public string GrindTier;
     public ArenaPhase Phase;
     public List<string> HeroOffers = new List<string>();

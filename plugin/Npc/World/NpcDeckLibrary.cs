@@ -74,7 +74,8 @@ public sealed class NpcDeckEntry
     public bool IsClassicTgt => Id.StartsWith("npc-classic-tgt-", StringComparison.Ordinal);
     public bool IsWild => Id.StartsWith("npc-wild-", StringComparison.Ordinal);
     // Standard's Year of the Kraken decks (npc-kraken-*): Classic printings with the era's expansion cards.
-    public bool IsKraken => Id.StartsWith("npc-kraken-", StringComparison.Ordinal);
+    public bool IsKraken => Id.StartsWith("npc-kraken-", StringComparison.Ordinal)
+        || Id.StartsWith("npc-arena-kraken-", StringComparison.Ordinal);   // the Kraken Arena's drafts
     public bool Admitted => Admission == "admitted";
     // Plan id the pilot resolves through DeckPlans.ForId: hand-written overlay if present, else the derived plan.
     public string EffectivePlanId => PlanId ?? AutoDeckPlan.PlanIdFor(Id);

@@ -47,6 +47,12 @@ public sealed record LegendaryGroup
 public sealed class DraftRules
 {
     public const int CurrentVersion = 3;
+    // The Regular Arena while Standard is the Year of the Kraken: the "kraken" section, nine classes, Classic printings and the
+    // year's expansion cards, no packages and no nudge. A run keeps the version it began with, so a Regular run of today's
+    // sets ends as it started. The number is far from CurrentVersion's so later versions of today's rules never meet it.
+    public const int KrakenVersion = 2017;
+    // The version a new run of this mode begins with.
+    internal static int NewRunVersion(ArenaMode mode) => mode == ArenaMode.Regular && LocalDecks.KrakenEnabled ? KrakenVersion : CurrentVersion;
     // Keep the v2 random streams. A new support preference changes only decisions it influences.
     internal int SeedVersion => Version == 3 ? 2 : Version;
     private static readonly Lazy<DraftRules> packages = new Lazy<DraftRules>(() => new DraftRules(2));
@@ -60,11 +66,14 @@ public sealed class DraftRules
     // rules version: the versioned v1-v3 differences (package size, nudge) are all Regular/Legacy-only.
     private static readonly Lazy<DraftRules> classicRules = new Lazy<DraftRules>(() => new DraftRules(CurrentVersion, mode: ArenaMode.Classic));
 
+    private static readonly Lazy<DraftRules> krakenRules = new Lazy<DraftRules>(() => new DraftRules(KrakenVersion, mode: ArenaMode.Regular));
+
     public static DraftRules For(ArenaMode mode, int version = CurrentVersion)
     {
         switch (mode)
         {
             case ArenaMode.Regular when version == CurrentVersion: return regular.Value;
+            case ArenaMode.Regular when version == KrakenVersion: return krakenRules.Value;
             case ArenaMode.Classic when version >= 1 && version <= CurrentVersion: return classicRules.Value;
             case ArenaMode.Legacy: return Arena(version);
             case ArenaMode.Underground when version == CurrentVersion: return underground.Value;
@@ -94,6 +103,14 @@ public sealed class DraftRules
     private readonly bool nudgeOn;
     private readonly ArenaMode mode;
     private readonly bool focusedSupport;
+    private readonly bool kraken;
+    // Classic and Kraken have their own classes, rarities and class weight, and every rarity (legendary included) rolls its weight.
+    private readonly bool ownTable;
+    private readonly HashSet<int> rarePicks;
+    // The Kraken drafter's opinion of cards whose numbers mislead: removal and value on one side, combo pieces, narrow effects
+    // and drawbacks on the other. Offers never read it.
+    private readonly HashSet<string> strongPicks, weakPicks;
+    internal double PickBonus(string id) => strongPicks.Contains(id) ? 0.9 : weakPicks.Contains(id) ? -1.2 : 0;
     // Built on the first offer only: reading the rules (View with no run, validation) never touches the card pool.
     private readonly Lazy<EngineCard[]> pool;
     private readonly Lazy<IReadOnlyDictionary<string, LegendaryGroup>> staticGroups;
@@ -115,20 +132,23 @@ public sealed class DraftRules
     {
         Version = version;
         this.mode = mode;
-        nudgeOn = version >= 2 && synergyNudge && mode != ArenaMode.Classic;
+        kraken = version == KrakenVersion;
+        ownTable = kraken || mode == ArenaMode.Classic;
+        nudgeOn = version >= 2 && synergyNudge && !ownTable;
         this.focusedSupport = version >= 3 && focusedSupport;
         using (var stream = typeof(DraftRules).Assembly.GetManifestResourceStream("SoloStone.Arena.arena-rules-v1.json"))
         {
             var root = EmbeddedJson.Object(EmbeddedJson.Read(stream));
             if (Required(root, "version") != CurrentVersion) throw new InvalidOperationException("Invalid Arena rules version.");
             // Regular and Classic carry their own section; Legacy reads the root table (which holds every key it needs).
-            var run = mode == ArenaMode.Legacy ? root : EmbeddedJson.Object(root[mode.ToString().ToLowerInvariant()]);
+            var run = mode == ArenaMode.Legacy ? root : EmbeddedJson.Object(root[kraken ? "kraken" : mode.ToString().ToLowerInvariant()]);
+            var table = ownTable ? run : root;
             EntryGold = Required(run, "entryGold");
             DeckSize = Required(root, "deckSize"); OfferSize = Required(root, "offerSize");
             MaxWins = Required(run, "maxWins"); MaxLosses = Required(run, "maxLosses");
-            ClassWeight = Required(mode == ArenaMode.Classic ? run : root, "classWeight");
-            // Classic 2014 has no companion packages and no first-pick legendary; every rarity (legendary included) rolls its weight.
-            LegendaryPackageSize = mode == ArenaMode.Classic || version == 1 ? 0 : Required(root, "legendaryPackageSize");
+            ClassWeight = Required(table, "classWeight");
+            // The old Arenas have no companion packages and no first-pick legendary.
+            LegendaryPackageSize = ownTable || version == 1 ? 0 : Required(root, "legendaryPackageSize");
             var nudge = root.TryGetValue("synergyNudge", out object nudgeValue) && nudgeValue is JsonNode nudgeRow ? nudgeRow : null;
             if (nudge == null) throw new InvalidOperationException("Missing Arena rule: synergyNudge.");
             synergyEarly = Required(nudge, "earlyChance");
@@ -136,12 +156,16 @@ public sealed class DraftRules
             synergyLate = Required(nudge, "lateChance");
             SynergyEmergentThreshold = Required(nudge, "emergentThreshold");
             SynergyCopyDecayPercent = Required(nudge, "copyDecayPercent");
-            heroes = EmbeddedJson.Array((mode == ArenaMode.Classic ? run : root)["heroes"]).Cast<string>().ToArray();
-            denyIds = new HashSet<string>(EmbeddedJson.Array((mode == ArenaMode.Classic ? run : root)["denyIds"]).Cast<string>(), StringComparer.Ordinal);
-            rarities = EmbeddedJson.Array((mode == ArenaMode.Classic ? run : root)["rarities"]).Select(value => {
+            heroes = EmbeddedJson.Array(table["heroes"]).Cast<string>().ToArray();
+            denyIds = new HashSet<string>(EmbeddedJson.Array(table["denyIds"]).Cast<string>(), StringComparer.Ordinal);
+            rarities = EmbeddedJson.Array(table["rarities"]).Select(value => {
                 var row = EmbeddedJson.Object(value);
                 return new KeyValuePair<Rarity, int>((Rarity)Enum.Parse(typeof(Rarity), EmbeddedJson.Text(row, "rarity")), Required(row, "weight"));
             }).ToArray();
+            // Picks that offer Rare cards or better, as retail's 1st, 10th, 20th and 30th did.
+            rarePicks = new HashSet<int>(kraken ? EmbeddedJson.Array(table["rarePicks"]).Select(Convert.ToInt32) : Array.Empty<int>());
+            strongPicks = new HashSet<string>(kraken ? EmbeddedJson.Array(table["strongPicks"]).Cast<string>() : Array.Empty<string>(), StringComparer.Ordinal);
+            weakPicks = new HashSet<string>(kraken ? EmbeddedJson.Array(table["weakPicks"]).Cast<string>() : Array.Empty<string>(), StringComparer.Ordinal);
             rewards = EmbeddedJson.Array(run["rewards"]).Select((value, index) => {
                 var row = EmbeddedJson.Object(value);
                 if (Required(row, "wins") != index) throw new InvalidOperationException("Invalid Arena reward order.");
@@ -149,14 +173,16 @@ public sealed class DraftRules
             }).ToArray();
         }
         if (EntryGold <= 0 || DeckSize <= 0 || OfferSize < 2 || MaxWins <= 0 || MaxLosses <= 0
-            || LegendaryPackageSize >= DeckSize || version >= 2 && LegendaryPackageSize != 3 && mode != ArenaMode.Classic
+            || LegendaryPackageSize >= DeckSize || version >= 2 && LegendaryPackageSize != 3 && !ownTable
             || ClassWeight <= 0 || heroes.Distinct().Count() != heroes.Length || heroes.Length < OfferSize
-            || rarities.Length == 0 || rarities.Any(row => row.Value <= 0 || row.Key == Rarity.LEGENDARY && mode != ArenaMode.Classic)
+            || rarities.Length == 0 || rarities.Any(row => row.Value <= 0 || row.Key == Rarity.LEGENDARY && !ownTable)
+            || rarePicks.Any(slot => slot < 1 || slot > MaxSlot)
             || rewards.Length != MaxWins + 1 || rewards.Any(row => row.Any(value => value < 0))
             || beastCoverageChance < 0 || beastCoverageChance > 100 || synergyEarly < 0 || synergyEarly > 100 || synergyLate < 0 || synergyLate > synergyEarly
             || SynergyEmergentThreshold < 1 || SynergyCopyDecayPercent < 1 || SynergyCopyDecayPercent > 100)
             throw new InvalidOperationException("Invalid Arena rules.");
-        var activeCards = new Lazy<EngineCard[]>(() => poolOverride ?? (mode == ArenaMode.Classic
+        var activeCards = new Lazy<EngineCard[]>(() => poolOverride ?? (kraken
+            ? LocalDecks.ClassicCards.Value.Concat(LocalDecks.KrakenExpansionCards.Value).ToArray() : mode == ArenaMode.Classic
             ? LocalDecks.ClassicCards.Value
             : LocalCardCatalog.ActivePoolIds().Select(Cards.FromId).Where(LocalCardCatalog.IsStandard).ToArray()));
         pool = new Lazy<EngineCard[]>(() => poolOverride ?? activeCards.Value.Where(Eligible)
@@ -244,11 +270,34 @@ public sealed class DraftRules
 
     public bool Eligible(EngineCard card)
     {
+        if (kraken) return EligibleKrakenCard(card);
         // #481: random draft and loot pools exclude every banned group, including Quests.
         if (SabberStoneCore.Model.GenerationBans.DraftExcluded(card)) return false;
         if (mode == ArenaMode.Classic)
             return card != null && card.Collectible && card.Id.StartsWith("VAN_", StringComparison.Ordinal) && !denyIds.Contains(card.Id);
         return EligibleArenaCard(card);
+    }
+
+    // The year's own cards: everything Standard plays but C'Thun and his followers (the 2016 Arena left them out) and cards
+    // that ask what the deck holds. Later bans, such as today's one on every Old God, do not apply.
+    private bool EligibleKrakenCard(EngineCard card) => card != null && LocalDecks.IsLegalKrakenCard(card.Id) && !denyIds.Contains(card.Id)
+        && (GenerationBans.Group(card) & GenerationBans.Groups.Cthun) == 0 && !HasDeckCondition(KrakenVersionOf(card).Text);
+
+    // The card as the Kraken match plays it (April 2017 numbers and text).
+    internal static EngineCard KrakenVersionOf(EngineCard card) =>
+#if ENGINE_SOURCE
+        Cards.ForClassicEra(card, SabberStoneCore.Config.ClassicEra.Kraken);
+#else
+        card;
+#endif
+
+    // Printed deck conditions have no single engine tag (highlander, parity, starting-deck replacements).
+    private static bool HasDeckCondition(string text)
+    {
+        string plain = Regex.Replace(Regex.Replace(text ?? "", "<[^>]+>", ""), @"[\s_]+", " ").ToLowerInvariant();
+        return plain.Contains("your deck has") || plain.Contains("your deck contains") || plain.Contains("your deck had")
+            || plain.Contains("your starting deck") || plain.Contains("start of game:") || plain.Contains("start of game,")
+            || plain.Contains("you started the game with") || plain.Contains("whizbang");
     }
 
     private bool EligiblePackageLeader(EngineCard card) =>
@@ -262,14 +311,7 @@ public sealed class DraftRules
 #if ENGINE_SOURCE
         if (SabberStoneCore.Actions.DeckbuildingRules.HasSideboard(card.Id)) return false;
 #endif
-        string text = card.Text ?? "";
-        // Printed deck conditions have no single engine tag (highlander, parity, starting-deck replacements).
-        string plain = System.Text.RegularExpressions.Regex.Replace(
-            System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", ""), @"[\s_]+", " ").ToLowerInvariant();
-        if (plain.Contains("your deck has") || plain.Contains("your deck contains") || plain.Contains("your deck had")
-            || plain.Contains("your starting deck") || plain.Contains("start of game:") || plain.Contains("start of game,")
-            || plain.Contains("you started the game with") || plain.Contains("whizbang")) return false;
-        return card.Cost <= 10 || !string.IsNullOrWhiteSpace(text);
+        return !HasDeckCondition(card.Text) && (card.Cost <= 10 || !string.IsNullOrWhiteSpace(card.Text));
     }
 
     // Build-around keywords the emergent counter can fire on. Generic lines (Battlecry, Taunt, Rush, Quest) never
@@ -357,10 +399,11 @@ public sealed class DraftRules
             && (LegendaryPackageSize == 0 || card.Rarity != Rarity.LEGENDARY)
             && (hero != "HERO_11" || Enumerable.Range(0, 3).Sum(i => Math.Max(runes[i], card[(GameTag)(2196 + i)])) <= 3)).ToArray();
         Rarity rarity = Rarity.LEGENDARY;
-        if (slot != 1 || mode == ArenaMode.Classic)
+        if (slot != 1 || ownTable)
         {
-            int roll = StableSeed.Index(decision, rarities.Sum(row => row.Value));
-            foreach (var row in rarities) { roll -= row.Value; if (roll < 0) { rarity = row.Key; break; } }
+            var rows = rarePicks.Contains(slot) ? rarities.Where(row => row.Key != Rarity.COMMON).ToArray() : rarities;
+            int roll = StableSeed.Index(decision, rows.Sum(row => row.Value));
+            foreach (var row in rows) { roll -= row.Value; if (roll < 0) { rarity = row.Key; break; } }
         }
         var candidates = allowed.Where(card => card.Rarity == rarity || rarity == Rarity.COMMON && card.Rarity == Rarity.FREE).ToList();
         if (candidates.Count < OfferSize) candidates = Fallback(allowed, rarity, slot);
@@ -627,6 +670,38 @@ public static class DraftBot
         return result;
     }
 
+    // The Kraken draft has no first-pick group to build around. The class sets the curve, and a tribe the deck already
+    // holds twice becomes its theme. Cards are scored as the Kraken match plays them.
+    internal static DraftBotResult DraftKraken(long seed, double skill, string hero)
+    {
+        if (double.IsNaN(skill) || skill < 0 || skill > 1) throw new ArgumentOutOfRangeException(nameof(skill));
+        var rules = DraftRules.For(ArenaMode.Regular, DraftRules.KrakenVersion);
+        if (!rules.HeroOffers(seed).Contains(hero)) throw new ArgumentException("Hero was not offered.", nameof(hero));
+        var result = new DraftBotResult { Hero = hero };
+        var curve = KrakenCurve(hero);
+        for (int slot = 1; slot <= rules.MaxSlot; slot++)
+        {
+            var cards = result.Deck.Select(id => DraftRules.KrakenVersionOf(Cards.FromId(id))).ToArray();
+            var races = cards.SelectMany(DraftRules.CardRaces).GroupBy(race => race).Where(group => group.Count() >= 2).Select(group => group.Key);
+            var theme = new LegendaryGroup("", hero, "", Array.Empty<string>(),
+                new LegendaryGroupSynergy(races, Array.Empty<string>(), null, curve));
+            var choices = rules.Offers(seed, slot, hero, result.Deck).Select(id => DraftRules.KrakenVersionOf(Cards.FromId(id))).ToArray();
+            var ordered = choices.OrderByDescending(card => rules.PickBonus(card.Id) + Score(card, cards, theme, skill))
+                .ThenBy(card => card.Id, StringComparer.Ordinal).ToArray();
+            var chosen = ordered[Misses(seed, slot, skill) ? 1 : 0];
+            result.Deck.Add(chosen.Id);
+            result.Quality += rules.PickBonus(chosen.Id) + Score(chosen, cards, theme, 1);
+            result.Synergy += SynergyScore(chosen, theme.Synergy);
+        }
+        result.Quality /= rules.DeckSize;
+        result.Synergy /= rules.MaxSlot;
+        return result;
+    }
+
+    internal static ArenaDraftCurve KrakenCurve(string hero) =>
+        hero == "HERO_05" || hero == "HERO_03" || hero == "HERO_07" ? ArenaDraftCurve.Aggro
+        : hero == "HERO_09" || hero == "HERO_01" ? ArenaDraftCurve.Control : ArenaDraftCurve.Midrange;
+
     internal static EngineCard Pick(long seed, int slot, EngineCard[] choices, EngineCard[] deck,
         LegendaryGroup group, double skill, bool focused = true)
     {
@@ -635,9 +710,12 @@ public static class DraftBot
             choices = choices.Where(DraftRules.FitsEsho).ToArray();
         var ordered = choices.OrderByDescending(card => Score(card, deck, group, skill, focused))
             .ThenBy(card => card.Id, StringComparer.Ordinal).ToArray();
-        bool miss = StableSeed.Index(StableSeed.Derive(seed, slot, 0x424f54), 10000) < (1 - skill) * 8000;
-        return ordered[miss && ordered.Length > 1 ? 1 : 0];
+        return ordered[ordered.Length > 1 && Misses(seed, slot, skill) ? 1 : 0];
     }
+
+    // The less skilled the drafter, the more often it takes the second-best card.
+    private static bool Misses(long seed, int slot, double skill) =>
+        StableSeed.Index(StableSeed.Derive(seed, slot, 0x424f54), 10000) < (1 - skill) * 8000;
 
     internal static double Score(EngineCard card, IReadOnlyList<EngineCard> deck, LegendaryGroup group, double skill, bool focused = true)
     {

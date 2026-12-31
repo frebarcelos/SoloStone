@@ -109,6 +109,7 @@ internal static partial class Program
         }
         if (args.Length == 3 && args[0] == "--classic-fallback") { ClassicFallback(args[1], args[2]); return; }
         if (args.Length == 2 && args[0] == "--classic-mastery-fallback") { ClassicMasteryFallback(args[1]); return; }
+        if (args.Length == 2 && args[0] == "--gen-arena-kraken-decks") { KrakenArenaDeckGenerator.Write(args[1]); return; }
         if (args.Contains("--classic-profile-only")) { ClassicProfileProof(); return; }
         if (args.Contains("--wild-profile-only")) { WildProfileProof(); return; }
         if (args.Length >= 2 && args[0] == "--wild-candidate-sweep")

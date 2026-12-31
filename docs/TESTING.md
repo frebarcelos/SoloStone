@@ -107,6 +107,11 @@ keeps the skill's brain with those AI fixes turned off, so a fix can be measured
 `@<personality>` keeps the skill's brain and gives the seat the mistakes that personality leans to
 (`data/npc/personalities-v1.json`), as in a live match.
 
+The Kraken Arena's drafts (`npc-arena-kraken-*`) can play each other in the same schedule. After a change to the `kraken`
+table of `data/arena/arena-rules-v1.json`, the draft bot or the Kraken pool, write them again with the catalog configured:
+`dotnet run -c Release --project tests/native-match/NativeMatchTests.csproj -- --gen-arena-kraken-decks data/npc/arena-kraken-decks-v1.json`.
+`classic-profile-client` fails while the file is stale.
+
 The output appends winner, half-turns, actions, driver fallbacks and diagnostics to each schedule row.
 The adjacent `.actions` file records individual moves. Each move also records:
 - the opponent's and the player's board counts;

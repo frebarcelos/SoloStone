@@ -37,6 +37,8 @@ public sealed class ArenaView
     public bool UndergroundUnlocked;
     public bool PremiumsDisabled;
     public ArenaMode Mode;
+    public bool Kraken;              // the Regular Arena of the Year of the Kraken
+    public string Title => (Kraken ? "Kraken" : Mode.ToString()) + " Arena";
     public ArenaPhase Phase;
     public string RunId;             // null when Phase == None
     public int Wins, Losses;

@@ -135,6 +135,7 @@ internal static partial class Program
         KrakenDeckCodes(directory, options);
         KrakenShopDecks(directory);
         KrakenClassRewards(directory);
+        KrakenArena(directory);
         KrakenPacks(directory);
         Console.WriteLine("PASS Kraken Standard profile: legality, display, starters, Kraken decks, Kraken match, mode checks, Standard ladder, reload, V23 upgrade");
     }
@@ -247,6 +248,105 @@ internal static partial class Program
                 && grants.Skip(5).Select(row => row.CardId).SequenceEqual(expected.Select(row => row.CardId)), "claimed levels keep their cards and pay once");
         }
         Console.WriteLine("PASS Kraken class rewards: schedule, claimed levels, grants, reload");
+    }
+
+    // The Regular Arena drafts the Year of the Kraken; Underground and a run already begun keep today's cards.
+    private static void KrakenArena(string directory)
+    {
+        var rules = DraftRules.For(ArenaMode.Regular, DraftRules.NewRunVersion(ArenaMode.Regular));
+        var ids = rules.Pool.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        Check(rules.Version == DraftRules.KrakenVersion && rules.EntryGold == 150 && rules.MaxWins == 5 && rules.MaxLosses == 2 && rules.MaxSlot == 30
+            && rules.LegendaryPackageSize == 0 && rules.SynergyEarlyChance == 0 && rules.Heroes.SequenceEqual(LocalDecks.ClassicHeroes)
+            && DraftRules.NewRunVersion(ArenaMode.Underground) == DraftRules.CurrentVersion && DraftRules.NewRunVersion(ArenaMode.Classic) == DraftRules.CurrentVersion,
+            "a new Regular run drafts by the Kraken table; Underground and Classic keep theirs");
+        Check(ids.Count > 800 && ids.All(LocalDecks.IsLegalKrakenCard) && ids.Contains("VAN_CS2_029") && ids.Contains("OG_134") && ids.Contains("LOE_023")
+            && !ids.Contains("OG_280") && !ids.Contains("OG_281") && !ids.Contains("LOE_011") && !ids.Contains("CFM_621"),
+            "the draft pool: the year's cards without C'Thun's and without cards that ask for a deck of single copies");
+        var root = EmbeddedJson.Object(EmbeddedJson.Object(EmbeddedJson.Read(typeof(DraftRules).Assembly.GetManifestResourceStream("SoloStone.Arena.arena-rules-v1.json")))["kraken"]);
+        var tiers = new[] { "strongPicks", "weakPicks" }.SelectMany(key => EmbeddedJson.Array(root[key]).Cast<string>()).ToArray();
+        Check(tiers.Distinct().Count() == tiers.Length && tiers.All(LocalDecks.IsLegalKrakenCard), "the drafter's card opinions name Kraken cards, once each: "
+            + string.Join(",", tiers.Where(id => !LocalDecks.IsLegalKrakenCard(id))));
+        for (int seed = 0; seed < 60; seed++) {
+            string hero = rules.HeroOffers(seed)[0];
+            var deck = new List<string>();
+            for (int slot = 1; slot <= 30; slot++) {
+                var offers = rules.Offers(seed, slot, hero, deck);
+                var cards = offers.Select(Cards.FromId).ToArray();
+                Check(offers.Distinct().Count() == 3 && cards.All(c => ids.Contains(c.Id) && LocalDecks.IsAllowedInDeck(c, LocalDecks.HeroClass(hero)))
+                    && (slot % 10 != 0 && slot != 1 || cards.All(c => c.Rarity > Rarity.FREE)) && offers.SequenceEqual(rules.Offers(seed, slot, hero, deck)),
+                    "three legal cards of one rarity, Rare or better at picks 1, 10, 20 and 30: " + seed + "/" + slot);
+                deck.Add(offers[slot % 3]);
+            }
+        }
+        string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", "npc", "arena-kraken-decks-v1.json"));
+        Check(json.Replace("\r\n", "\n") == KrakenArenaDeckGenerator.Json(),
+            "data/npc/arena-kraken-decks-v1.json is stale: regenerate with NativeMatchTests --gen-arena-kraken-decks data/npc/arena-kraken-decks-v1.json");
+
+        // A V27 run of today's sets, begun before this Arena, drafts and plays on by its own rules.
+        string path = Path.Combine(directory, "kraken-arena.xml");
+        using (var p = new LocalProfile(path)) p.CommitChange(next => {
+            next.GoldBalance = 1000;
+            var old = DraftRules.For(ArenaMode.Regular);
+            next.SetArenaRun(ArenaMode.Regular, new ArenaRun { RunId = Guid.NewGuid().ToString("D"), Mode = ArenaMode.Regular, Seed = 5, RulesVersion = old.Version,
+                GrindTier = next.GrindTier, Phase = ArenaPhase.ChoosingHero, HeroOffers = old.HeroOffers(5).ToList(), EntryGold = 150, EntryRequestId = "before-kraken" });
+            next.ArenaEntryRequestIds.Add("before-kraken");
+            return true;
+        });
+        var data = ReadProfile(path); data.Version = 27; WriteProfile(path, data);
+        byte[] v27 = File.ReadAllBytes(path);
+        ArenaService Regular(LocalProfile p) => new ArenaService(p, () => true);
+        void Ok(ArenaView view) => Check(view.Error == null, "Kraken Arena: " + view.Error);
+        void Play(LocalProfile p, string result) {
+            var run = p.GetArenaRun(ArenaMode.Regular);
+            string key = ArenaRules.DeckKey(run.RunId);
+            var deck = LocalDecks.ArenaDeckFor(key, run.Hero, run.Deck, kraken: run.IsKraken);
+            Check(deck.IsKraken == run.IsKraken && !deck.IsClassic && deck.Build().Count == 30, "the drafted deck builds for its match");
+            var context = p.AchievementContextFor(deck, true, "npc.g.0001", 1300, "Gold", ArenaService.PremiumEntries(run), null, true);
+            var match = p.BeginLaunch(key, "npc-arena-kraken-0001", 11, "npc.g.0001", "npc-arena-kraken-0001", 1300, context, ArenaRules.Mode, _ => { });
+            var settled = p.Settle(match.Id, result, 8, false);
+            Check(settled.ArenaMode == ArenaMode.Regular && p.AcknowledgeRewardPresentation(match.Id), "an Arena match settles into the Regular run");
+        }
+        using (var p = new LocalProfile(path)) {
+            var service = Regular(p);
+            Check(!service.View().Kraken && !p.HasKrakenArenaRun && service.View().Title == "Regular Arena" && service.View().MaxSlot == 27, "a run in progress keeps today's draft");
+            Ok(service.Choose(0, 0));
+            for (int slot = 1; slot <= 27; slot++) Ok(service.Choose(slot, 0));
+            Check(service.View().Deck.Count == 30 && !service.View().Deck.Any(id => id.StartsWith("VAN_", StringComparison.Ordinal)), "and today's cards");
+            Play(p, "Lost"); Play(p, "Lost");
+            Ok(service.AcknowledgeReward(service.View().RunId));
+        }
+        Check(ReadProfile(path).Version == LocalProfile.SaveVersion && v27.SequenceEqual(File.ReadAllBytes(path + ".v27.bak")), "V27 upgrades with a byte-exact backup");
+        using (var p = new LocalProfile(path)) {
+            var service = Regular(p);
+            Check(service.View().Kraken && service.View().Title == "Kraken Arena", "the entry screen announces the Kraken Arena");
+            long gold = p.Gold;
+            Ok(service.Begin("kraken-arena"));
+            Check(p.Gold == gold - 150 && p.HasKrakenArenaRun && service.View().MaxSlot == 30, "entry costs 150 gold");
+            Ok(service.Choose(0, 1));
+            for (int slot = 1; slot <= 12; slot++) Ok(service.Choose(slot, slot % 3));
+        }
+        using (var p = new LocalProfile(path)) {
+            var service = Regular(p);
+            Check(service.View().Kraken && service.View().Slot == 13 && service.View().Offers.All(ids.Contains), "a half-made draft survives a restart");
+            for (int slot = 13; slot <= 30; slot++) Ok(service.Choose(slot, slot % 3));
+            Check(service.View().Phase == ArenaPhase.Ready && service.View().Deck.All(ids.Contains), "thirty Kraken cards");
+            Play(p, "Won"); Play(p, "Lost");
+        }
+        using (var p = new LocalProfile(path)) {
+            var service = Regular(p);
+            Check(service.View().Wins == 1 && service.View().Losses == 1, "the record survives a restart");
+            int packs = p.PackInventory.Sum(row => row.Count);
+            for (int i = 0; i < 4; i++) Play(p, "Won");
+            var view = service.View();
+            Check(view.Phase == ArenaPhase.RewardPending && view.Wins == 5 && view.Reward.PackTypes.Count == 3 && p.PackInventory.Sum(row => row.Count) == packs + 3
+                && view.Reward.PackTypes.All(type => type == FairPackRules.Standard || FairPackRules.IsKrakenSet(type)), "five wins pay the Regular reward in the year's packs");
+            Check(p.RegularArenaLifetimeWins == 5, "Kraken wins count for the Regular Arena");
+        }
+        using (var p = new LocalProfile(path)) {
+            Ok(Regular(p).AcknowledgeReward(p.GetArenaRun(ArenaMode.Regular).RunId));
+            Check(p.GetArenaRun(ArenaMode.Regular) == null && !p.HasKrakenArenaRun, "the chest closes the run");
+        }
+        Console.WriteLine("PASS Kraken Arena: rules, pool, offers, opponents' file, run in progress, V27 upgrade, draft, matches, reward");
     }
 
     // Standard packs hold the Year of the Kraken, and its three sets that had packs have their own.

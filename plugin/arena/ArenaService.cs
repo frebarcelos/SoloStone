@@ -29,7 +29,7 @@ public sealed class ArenaService : IArenaService, IArenaRedraft
     {
         var run = profile.GetArenaRun(Mode);
         var mode = run?.Mode ?? Mode;
-        var rules = DraftRules.For(mode, run?.RulesVersion ?? DraftRules.CurrentVersion);
+        var rules = DraftRules.For(mode, run?.RulesVersion ?? DraftRules.NewRunVersion(mode));
         bool drafting = run?.Phase == ArenaPhase.Drafting || run?.Phase == ArenaPhase.Redrafting;
         var reserve = mode == ArenaMode.Underground ? run?.Reserve() : null;
         var currentRedraft = run?.Phase == ArenaPhase.Redrafting || run?.Phase == ArenaPhase.Editing
@@ -44,7 +44,7 @@ public sealed class ArenaService : IArenaService, IArenaRedraft
             CurrentRedraft = currentRedraft?.Select(copy => copy.Id).ToList() ?? new List<string>(),
             CurrentRedraftPremiums = currentRedraft?.Select(copy => run.PremiumsDisabled ? 0 : copy.Premium).ToList() ?? new List<int>(),
             RedraftSlot = run?.Phase == ArenaPhase.Redrafting ? run.RedraftPicks.Count % ArenaRun.ExtraPicks + 1 : 0,
-            Mode = mode, Phase = run?.Phase ?? ArenaPhase.None, RunId = run?.RunId, Wins = run?.Wins ?? 0, Losses = run?.Losses ?? 0,
+            Mode = mode, Kraken = rules.Version == DraftRules.KrakenVersion, Phase = run?.Phase ?? ArenaPhase.None, RunId = run?.RunId, Wins = run?.Wins ?? 0, Losses = run?.Losses ?? 0,
             MaxWins = rules.MaxWins, MaxLosses = rules.MaxLosses, MaxSlot = rules.MaxSlot,
             Slot = run == null || run.Hero == null ? 0 : run.Picks.Count + (run.Phase == ArenaPhase.Drafting ? 1 : 0),
             HeroCardId = run?.Hero, HeroOffers = run?.HeroOffers.ToList() ?? new List<string>(),
@@ -113,7 +113,7 @@ public sealed class ArenaService : IArenaService, IArenaRedraft
         if (profile.Pending != null) return Error("A match is pending.");
         if (profile.HasPendingRewardPresentation || profile.PackRevealPending) return Error("A reward presentation is pending.");
         if (!opponentsAvailable()) return Error("Arena opponents are unavailable.");
-        var rules = DraftRules.For(Mode);
+        var rules = DraftRules.For(Mode, DraftRules.NewRunVersion(Mode));
         if (profile.Gold < rules.EntryGold) return Error("Arena costs " + rules.EntryGold + " gold. You have " + profile.Gold + " gold.");
         return Change(next => {
             if (next.ArenaEntryRequestIds.Contains(requestId)) throw new InvalidOperationException("Entry request already used.");
@@ -299,6 +299,8 @@ public sealed partial class LocalProfile
     }
 
     public ArenaRun ArenaRun => GetArenaRun(ArenaMode.Regular);
+    // Cheap (no copy): the client asks on every frame of the draft screen.
+    internal bool HasKrakenArenaRun => data.ArenaRun?.IsKraken == true;
     public ArenaRun GetArenaRun(ArenaMode mode) => data.GetArenaRun(mode)?.Copy();
     public ArenaRun FindArenaRun(string runId) => data.FindArenaRun(runId)?.Copy();
     internal ArenaRun FindArenaRunByDeckKey(string key) => data.FindArenaRunByDeckKey(key)?.Copy();

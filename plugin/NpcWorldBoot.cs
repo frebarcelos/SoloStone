@@ -69,7 +69,13 @@ internal static class NpcWorldBoot
         // Standard's Year of the Kraken meta decks; without them Standard matches cannot start (two Kraken decks are required).
         if (installed && ClassicCompatibility.Enabled && LocalDecks.KrakenEnabled)
         {
-            try { NpcWorldRuntime.InstallKraken(NpcDeckLibrary.Parse(Read("SoloStone.Npc.kraken-decks-v1.json"))); }
+            // The Kraken Arena's drafts: without them only that Arena has no opponents.
+            ArenaDeckCatalog drafts = null;
+            try { NpcWorldJson.Parser = EmbeddedJson.Parse; drafts = ArenaDeckCatalog.Parse(Read(ArenaDeckCatalog.KrakenResourceName)); }
+            catch (Exception failure) when (!(failure is OutOfMemoryException)) {
+                limited?.Invoke("npc-world Kraken arena catalog unavailable: " + failure.Message);
+            }
+            try { NpcWorldRuntime.InstallKraken(NpcDeckLibrary.Parse(Read("SoloStone.Npc.kraken-decks-v1.json")), drafts); }
             catch (Exception failure) when (!(failure is OutOfMemoryException)) {
                 limited?.Invoke("npc-world Kraken catalog unavailable: " + failure.Message);
             }

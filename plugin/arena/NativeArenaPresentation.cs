@@ -20,7 +20,7 @@ internal static partial class NativeArena
         var button = root?.GetComponentInChildren<PlayButton>(true);
         if (button != null)
         {
-            button.SetText(view.Mode + " Arena");
+            button.SetText(view.Title);
             button.SetSecondaryText(GoldCostText(view.EntryCost));
             button.SetTertiaryText(view.GoldBalance + " gold available");
         }
@@ -74,7 +74,7 @@ internal static partial class NativeArena
     {
         if (view.Mode == ArenaMode.Underground) return;
         var toggle = AccessTools.Field(typeof(ArenaLandingPageManager), "m_modeToggleButtonWidget").GetValue(landing) as Component;
-        string title = view.Mode + " Arena";
+        string title = view.Title;
         string welcome = "Welcome to " + title + "!";
         foreach (var text in Texts(landing.transform))
         {
@@ -84,12 +84,14 @@ internal static partial class NativeArena
             {
                 case "The Arena":
                 case "Regular Arena":
+                case "Kraken Arena":
                 case "Classic Arena":
                 case "Legacy Arena":
                     if (value != title) SetTextOf(text, title);
                     break;
                 case "Welcome to The Arena!":
                 case "Welcome to Regular Arena!":
+                case "Welcome to Kraken Arena!":
                 case "Welcome to Classic Arena!":
                 case "Welcome to Legacy Arena!":
                     if (value != welcome) SetTextOf(text, welcome);
@@ -297,14 +299,15 @@ internal sealed class NativeArenaMenu : ButtonListMenu
 
     internal static ArenaService ServiceFor(LocalProfile profile, ArenaMode mode) =>
         new ArenaService(profile, () => mode == ArenaMode.Classic
-            ? NpcWorldRuntime.ClassicArena != null : NpcWorldRuntime.Arena != null,
+            ? NpcWorldRuntime.ClassicArena != null
+            : (DraftRules.NewRunVersion(mode) == DraftRules.KrakenVersion ? NpcWorldRuntime.KrakenArena : NpcWorldRuntime.Arena) != null,
             mode == ArenaMode.Legacy ? ArenaMode.Regular : mode);
 
     private void ModeRow(LocalProfile profile, ArenaMode mode, bool available)
     {
         var run = profile.GetArenaRun(mode);
-        var rules = DraftRules.For(run?.Mode ?? mode, run?.RulesVersion ?? DraftRules.CurrentVersion);
-        string label = (run?.Mode ?? mode).ToString();
+        var rules = DraftRules.For(run?.Mode ?? mode, run?.RulesVersion ?? DraftRules.NewRunVersion(mode));
+        string label = rules.Version == DraftRules.KrakenVersion ? "Kraken" : (run?.Mode ?? mode).ToString();
         string status = !available ? "Unavailable" : run?.Phase == ArenaPhase.RedraftPending || run?.Phase == ArenaPhase.Redrafting ? "Redraft"
             : run?.Phase == ArenaPhase.Editing ? "Edit" : run == null ? rules.MaxWins + " wins"
             : run.Phase == ArenaPhase.RewardPending ? "Rewards" : run.Phase == ArenaPhase.Drafting || run.Phase == ArenaPhase.ChoosingHero
