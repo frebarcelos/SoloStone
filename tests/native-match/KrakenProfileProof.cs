@@ -87,9 +87,22 @@ internal static partial class Program
             p.Settle(starterMatch.Id, "Lost", 10, false);
             p.AcknowledgeRewardPresentation(starterMatch.Id);
             Check(p.CasualHistory.Count == 1, "a Standard starter plays Standard Casual");
+            // The first Legend win keeps a copy of the winning deck, Classic printings included; the result must save.
+            while (!p.Ladder.LegendReached && i++ < 260) {
+                var m = p.Begin(key, opponent.Id, i, null, null, null, null);
+                p.Settle(m.Id, "Won", 3, false);
+                p.AcknowledgeRewardPresentation(m.Id);
+            }
+            var after = p.Begin(key, opponent.Id, 999, null, null, null, null);
+            p.Settle(after.Id, "Lost", 10, false);
+            p.AcknowledgeRewardPresentation(after.Id);
         }
-        using (var p = new LocalProfile(path, options))
+        using (var p = new LocalProfile(path, options)) {
             Check(p.GetDraft(deckId).Format == LocalProfile.KrakenFormat && p.IsDeckComplete(deckId), "the Kraken deck survives a reload");
+            var legend = p.FeatsSnapshot().LegendDeck;
+            Check(p.Ladder.LegendReached && legend != null && !legend.Legacy && legend.DeckName == "Kraken Mage" && legend.Cards.SequenceEqual(cards),
+                "a Kraken deck reaches Standard Legend and its deck copy survives a reload");
+        }
 
         // Card mastery: Classic printings earn their own versions, and the printed card's when only that one has them.
         LocalAchievementDeckCard Played(string id) => new LocalAchievementDeckCard { BaseCardId = id, Copies = 1 };

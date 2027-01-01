@@ -1446,7 +1446,9 @@ public sealed partial class LocalProfile
                     throw new InvalidOperationException("Legacy Legend deck cannot contain a snapshot.");
             } else {
                 if (!LocalShop.ValidId(d.MatchId)) throw new InvalidOperationException("Invalid Legend match ID.");
-                LedgerDeck(d.DeckName, d.Hero, d.Cards, d.Sideboards, true);
+                // The copy records no format: Classic printings mean the current Standard (Kraken); older copies hold none.
+                if (d.Cards.Any(LocalDecks.StoredClassicCard)) LocalDecks.KrakenDraft(d.DeckName, d.Hero, d.Cards.ToArray(), d.Sideboards, true, stored: true);
+                else LedgerDeck(d.DeckName, d.Hero, d.Cards, d.Sideboards, true);
             }
         }
         if (p.MilestoneCatchUp != null) {
