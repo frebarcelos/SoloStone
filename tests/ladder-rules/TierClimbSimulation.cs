@@ -37,7 +37,8 @@ static class TierClimbSimulation
                 var request = new MatchRequest(profileSeed, game, pos.StarIndex, pos.Rating, number, history.Skip(Math.Max(0, history.Count - depth)));
                 var encounter = matchmaker.Next(request);
                 bool win = random.NextDouble() < Expected(strength, encounter.Rating);
-                pos = Apply(pos, win ? LadderOutcome.Win : LadderOutcome.Loss, encounter.Rating, pace, legendK: LegendK).After;
+                var outcome = win ? LadderOutcome.Win : LadderOutcome.Loss;
+                pos = Apply(pos, outcome, encounter.Rating, pace, legendK: LegendStep(pos, outcome, encounter.Rating, pace)).After;
                 history.Add(new PastEncounter(encounter.Npc.Id, encounter.Deck.Id, encounter.Deck.Tags.Archetype, win ? "Won" : "Lost"));
             }
             if (toLegend[c] == MaximumGames) stuckLegend++;
@@ -69,8 +70,9 @@ static class TierClimbSimulation
                     history.Skip(Math.Max(0, history.Count - depth)), level));
                 bool win = random.NextDouble() < winRate;
                 if (win) wins++;
-                pos = Apply(pos, win ? LadderOutcome.Win : LadderOutcome.Loss, e.Level.DisplayRating(e.Rating, LegendIndex, pos.Rating), pace,
-                    legendK: legendK).After;
+                var outcome = win ? LadderOutcome.Win : LadderOutcome.Loss;
+                double shown = e.Level.DisplayRating(e.Rating, LegendIndex, pos.Rating);
+                pos = Apply(pos, outcome, shown, pace, legendK: legendK == LegendK ? LegendStep(pos, outcome, shown, pace) : legendK).After;
                 history.Add(new PastEncounter(e.Npc.Id, e.Deck.Id, e.Deck.Tags.Archetype, win ? "Won" : "Lost"));
             }
             if (game == budget) stuck++; else { net.Add(2 * wins - game); played.Add(game); }

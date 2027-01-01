@@ -68,6 +68,20 @@ Check(Play(At(44, best: 45), LadderOutcome.Loss).After.StarIndex == 43, "legacy 
 
 // Ties change nothing (stars, streak, multiplier), and do not break a streak.
 var tied = Play(At(50, multiplier: 3, streak: 2), LadderOutcome.Tie);
+// Arriving in Legend below its field: one win reaches the line and an ordinary win from it; the save keeps the step within PlacementK.
+foreach (var pace in new[] { LadderPace.Standard, new LadderPace(1, 1, 1.5) })
+{
+    var low = At(LegendIndex, rating: 1444.521);
+    double Step(LadderPosition p, LadderOutcome o) => LegendStep(p, o, 1607.7, pace);
+    double Rated(LadderPosition p, LadderOutcome o) => Apply(p, o, 1607.7, pace, legendK: Step(p, o)).After.Rating;
+    double fromLine = Rated(At(LegendIndex, rating: 1600), LadderOutcome.Win);
+    Check(fromLine > 1600 && Step(At(LegendIndex, rating: 1600), LadderOutcome.Win) == LegendK, "an ordinary win from the Legend line");
+    Check(Step(low, LadderOutcome.Loss) == LegendK && Step(low, LadderOutcome.Tie) == LegendK, "only a win catches up");
+    Check(Step(low, LadderOutcome.Win) <= PlacementK && Step(At(LegendIndex, rating: 900), LadderOutcome.Win) == PlacementK, "the step stays valid");
+    var caught = Rated(low, LadderOutcome.Win);
+    if (pace.LegendKScale == 1.5) Check(Math.Abs(caught - fromLine) < .002, "one win leaves the last place");
+    else Check(caught > 1550 && Math.Abs(Rated(At(LegendIndex, rating: caught), LadderOutcome.Win) - fromLine) < .002, "two wins leave the last place");
+}
 Check(tied.StarsGained == 0 && tied.After.StreakWins == 2 && tied.After.Multiplier == 3 && tied.After.Rating == StartRating, "tie neutral");
 var placementTie = Apply(Fresh(), LadderOutcome.Tie, 1800);
 Check(placementTie.After.Rating == StartRating && placementTie.After.PlacementGames == 0 && placementTie.After.Multiplier == Fresh().Multiplier

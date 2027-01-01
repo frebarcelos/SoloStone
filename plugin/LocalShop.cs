@@ -78,7 +78,7 @@ public sealed class LocalLadderReceipt {
     // Ladder rules (LadderRuleVersion >= 2, LocalProfileLadder.cs); FloorsReached holds floor star indices ("15" ... "135").
     public string Outcome; public int BestBefore; public int BestAfter; public int PlacementBefore; public int PlacementAfter;
     public double? OpponentRating; public bool StreakBonus; public bool StoppedAtDiamondFive;
-    // V25: the Legend rating step this match used (LadderRules.LegendK); absent on older receipts, which used SettledK.
+    // V25: the Legend rating step this match used (LadderRules.LegendStep); absent on older receipts, which used SettledK.
     public double? LegendK;
     public bool ShouldSerializeLegendK() => LegendK.HasValue;
 }

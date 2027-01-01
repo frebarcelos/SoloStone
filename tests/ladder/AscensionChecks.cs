@@ -41,10 +41,10 @@ internal static class AscensionChecks
                 Check(p.History.All(m => m.Ladder.OpponentRating == 1450), "below Legend the NPC's own rating counts");
                 double before = p.Ladder.Rating;
                 var legend = Play(p, "Won", 1450).Ladder;
-                Check(legend.OpponentRating == Math.Max(before, 1600) + 10 && legend.LegendK == LadderRules.LegendK
+                Check(legend.OpponentRating == Math.Max(before, 1600) + 10 && (before < 1600 ? legend.LegendK > LadderRules.LegendK : legend.LegendK == LadderRules.LegendK)
                     && Math.Abs(legend.RatingAfter.Value - LadderRules.Apply(new LadderPosition { StarIndex = 150, BestStarIndex = 150, Multiplier = 1,
                         PlacementGames = 10, Rating = before, LegendReached = true, StreakWins = legend.StreakBefore }, LadderOutcome.Win,
-                        legend.OpponentRating.Value, p.GrindTier.Ladder, legendK: LadderRules.LegendK).After.Rating) < .001,
+                        legend.OpponentRating.Value, p.GrindTier.Ladder, legendK: legend.LegendK.Value).After.Rating) < .001,
                     "at Legend the shown rating counts, with the Legend step");
                 Check(!p.CanAscend(Format), "Legend alone does not open Ascend");
                 Reject(() => p.Ascend(Format), "ascending before #1");

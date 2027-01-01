@@ -16,6 +16,9 @@ The Legend number is 1 plus the Legend NPCs rated above the player.
 - **Shown rating.** On Easy, Medium and any ascended ladder, the NPC is weaker or stronger than the rank it is shown at.
   In Legend the match is scored with the rating the NPC is shown at, beside the player. Scored with its real rating, far
   below the Legend field, the player's own rating stopped just above it and #1 was out of reach.
+- **Arriving below the field.** Stars climb faster than the hidden rating, so a player can reach Legend rated below every
+  Legend NPC. A win from there takes the rating to the Legend line (1600) plus an ordinary win, so the number moves at
+  once instead of staying last for about ten net wins. Losses keep the ordinary step.
 - **Pace.** A settled Legend match moves the rating by a step of `LadderRules.LegendK` (16), times the pace's Legend
   factor. A player who wins a bit over half of their games needs about 45 net wins on Easy and Medium and about 60 on
   Hard at the Normie pace. Measure it with `dotnet run --project tests/ladder-rules -c Release -- --legend-report`.

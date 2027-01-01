@@ -355,7 +355,8 @@ public sealed partial class LocalProfile
         if (opponentRating == null && placementRating.HasValue && match.PlacementOpponent == null)
             match.PlacementOpponent = new LocalPlacementOpponent { Rating = placementRating.Value };
         opponentRating = LadderOpponentRating(match, before.StarIndex, before.Rating, opponentRating);
-        double? legendK = before.LegendReached ? LadderRules.LegendK : (double?)null;
+        double? legendK = before.LegendReached ? LadderRules.LegendStep(before, LadderRules.Outcome(result), opponentRating ?? before.Rating,
+            GrindTiers.Find(match.GrindTier).Ladder) : (double?)null;
         var step = LadderRules.Apply(before, LadderRules.Outcome(result), opponentRating ?? before.Rating, GrindTiers.Find(match.GrindTier).Ladder,
             placementRating, match.PlacementOpponent?.Rating, legendK ?? LadderRules.SettledK);
         var after = step.After;

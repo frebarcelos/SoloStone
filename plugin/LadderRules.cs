@@ -73,6 +73,19 @@ public static class LadderRules
     // step it used (LocalLadderReceipt.LegendK); receipts without one used SettledK.
     public const double LegendK = 16;
 
+    // The Legend step for one match. Stars climb faster than the hidden rating, so a player can arrive far below every Legend
+    // NPC, where wins move the rating but never the last place. A win from below the Legend line therefore takes the player to
+    // the line plus an ordinary win from there, as far as the largest step (PlacementK) reaches.
+    public static double LegendStep(LadderPosition before, LadderOutcome outcome, double opponentRating, LadderPace pace = null)
+    {
+        double line = RatingForIndex(LegendIndex);
+        if (outcome != LadderOutcome.Win || before.Rating >= line) return LegendK;
+        double scale = (pace ?? LadderPace.Standard).LegendKScale;
+        double target = line + LegendK * scale * (1 - Expected(line, opponentRating));
+        double step = (target - before.Rating) / (scale * (1 - Expected(before.Rating, opponentRating)));
+        return Math.Max(LegendK, Math.Min(PlacementK, step));
+    }
+
     public static LadderOutcome Outcome(string result) =>
         result == "Won" ? LadderOutcome.Win : result == "Lost" || result == "Abandoned" ? LadderOutcome.Loss : LadderOutcome.Tie;
 
