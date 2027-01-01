@@ -136,6 +136,8 @@ internal static partial class ClientBridge
         NativeSpellWatchdog.Initialize(harmony);
         NativeSpellStartupGuard.Initialize(harmony, logger);
         NativeWeaponDurabilityGate.Initialize(harmony, logger);
+        NativeEffectBundleHold.Initialize(harmony, logger);
+        NativeMissingMaterialLog.Initialize(harmony, logger);
         Patch(harmony, typeof(InputManager), "ActivatePlaySpell", nameof(BeforeLocalPlaySpell), new[] { typeof(Card) });
         var powerAnimation = AccessTools.DeclaredMethod(typeof(PowerProcessor), "DoTaskListWithSpellController",
             new[] { typeof(GameState), typeof(PowerTaskList), typeof(Entity) });
@@ -595,6 +597,8 @@ internal static partial class ClientBridge
             NativeNpcPresence.RestoreSorryEmote();
         NativeSpellWatchdog.Update(OwnsLiveMatch, matchId, log);
         NativeWeaponDurabilityGate.Update(OwnsLiveMatch, matchId);
+        NativeEffectBundleHold.Update(OwnsLiveMatch, matchId);
+        NativeMissingMaterialLog.Update(OwnsLiveMatch, matchId);
 #if ENGINE_SOURCE
         if (OwnsLiveMatch) match?.TickChoiceWatchdog();
 #endif

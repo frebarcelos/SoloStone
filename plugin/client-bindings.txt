@@ -984,6 +984,7 @@ M	Assembly-CSharp	AssetLoader	IsRuntimeAssetVariantAvailable	*
 M	Assembly-CSharp	AssetLoader	LoadAsset	*
 M	Assembly-CSharp	AssetLoader	LoadGameObject	*
 M	Assembly-CSharp	AssetLoader	LoadMaterial	*
+M	Assembly-CSharp	AssetLoader	OnAssetBundleUnloaded	(System.String)
 M	Assembly-CSharp	AttackSpellController	ActivateSpellDeathState	(Card)
 M	Assembly-CSharp	AttackSpellController	AddPowerSourceAndTargets	(PowerTaskList)
 M	Assembly-CSharp	AttackSpellController	FinishEverything	()
@@ -2795,6 +2796,7 @@ M	Assembly-CSharp	PowerTaskList	IsStartOfBlock	System.Boolean()
 M	Assembly-CSharp	PowerTaskList	IsSubSpellTaskList	System.Boolean()
 M	Assembly-CSharp	PowerTaskList	OnTaskCompleted	*
 M	Assembly-CSharp	PrefabInstanceLoadTracker	InstantiatePrefab	*
+M	Assembly-CSharp	PrefabInstantiator	InstantiatePrefab	*
 M	Assembly-CSharp	PresenceMgr	SetPrevStatus	*
 M	Assembly-CSharp	PresenceMgr	SetPrevStatus	System.Boolean()
 M	Assembly-CSharp	PresenceMgr	SetStatus	*
@@ -3354,6 +3356,7 @@ M	UnityEngine.CoreModule	UnityEngine.Renderer	set_sharedMaterials	System.Void(Un
 M	UnityEngine.CoreModule	UnityEngine.Resources	FindObjectsOfTypeAll	!!0[]()
 M	UnityEngine.CoreModule	UnityEngine.Screen	get_height	System.Int32()
 M	UnityEngine.CoreModule	UnityEngine.Screen	get_width	System.Int32()
+M	UnityEngine.CoreModule	UnityEngine.Shader	get_isSupported	System.Boolean()
 M	UnityEngine.CoreModule	UnityEngine.Sprite	Create	UnityEngine.Sprite(UnityEngine.Texture2D,UnityEngine.Rect,UnityEngine.Vector2,System.Single)
 M	UnityEngine.CoreModule	UnityEngine.Sprite	get_bounds	UnityEngine.Bounds()
 M	UnityEngine.CoreModule	UnityEngine.Sprite	get_rect	UnityEngine.Rect()
@@ -4242,6 +4245,7 @@ T	Assembly-CSharp	PowerSpellController
 T	Assembly-CSharp	PowerTask		
 T	Assembly-CSharp	PowerTaskList		
 T	Assembly-CSharp	PrefabInstanceLoadTracker		
+T	Assembly-CSharp	PrefabInstantiator		
 T	Assembly-CSharp	PresenceMgr		
 T	Assembly-CSharp	ProductAvailability		
 T	Assembly-CSharp	ProductCatalog		

@@ -456,5 +456,6 @@ namespace BepInEx.Logging
     {
         internal readonly List<string> Messages = new List<string>();
         public void LogWarning(object message) => Messages.Add(message.ToString());
+        public void LogInfo(object message) { }
     }
 }

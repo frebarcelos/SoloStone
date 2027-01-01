@@ -734,3 +734,10 @@ skip NativeChoiceHistoryTile.Install # cosmetic: patches HistoryManager.Determin
 skip NativeChoiceHistoryTile.UseTile # cosmetic: AssetHandle.Asset (AssetHandle is outside references/game) is found by name, any failure is caught and leaves the stock history tile
 skip NativeChooseOneLayout.Install # cosmetic: patches ChoiceCardMgr.DisplaySubOptions only if it exists (self-adapting, ClientChecks.NoteSelfAdapting); a miss leaves the stock option layout
 skip NativeCreationPortrait.InstallTile # cosmetic: patches HistoryCard.LoadTile only if it exists, with fields found by name (self-adapting, ClientChecks.NoteSelfAdapting); a miss leaves the stock history tile
+
+# NativeEffectBundleHold
+row M PrefabInstantiator InstantiatePrefab # GetMethods().Where(name == InstantiatePrefab), two overloads: a miss leaves N'Zoth's effects unheld, as in the unpatched client
+site NativeEffectBundleHold.Initialize | Enumerate | PrefabInstantiator.(members chosen at run time) # InstantiatePrefab, row above
+site NativeEffectBundleHold.Initialize | Patch | (target not known from the IL) # InstantiatePrefab, row above
+site NativeEffectBundleHold.BeforeInstantiate | Property | (unknown type) # AssetHandle<T>.AssetAddress (the plugin does not reference Blizzard.T5.AssetManager); a miss turns the hold off for the session
+site NativeEffectBundleHold.BeforeInstantiate | Method | (unknown type) # AssetHandle<T>.Share, same fallback

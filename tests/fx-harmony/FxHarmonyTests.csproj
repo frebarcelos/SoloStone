@@ -17,6 +17,7 @@
     <Compile Include="../../plugin/NativeSpellStartupGuard.cs" Link="NativeSpellStartupGuard.cs" />
     <Compile Include="../../plugin/NativeWeaponDurabilityGate.cs" Link="NativeWeaponDurabilityGate.cs" />
     <Compile Include="../../plugin/NativeBigCardLoadRecovery.cs" Link="NativeBigCardLoadRecovery.cs" />
+    <Compile Include="../../plugin/NativeEffectBundleHold.cs" Link="NativeEffectBundleHold.cs" />
     <Compile Include="../../plugin/NativeLocalReconnect.cs" Link="NativeLocalReconnect.cs" />
   </ItemGroup>
   <Target Name="ExtractTelemetryHooks" BeforeTargets="CoreCompile">
